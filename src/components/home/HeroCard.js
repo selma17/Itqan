@@ -55,8 +55,10 @@ const HeroCard = ({ onPress }) => {
   const [size, setSize] = useState({ width: 0, height: 0 });
 
   return (
-  <View
+  <TouchableOpacity
     style={styles.card}
+    onPress={onPress}
+    activeOpacity={0.9}
     onLayout={(e) => setSize(e.nativeEvent.layout)}
   >
     <SoftBackground width={size.width} height={size.height} />
@@ -70,11 +72,11 @@ const HeroCard = ({ onPress }) => {
 
     <Text style={styles.title}>اختبر حفظك{'\n'}آية بآية</Text>
 
-    <TouchableOpacity style={styles.button} onPress={onPress} activeOpacity={0.85}>
+    <View style={styles.button}>
       <Icon name="arrow-left" size={wp(17)} color={colors.primaryDark} strokeWidth={2.2} />
       <Text style={styles.buttonText}>ابدأ اختبارك</Text>
-    </TouchableOpacity>
-  </View>
+    </View>
+  </TouchableOpacity>
   );
 };
 
