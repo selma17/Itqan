@@ -2,7 +2,7 @@ import React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
-import MainScreen from '../screens/MainScreen';
+import MainScreen from '../screens/Main';
 import SurahSelectionScreen from '../screens/SurahSelection';
 import PageSelectionScreen from '../screens/PageSelection';
 import HizbSelectionScreen from '../screens/HizbSelection';

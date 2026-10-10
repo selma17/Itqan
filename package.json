@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@expo-google-fonts/amiri": "^0.4.1",
+    "@expo-google-fonts/readex-pro": "^0.4.1",
     "@expo-google-fonts/scheherazade-new": "^0.4.2",
     "@react-native-async-storage/async-storage": "^2.2.0",
     "@react-native-community/slider": "5.0.1",

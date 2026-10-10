@@ -1,0 +1,85 @@
+import React from 'react';
+import Svg, { Path, Circle, Rect } from 'react-native-svg';
+
+// Jeu d'icônes en trait (24x24). Chaque entrée est une liste d'éléments SVG.
+const ICONS = {
+  menu: [{ d: 'M4 6h16M4 12h16M4 18h16' }],
+  close: [{ d: 'M18 6 6 18M6 6l12 12' }],
+  'arrow-left': [{ d: 'M19 12H5M12 19l-7-7 7-7' }],
+  'chevron-left': [{ d: 'M15 18l-6-6 6-6' }],
+  refresh: [
+    { d: 'M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8' },
+    { d: 'M21 3v5h-5' },
+    { d: 'M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16' },
+    { d: 'M8 16H3v5' },
+  ],
+  'rotate-cw': [
+    { d: 'M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8' },
+    { d: 'M21 3v5h-5' },
+  ],
+  target: [
+    { circle: [12, 12, 10] },
+    { circle: [12, 12, 6] },
+    { circle: [12, 12, 2] },
+  ],
+  'book-open': [
+    { d: 'M12 7v14' },
+    { d: 'M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z' },
+  ],
+  copy: [
+    { rect: [8, 8, 14, 14, 2] },
+    { d: 'M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2' },
+  ],
+  home: [
+    { d: 'M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8' },
+    { d: 'M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z' },
+  ],
+  sliders: [
+    { d: 'M10 5H3M12 19H3M14 3v4M16 17v4M21 12h-9M21 19h-5M21 5h-7M8 10v4M8 12H3' },
+  ],
+  'clipboard-check': [
+    { rect: [8, 2, 8, 4, 1] },
+    { d: 'M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2' },
+    { d: 'm9 14 2 2 4-4' },
+  ],
+  'alert-circle': [{ circle: [12, 12, 10] }, { d: 'M12 8v4M12 16h.01' }],
+  lightbulb: [
+    { d: 'M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5' },
+    { d: 'M9 18h6M10 22h4' },
+  ],
+  star: [{ d: 'M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z' }],
+  share: [
+    { circle: [18, 5, 3] },
+    { circle: [6, 12, 3] },
+    { circle: [18, 19, 3] },
+    { d: 'M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98' },
+  ],
+  info: [{ circle: [12, 12, 10] }, { d: 'M12 16v-4M12 8h.01' }],
+  help: [{ circle: [12, 12, 10] }, { d: 'M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01' }],
+  check: [{ d: 'M20 6 9 17l-5-5' }],
+  download: [{ d: 'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3' }],
+};
+
+const Icon = ({ name, size = 22, color = '#2d5a3e', strokeWidth = 1.8 }) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    {(ICONS[name] || []).map((el, i) => {
+      const common = {
+        stroke: color,
+        strokeWidth,
+        strokeLinecap: 'round',
+        strokeLinejoin: 'round',
+      };
+      if (el.circle) {
+        const [cx, cy, r] = el.circle;
+        return <Circle key={i} {...common} cx={cx} cy={cy} r={r} />;
+      }
+      if (el.rect) {
+        const [x, y, w, h, rx] = el.rect;
+        return <Rect key={i} {...common} x={x} y={y} width={w} height={h} rx={rx} />;
+      }
+      return <Path key={i} {...common} d={el.d} />;
+    })}
+  </Svg>
+);
+
+export default Icon;
