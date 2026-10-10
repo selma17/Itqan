@@ -1,11 +1,11 @@
 import React from 'react';
 import { View, Text } from 'react-native';
 import BottomSheetSelect from '../../components/BottomSheetSelect';
-import SelectionScreenLayout from '../../components/SelectionScreenLayout';
-import SectionCard from '../../components/SectionCard';
-import QuestionOrderSection from '../../components/QuestionOrderSection';
-import QuestionCountSection from '../../components/QuestionCountSection';
-import StartButton from '../../components/StartButton';
+import FormScreenLayout from '../../components/shared/FormScreenLayout';
+import FormCard from '../../components/shared/FormCard';
+import QuestionOrderField from '../../components/shared/QuestionOrderField';
+import QuestionCountField from '../../components/shared/QuestionCountField';
+import selectStyles from '../../components/shared/selectStyles';
 import useSurahSelection from './useSurahSelection';
 import styles from './styles';
 
@@ -42,10 +42,16 @@ const SurahSelectionScreen = ({ navigation }) => {
   } = useSurahSelection(navigation);
 
   return (
-    <SelectionScreenLayout title="مواضع من سورة " onBack={goBack}>
-      <SectionCard>
+    <FormScreenLayout
+      title="مواضع من سورة"
+      subtitle="اختبار في سورة معينة"
+      onBack={goBack}
+      onStart={handleStartTest}
+      disabled={isButtonDisabled}
+      disabledLabel={disabledLabel}
+    >
+      <FormCard title="السورة">
         <BottomSheetSelect
-          label="السورة"
           placeholder="اختر السورة"
           title="اختر السورة"
           options={surahOptions}
@@ -56,20 +62,16 @@ const SurahSelectionScreen = ({ navigation }) => {
           }
           value={selectedSurahData?.number}
           onChange={setSelectedSurah}
+          triggerStyle={selectStyles.trigger}
+          textStyle={selectStyles.text}
         />
-      </SectionCard>
-
-      <QuestionOrderSection mode={form.mode} onChange={form.selectMode} />
-      <QuestionCountSection value={form.questionCount} onChange={form.setQuestionCount} />
+      </FormCard>
 
       {selectedSurahData && <SurahInfoCard surah={selectedSurahData} />}
 
-      <StartButton
-        onPress={handleStartTest}
-        disabled={isButtonDisabled}
-        disabledLabel={disabledLabel}
-      />
-    </SelectionScreenLayout>
+      <QuestionOrderField mode={form.mode} onChange={form.selectMode} />
+      <QuestionCountField value={form.questionCount} onChange={form.setQuestionCount} />
+    </FormScreenLayout>
   );
 };
 

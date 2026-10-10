@@ -1,14 +1,14 @@
 import React from 'react';
 import BottomSheetSelect from '../../components/BottomSheetSelect';
-import SelectionScreenLayout from '../../components/SelectionScreenLayout';
-import SectionCard from '../../components/SectionCard';
-import RadioOptionGroup from '../../components/RadioOptionGroup';
-import SelectedBadges from '../../components/SelectedBadges';
-import QuestionOrderSection from '../../components/QuestionOrderSection';
-import NumberInputSection from '../../components/NumberInputSection';
-import QuestionCountSection from '../../components/QuestionCountSection';
-import ShowSurahNameSection from '../../components/ShowSurahNameSection';
-import StartButton from '../../components/StartButton';
+import FormScreenLayout from '../../components/shared/FormScreenLayout';
+import FormCard from '../../components/shared/FormCard';
+import SegmentedControl from '../../components/shared/SegmentedControl';
+import ChipList from '../../components/shared/ChipList';
+import CounterField from '../../components/shared/CounterField';
+import QuestionOrderField from '../../components/shared/QuestionOrderField';
+import QuestionCountField from '../../components/shared/QuestionCountField';
+import ShowSurahNameField from '../../components/shared/ShowSurahNameField';
+import selectStyles from '../../components/shared/selectStyles';
 import { SURAH_OPTIONS, HIZB_OPTIONS } from '../../constants/quranOptions';
 import PageRangesInput from './PageRangesInput';
 import useCustomTestSetup from './useCustomTestSetup';
@@ -20,8 +20,8 @@ const SOURCE_TYPE_OPTIONS = [
 ];
 
 const MODE_OPTIONS = [
-  { value: 'sequential', label: 'متسلسل (حسب ترتيب المصحف)' },
-  { value: 'random', label: 'عشوائي (بدون ترتيب)' },
+  { value: 'sequential', label: 'متسلسل' },
+  { value: 'random', label: 'عشوائي' },
 ];
 
 const CustomTestSetupScreen = ({ navigation }) => {
@@ -29,72 +29,79 @@ const CustomTestSetupScreen = ({ navigation }) => {
   const { form, sourceType } = setup;
 
   return (
-    <SelectionScreenLayout
-      title="أنشئ اختبارك الخاص "
+    <FormScreenLayout
+      title="أنشئ اختبارك الخاص"
+      subtitle="اختبار مخصص"
       onBack={setup.goBack}
-      headerProps={{ accent: true, backIcon: '←' }}>
-
-      <SectionCard title="مصدر الأسئلة">
-        <RadioOptionGroup options={SOURCE_TYPE_OPTIONS} value={sourceType} onChange={setup.setSourceType} />
-      </SectionCard>
+      onStart={setup.validateAndStart}
+      disabled={setup.isButtonDisabled}
+      disabledLabel={setup.disabledLabel}
+      keyboardShouldPersistTaps="handled"
+    >
+      <FormCard title="مصدر الأسئلة">
+        <SegmentedControl options={SOURCE_TYPE_OPTIONS} value={sourceType} onChange={setup.setSourceType} />
+      </FormCard>
 
       {sourceType === 'surahs' && (
-        <SectionCard>
+        <FormCard title="السور">
+          <ChipList items={setup.selectedSurahBadges} onRemove={setup.removeSurah} />
           <BottomSheetSelect
             multiple
-            label="السور"
-            placeholder="اختر السور"
+            placeholder="+ إضافة سورة"
             title="اختر السور"
             options={SURAH_OPTIONS}
             value={setup.selectedSurahs}
             onChange={setup.setSelectedSurahs}
+            displayText="+ إضافة سورة"
+            triggerStyle={selectStyles.addTrigger}
+            textStyle={selectStyles.text}
           />
-          <SelectedBadges items={setup.selectedSurahBadges} onRemove={setup.removeSurah} />
-        </SectionCard>
+        </FormCard>
       )}
 
       {sourceType === 'pages' && (
-        <SectionCard>
+        <FormCard title="نطاقات الصفحات">
           <PageRangesInput
             ranges={setup.pageRanges}
             onChange={setup.changePageRange}
             onAdd={setup.addPageRange}
             onRemove={setup.removePageRange}
           />
-        </SectionCard>
+        </FormCard>
       )}
 
       {sourceType === 'hizbs' && (
-        <SectionCard>
+        <FormCard title="الأحزاب">
+          <ChipList items={setup.selectedHizbBadges} onRemove={setup.removeHizb} />
           <BottomSheetSelect
             multiple
-            label="الأحزاب"
-            placeholder="اختر الأحزاب"
+            placeholder="+ إضافة حزب"
             title="اختر الأحزاب"
             options={HIZB_OPTIONS}
             value={setup.selectedHizbs}
             onChange={setup.setSelectedHizbs}
+            displayText="+ إضافة حزب"
+            triggerStyle={selectStyles.addTrigger}
+            textStyle={selectStyles.text}
           />
-          <SelectedBadges items={setup.selectedHizbBadges} onRemove={setup.removeHizb} />
-        </SectionCard>
+        </FormCard>
       )}
 
-      <QuestionCountSection value={form.questionCount} onChange={form.setQuestionCount} />
+      <QuestionCountField value={form.questionCount} onChange={form.setQuestionCount} />
+      <QuestionOrderField mode={form.mode} onChange={form.selectMode} options={MODE_OPTIONS} />
 
-      <QuestionOrderSection mode={form.mode} onChange={form.selectMode} options={MODE_OPTIONS} />
-
-      <NumberInputSection
+      <CounterField
         title="عدد الآيات للقراءة"
+        unit="آيات"
         value={setup.versesToRead}
         onChange={setup.setVersesToRead}
         onFocus={setup.checkVersesToRead}
+        startValue={3}
         placeholder="مثال: 3"
       />
 
-      <ShowSurahNameSection value={form.showSurahName} onChange={form.setShowSurahName} />
-
-      <StartButton onPress={setup.validateAndStart} />
-    </SelectionScreenLayout>
+      <ShowSurahNameField value={form.showSurahName} onChange={form.setShowSurahName} />
+    </FormScreenLayout>
   );
 };
 

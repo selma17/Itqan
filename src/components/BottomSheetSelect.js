@@ -27,6 +27,8 @@ const BottomSheetSelect = ({
   onChange,
   multiple = false,
   displayText,
+  triggerStyle,
+  textStyle,
 }) => {
   const [visible, setVisible] = React.useState(false);
 
@@ -55,12 +57,12 @@ const BottomSheetSelect = ({
     <>
       {label ? <Text style={styles.fieldLabel}>{label}</Text> : null}
       <TouchableOpacity
-        style={styles.trigger}
+        style={[styles.trigger, triggerStyle]}
         onPress={() => setVisible(true)}
         activeOpacity={0.7}>
         <Text style={styles.triggerArrow}>▼</Text>
         <Text
-          style={[styles.triggerText, !triggerText && styles.triggerPlaceholder]}
+          style={[styles.triggerText, !triggerText && styles.triggerPlaceholder, textStyle]}
           numberOfLines={1}>
           {triggerText || placeholder}
         </Text>

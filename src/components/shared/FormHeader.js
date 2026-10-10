@@ -1,0 +1,114 @@
+import React, { useState } from 'react';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import Svg, { Defs, Pattern, Path, Rect, Circle, LinearGradient, Stop } from 'react-native-svg';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import colors from '../../styles/homeColors';
+import fonts from '../../styles/typography';
+import { Icon } from '../../icones';
+import { wp, fp } from '../../utils/responsive';
+
+const GOLD = colors.secondary;
+const TILE = 72;
+const HALF_SIDE = TILE * 0.3;
+
+// Étoile à 8 branches (deux carrés superposés) centrée en (cx, cy).
+const star = (cx, cy, a) => {
+  const sq = (rot) => {
+    const pts = [0, 1, 2, 3].map((n) => {
+      const ang = (Math.PI / 2) * n + rot + Math.PI / 4;
+      return `${(cx + a * Math.SQRT2 * Math.cos(ang)).toFixed(1)} ${(cy + a * Math.SQRT2 * Math.sin(ang)).toFixed(1)}`;
+    });
+    return `M${pts.join('L')}Z`;
+  };
+  return sq(0) + sq(Math.PI / 4);
+};
+
+const CORNERS = [[0, 0], [TILE, 0], [0, TILE], [TILE, TILE]];
+const MID = TILE / 2;
+
+// Étoiles principales (centre + coins) et étoile intérieure plus petite pour le détail.
+const OUTER_PATH = [[MID, MID], ...CORNERS].map(([x, y]) => star(x, y, HALF_SIDE)).join('');
+const INNER_PATH = star(MID, MID, HALF_SIDE * 0.5) + CORNERS.map(([x, y]) => star(x, y, HALF_SIDE * 0.5)).join('');
+
+// Motif géométrique islamique (étoiles à 8 branches entrelacées) qui s'estompe vers la droite.
+const PatternBackground = ({ width, height }) => {
+  if (!width || !height) return null;
+  return (
+    <Svg style={StyleSheet.absoluteFill} width={width} height={height}>
+      <Defs>
+        <Pattern id="geometry" width={TILE} height={TILE} patternUnits="userSpaceOnUse">
+          <Path d={OUTER_PATH} fill="none" stroke="#ffffff" strokeOpacity={0.16} strokeWidth="1" />
+          <Path d={INNER_PATH} fill="none" stroke={GOLD} strokeOpacity={0.22} strokeWidth="0.8" />
+          <Circle cx={MID} cy={MID} r={HALF_SIDE * 0.22} fill={GOLD} fillOpacity={0.2} />
+        </Pattern>
+        <LinearGradient id="fade" x1="1" y1="0" x2="0" y2="0.35">
+          <Stop offset="0" stopColor={colors.primary} stopOpacity="0" />
+          <Stop offset="0.55" stopColor={colors.primary} stopOpacity="0.75" />
+          <Stop offset="1" stopColor={colors.primary} stopOpacity="1" />
+        </LinearGradient>
+      </Defs>
+      <Rect width={width} height={height} fill="url(#geometry)" />
+      <Rect width={width} height={height} fill="url(#fade)" />
+    </Svg>
+  );
+};
+
+const FormHeader = ({ title, subtitle, onBack }) => {
+  const insets = useSafeAreaInsets();
+  const [size, setSize] = useState({ width: 0, height: 0 });
+
+  return (
+    <View
+      style={[styles.header, { paddingTop: insets.top + wp(16) }]}
+      onLayout={(e) => setSize(e.nativeEvent.layout)}
+    >
+      <PatternBackground width={size.width} height={size.height} />
+      <View style={styles.row}>
+        <TouchableOpacity style={styles.backButton} onPress={onBack} activeOpacity={0.7}>
+          <Icon name="arrow-left" size={wp(18)} color={colors.textLight} />
+        </TouchableOpacity>
+        <View style={styles.texts}>
+          <Text style={styles.title}>{title}</Text>
+          {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
+        </View>
+      </View>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  header: {
+    backgroundColor: colors.primary,
+    paddingBottom: wp(26),
+    paddingHorizontal: wp(16),
+    borderBottomLeftRadius: wp(24),
+    borderBottomRightRadius: wp(24),
+    overflow: 'hidden',
+  },
+  row: { alignItems: 'center', justifyContent: 'center', minHeight: wp(52) },
+  backButton: {
+    width: wp(36),
+    height: wp(36),
+    borderRadius: wp(12),
+    backgroundColor: 'rgba(255,255,255,0.14)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    position: 'absolute',
+    left: 0,
+  },
+  texts: { alignItems: 'center', paddingHorizontal: wp(44) },
+  title: {
+    fontFamily: fonts.uiBold,
+    fontSize: fp(18),
+    color: colors.textLight,
+    textAlign: 'center',
+  },
+  subtitle: {
+    fontFamily: fonts.ui,
+    fontSize: fp(11),
+    color: colors.goldButton,
+    marginTop: wp(2),
+  },
+});
+
+export default FormHeader;
