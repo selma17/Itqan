@@ -52,6 +52,13 @@ const MainScreen = ({ navigation }) => {
               soon
               onPress={main.notifySoon}
             />
+            <HomeSectionRow
+              icon="bar-chart"
+              title="إحصائياتي"
+              description="تابع تقدمك وأداءك في الاختبارات"
+              soon
+              onPress={main.notifySoon}
+            />
           </View>
         </View>
       </ScrollView>
