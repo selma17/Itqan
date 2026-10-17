@@ -378,6 +378,15 @@ const SettingsScreen = ({ navigation }) => {
 
         </Section>
 
+        {/* ══ AIDE ══ */}
+        <Section title="المساعدة">
+          <Row
+            label="تعليمات التطبيق"
+            onPress={() => navigation.navigate('Instructions')}
+            last
+          />
+        </Section>
+
         {/* ══ STATS ══ */}
         <Section title="إحصائياتي">
           <View style={styles.comingSoonBox}>

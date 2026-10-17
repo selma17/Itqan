@@ -53,13 +53,14 @@ const PatternBackground = ({ width, height }) => {
   );
 };
 
-const FormHeader = ({ title, subtitle, onBack }) => {
+// extraBottom : hauteur ajoutée sous le titre (l'écran peut y faire déborder une carte).
+const FormHeader = ({ title, subtitle, onBack, extraBottom = 0 }) => {
   const insets = useSafeAreaInsets();
   const [size, setSize] = useState({ width: 0, height: 0 });
 
   return (
     <View
-      style={[styles.header, { paddingTop: insets.top + wp(16) }]}
+      style={[styles.header, { paddingTop: insets.top + wp(16), paddingBottom: wp(26) + extraBottom }]}
       onLayout={(e) => setSize(e.nativeEvent.layout)}
     >
       <PatternBackground width={size.width} height={size.height} />

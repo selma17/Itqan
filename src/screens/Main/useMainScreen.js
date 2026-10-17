@@ -95,7 +95,6 @@ const useMainScreen = (navigation) => {
   };
 
   const menuActions = {
-    instructions: closeMenuThen(() => navigation.navigate('Instructions')),
     about: closeMenuThen(() => setTimeout(() => setAboutVisible(true), 300)),
     reportBug: closeMenuThen(() => openURL(BUG_URL)),
     suggest: closeMenuThen(() => openURL(UPDATE_URL)),

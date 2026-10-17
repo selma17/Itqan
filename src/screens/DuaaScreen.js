@@ -1,16 +1,49 @@
-import React from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  SafeAreaView,
-  StatusBar,
-  ScrollView,
-} from 'react-native';
-import colors from '../styles/colors';
-import { PaperclipIcon } from '../icones';
+import React, { useState } from 'react';
+import { View, Text, StyleSheet } from 'react-native';
+import Svg, { Defs, LinearGradient, Stop, Rect } from 'react-native-svg';
+import colors from '../styles/homeColors';
+import fonts from '../styles/typography';
+import { wp, fp } from '../utils/responsive';
 import { useQuran } from '../context/QuranContext';
+import FormScreenLayout from '../components/shared/FormScreenLayout';
+
+const DUAA_LINES = [
+  'رَبِّ اشْرَحْ لِي صَدْرِي',
+  'وَيَسِّرْ لِي أَمْرِي',
+  'وَاحْلُلْ عُقْدَةً مِنْ لِسَانِي يَفْقَهُوا قَوْلِي',
+];
+
+// Fond dégradé doux, du haut (doré clair) vers le bas (crème).
+const CardGradient = ({ width, height }) => {
+  if (!width || !height) return null;
+  return (
+    <Svg style={StyleSheet.absoluteFill} width={width} height={height}>
+      <Defs>
+        <LinearGradient id="cardBg" x1="0" y1="0" x2="0" y2="1">
+          <Stop offset="0" stopColor="#F1DFA6" />
+          <Stop offset="0.5" stopColor="#F9F0D2" />
+          <Stop offset="1" stopColor="#FFFDF6" />
+        </LinearGradient>
+      </Defs>
+      <Rect width={width} height={height} fill="url(#cardBg)" />
+    </Svg>
+  );
+};
+
+const OrnamentDivider = () => (
+  <View style={styles.divider}>
+    <View style={styles.dividerLine} />
+    <View style={styles.dividerDiamond} />
+    <View style={styles.dividerLine} />
+  </View>
+);
+
+const InfoCell = ({ label, value }) => (
+  <View style={styles.cell}>
+    <Text style={styles.cellLabel}>{label}</Text>
+    <Text style={styles.cellValue} numberOfLines={2}>{value}</Text>
+  </View>
+);
 
 const DuaaScreen = ({ navigation, route }) => {
   const { quranData } = useQuran();
@@ -33,6 +66,7 @@ const DuaaScreen = ({ navigation, route }) => {
     versesToRead,
     showSurahName
   } = route.params;
+  const [cardSize, setCardSize] = useState({ width: 0, height: 0 });
   if (!quranData) return null;
 
   const handleReady = () => {
@@ -103,7 +137,8 @@ const DuaaScreen = ({ navigation, route }) => {
     
     // Pour les tests standards (ancien comportement)
     if (testType === 'surah') {
-      return `السورة رقم ${surahNumber}`;
+      const surah = quranData.surahs.find(s => s.number === surahNumber);
+      return surah ? surah.name : `السورة رقم ${surahNumber}`;
     } else if (testType === 'Hizb') {
       return `الحزب رقم ${hizbNumber}`;
     } 
@@ -114,209 +149,137 @@ const DuaaScreen = ({ navigation, route }) => {
     } 
   };
 
+  const orderMode = sourceType ? mode : selectionMode;
+  const orderLabel = orderMode === 'sequential' ? 'متسلسل' : 'عشوائي';
+
   return (
-    <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.primaryDark} />
-      <View style={styles.header}>
-        <TouchableOpacity
-          style={styles.backButton}
-          onPress={() => navigation.goBack()}>
-          <Text style={styles.backButtonText}>⬅</Text>
-        </TouchableOpacity>
-        <View style={styles.headerContent}>
-          <Text style={styles.headerTitle}>قبل البدء</Text>
+    <FormScreenLayout
+      title="قبل البدء"
+      subtitle="اختبر القرآن الكريم"
+      onBack={() => navigation.goBack()}
+      onStart={handleReady}
+      startLabel="آمين، لنبدأ"
+      overlap={wp(44)}
+    >
+      <View style={styles.card} onLayout={(e) => setCardSize(e.nativeEvent.layout)}>
+        <CardGradient width={cardSize.width} height={cardSize.height} />
+
+        <View>
+          <View style={styles.band}>
+            <View style={styles.tag}>
+              <View style={styles.tagDot} />
+              <Text style={styles.tagText}>دعاء قبل الاختبار</Text>
+            </View>
+            <View style={styles.source}>
+              <Text style={styles.sourceText}>طه • ٢٥-٢٨</Text>
+            </View>
+          </View>
+          <Text style={styles.bismillah}>بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</Text>
+        </View>
+
+        <View style={styles.body}>
+          {DUAA_LINES.map((line, i) => (
+            <React.Fragment key={line}>
+              {i > 0 && <OrnamentDivider />}
+              <Text style={styles.duaaText}>{line}</Text>
+            </React.Fragment>
+          ))}
         </View>
       </View>
-      <ScrollView 
-        style={styles.scrollView}
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}>
 
-        <View style={styles.bismillahCircle}>
-          <Text style={styles.bismillahText}>﷽</Text>
-        </View>
-
-        <Text style={styles.duaaTitle}>دعاء قبل الاختبار</Text>
-
-        <View style={styles.duaaCard}>
-          <Text style={styles.duaaText}>رَبِّ اشْرَحْ لِي صَدْرِي</Text>
-          <View style={styles.duaaSeparator} />
-          <Text style={styles.duaaText}>وَ يَسِّرْ لِي أَمْرِي</Text>
-          <View style={styles.duaaSeparator} />
-          <Text style={styles.duaaText}>وَ احْلُلْ عُقْدَةً مِنْ لِسَانِي يَفْقَهُ قَوْلِي</Text>
-        </View>
-
-        <View style={styles.testInfoCard}>
-          <PaperclipIcon size={22} color={colors.primary} />
-          <Text style={styles.testInfoTitle}>
-            {getTestInfo()}
-          </Text>
-        </View>
-
-        <TouchableOpacity
-          style={styles.readyButton}
-          onPress={handleReady}
-          activeOpacity={0.85}>
-          <Text style={styles.readyButtonText}>جاهز للبدء</Text>
-        </TouchableOpacity>
-      </ScrollView>
-    </SafeAreaView>
+      <View style={styles.cells}>
+        <InfoCell label="النطاق" value={getTestInfo()} />
+        <InfoCell label="النمط" value={orderLabel} />
+        <InfoCell label="الأسئلة" value={questionCount ? String(questionCount) : 'غير محدد'} />
+      </View>
+    </FormScreenLayout>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.bgLight,
-  }, 
-  header: {
-    backgroundColor: colors.primary,
-    paddingTop: 16,
-    paddingBottom: 20,
-    paddingHorizontal: 20,
-    borderBottomLeftRadius: 24,
-    borderBottomRightRadius: 24,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 6,
-    flexDirection: 'row',
-    alignItems: 'center',
+  card: {
+    backgroundColor: '#FFFDF6',
+    borderRadius: wp(22),
+    borderWidth: 1.5,
+    borderColor: '#E3D193',
+    overflow: 'hidden',
+    shadowColor: colors.primaryDark,
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.15,
+    shadowRadius: 14,
+    elevation: 8,
   },
-  backButton: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginLeft: 12,
-    marginTop: 30
-  },
-  backButtonText: {
-    fontSize: 25,
-    color: colors.textLight,
-    fontWeight: 'bold',
-    marginBottom: 20,
-  },
-  headerContent: {
-    flex: 1,
-    alignItems: 'center',
-    paddingRight: 58,
-  },
-  headerTitle: {
-    fontSize: 25,
-    fontWeight: '700',
-    color: colors.textLight,
-    marginTop: 25,
-    textAlign: 'center',
-  },
-  
-  scrollView: {
-    flex: 1,
-  },
-  scrollContent: {
-    padding: 20,
-    alignItems: 'center',
-  },
-  
-  bismillahCircle: {
-    width: 100,
-    height: 100,
-    borderRadius: 50,
-    backgroundColor: colors.bgWhite,
-    borderWidth: 3,
-    borderColor: colors.secondary,
-    justifyContent: 'center',
-    alignItems: 'center',
-    shadowColor: colors.secondary,
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.25,
-    shadowRadius: 6,
-    elevation: 4,
-    marginTop: 10,
-    marginBottom: 20,
-  },
-  bismillahText: {
-    fontSize: 40,
-    color: colors.primary,
-  },
-  
-  duaaTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: colors.primary,
-    marginBottom: 16,
-  },
-  
-  duaaCard: {
-    width: '100%',
-    backgroundColor: colors.bgWhite,
-    borderRadius: 20,
-    padding: 24,
-    marginBottom: 16,
-    shadowColor: colors.primary,
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.08,
-    shadowRadius: 8,
-    elevation: 4,
-    borderWidth: 1,
-    borderColor: colors.borderLight,
-    borderTopWidth: 4,
-    borderTopColor: colors.secondary,
-  },
-  duaaText: {
-    fontSize: 19,
-    color: colors.primary,
-    textAlign: 'center',
-    lineHeight: 36,
-    fontWeight: '600',
-  },
-  duaaSeparator: {
-    width: 40,
-    height: 2,
-    backgroundColor: colors.secondaryLight,
-    alignSelf: 'center',
-    borderRadius: 1,
-    marginVertical: 12,
-  },
-  
-  testInfoCard: {
-    width: '100%',
-    backgroundColor: colors.primaryLight,
-    borderRadius: 14,
-    padding: 16,
-    marginBottom: 20,
-    borderWidth: 2,
-    borderColor: colors.secondary,
+  band: {
     flexDirection: 'row-reverse',
     alignItems: 'center',
-    gap: 10,
+    justifyContent: 'space-between',
+    paddingTop: wp(14),
+    paddingHorizontal: wp(14),
   },
-  testInfoTitle: {
-    flex: 1,
-    fontSize: 16,
-    fontWeight: '600',
-    color: colors.primary,
-    textAlign: 'right',
+  tag: { flexDirection: 'row-reverse', alignItems: 'center', gap: wp(6) },
+  tagDot: {
+    width: wp(7),
+    height: wp(7),
+    backgroundColor: colors.secondary,
+    transform: [{ rotate: '45deg' }],
   },
-  readyButton: {
-    width: '100%',
-    backgroundColor: colors.primary,
-    paddingVertical: 18,
-    borderRadius: 16,
-    shadowColor: colors.primary,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 6,
-    marginBottom: 16,
+  tagText: { fontFamily: fonts.uiBold, fontSize: fp(11), color: colors.slogan },
+  source: {
+    backgroundColor: 'rgba(255,255,255,0.65)',
+    borderRadius: wp(8),
+    paddingVertical: wp(2),
+    paddingHorizontal: wp(8),
   },
-  readyButtonText: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: colors.textLight,
+  sourceText: { fontFamily: fonts.uiMedium, fontSize: fp(10), color: colors.slogan },
+  bismillah: {
+    fontFamily: fonts.quran,
+    fontSize: fp(17),
+    lineHeight: fp(32),
+    color: colors.slogan,
     textAlign: 'center',
+    paddingTop: wp(18),
+    paddingBottom: wp(10),
+  },
+  body: { paddingHorizontal: wp(14), paddingBottom: wp(30), paddingTop: wp(20) },
+  duaaText: {
+    fontFamily: fonts.quranBold,
+    fontSize: fp(24),
+    lineHeight: fp(44),
+    color: colors.primary,
+    textAlign: 'center',
+  },
+  divider: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: wp(8),
+    marginVertical: wp(8),
+    paddingHorizontal: wp(24),
+  },
+  dividerLine: { flex: 1, height: 1, backgroundColor: '#E3D193' },
+  dividerDiamond: {
+    width: wp(7),
+    height: wp(7),
+    backgroundColor: colors.secondary,
+    transform: [{ rotate: '45deg' }],
+  },
+  cells: { flexDirection: 'row-reverse', gap: wp(8) },
+  cell: {
+    flex: 1,
+    backgroundColor: colors.bgWhite,
+    borderRadius: wp(14),
+    borderWidth: 1,
+    borderColor: colors.borderLight,
+    paddingVertical: wp(8),
+    paddingHorizontal: wp(10),
+    alignItems: 'flex-end',
+  },
+  cellLabel: { fontFamily: fonts.ui, fontSize: fp(10), color: colors.textSecondary },
+  cellValue: {
+    fontFamily: fonts.uiBold,
+    fontSize: fp(13),
+    color: colors.textPrimary,
+    textAlign: 'right',
+    marginTop: wp(2),
   },
 });
 

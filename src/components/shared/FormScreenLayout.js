@@ -6,20 +6,27 @@ import { wp, CONTENT_MAX_WIDTH } from '../../utils/responsive';
 import FormHeader from './FormHeader';
 import FormFooter from './FormFooter';
 
+// overlap : la première carte déborde de ce nombre de pixels sur le header (qui s'étend en conséquence).
 // Squelette redessiné des écrans de configuration : header, contenu scrollable, bouton fixé en bas.
-const FormScreenLayout = ({ title, subtitle, onBack, onStart, disabled, disabledLabel, keyboardShouldPersistTaps, children }) => (
+const FormScreenLayout = ({ title, subtitle, onBack, onStart, disabled, disabledLabel, startLabel, overlap = 0, keyboardShouldPersistTaps, children }) => (
   <SafeAreaView style={styles.container} edges={['left', 'right']}>
     <StatusBar barStyle="light-content" backgroundColor={colors.primaryDark} />
     <View style={styles.column}>
-      <FormHeader title={title} subtitle={subtitle} onBack={onBack} />
+      <FormHeader
+        title={title}
+        subtitle={subtitle}
+        onBack={onBack}
+        extraBottom={overlap ? overlap + wp(16) : 0}
+      />
       <ScrollView
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps={keyboardShouldPersistTaps}
-        contentContainerStyle={styles.content}
+        style={overlap ? { marginTop: -overlap } : null}
+        contentContainerStyle={[styles.content, overlap ? { paddingTop: 0 } : null]}
       >
         {children}
       </ScrollView>
-      <FormFooter onPress={onStart} disabled={disabled} disabledLabel={disabledLabel} />
+      <FormFooter onPress={onStart} disabled={disabled} disabledLabel={disabledLabel} label={startLabel} />
     </View>
   </SafeAreaView>
 );

@@ -36,7 +36,6 @@ const SideMenu = ({ visible, version, onClose, actions }) => {
 
         <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + wp(40) }]} showsVerticalScrollIndicator={false}>
           <Text style={styles.sectionTitle}>التطبيق</Text>
-          <MenuItem icon="help" label="تعليمات التطبيق" onPress={actions.instructions} />
           <MenuItem icon="info" label="عن إتقان" onPress={actions.about} />
 
           <Text style={styles.sectionTitle}>اتصل بنا</Text>
