@@ -32,6 +32,8 @@ const TestActions = ({
   onQuit,
 }) => {
   const insets = useSafeAreaInsets();
+  // Avec un seul côté, la pastille centrale occupe l'espace libre.
+  const hasBothSides = !!onPrevious && !!onNext;
   return (
     <View style={[styles.bar, { paddingBottom: wp(10) + insets.bottom }]}>
       <View style={styles.answers}>
@@ -51,15 +53,23 @@ const TestActions = ({
       </View>
 
       <View style={styles.navRow}>
-        <View style={styles.sideRight}>
-          {onPrevious && <NavButton label="السابقة" icon="chevron-right" onPress={onPrevious} />}
-        </View>
-        <TouchableOpacity style={styles.quit} onPress={onQuit} activeOpacity={0.8}>
-          <Text style={styles.quitText}>إنهاء الاختبار</Text>
+        {onPrevious && (
+          <View style={hasBothSides ? styles.sideRight : styles.sideAuto}>
+            <NavButton label="السابقة" icon="chevron-right" onPress={onPrevious} />
+          </View>
+        )}
+        <TouchableOpacity
+          style={[styles.quit, !hasBothSides && styles.quitWide]}
+          onPress={onQuit}
+          activeOpacity={0.8}
+        >
+          <Text style={styles.quitText} numberOfLines={1}>إنهاء الاختبار</Text>
         </TouchableOpacity>
-        <View style={styles.sideLeft}>
-          {onNext && <NavButton label="التالية" icon="chevron-left" onPress={onNext} disabled={nextDisabled} iconOnLeft />}
-        </View>
+        {onNext && (
+          <View style={hasBothSides ? styles.sideLeft : styles.sideAuto}>
+            <NavButton label="التالية" icon="chevron-left" onPress={onNext} disabled={nextDisabled} iconOnLeft />
+          </View>
+        )}
       </View>
     </View>
   );
@@ -97,7 +107,8 @@ const styles = StyleSheet.create({
   },
   correctDisabled: { backgroundColor: colors.textSecondary, opacity: 0.7 },
   correctText: { fontFamily: fonts.uiBold, fontSize: fp(13), color: colors.textLight },
-  navRow: { flexDirection: 'row-reverse', alignItems: 'center' },
+  navRow: { flexDirection: 'row-reverse', alignItems: 'center', gap: wp(12) },
+  sideAuto: {},
   sideRight: { flex: 1, alignItems: 'flex-end' },
   sideLeft: { flex: 1, alignItems: 'flex-start' },
   nav: { flexDirection: 'row-reverse', alignItems: 'center', gap: wp(4) },
@@ -110,7 +121,8 @@ const styles = StyleSheet.create({
     paddingVertical: wp(8),
     paddingHorizontal: wp(16),
   },
-  quitText: { fontFamily: fonts.uiMedium, fontSize: fp(13), color: colors.slogan },
+  quitWide: { flex: 1, alignItems: 'center' },
+  quitText: { textAlign: 'center', fontFamily: fonts.uiMedium, fontSize: fp(13), color: colors.slogan },
 });
 
 export default TestActions;

@@ -12,6 +12,38 @@ const TestScreen = ({ navigation, route }) => {
   if (session.loading) return <LoadingView message="جارٍ تحميل الأسئلة..." />;
   if (!currentVerse) return <LoadingView spinner={false} message="لا توجد آيات متاحة" />;
 
+  // Une seule fenêtre dont le contenu change selon l'étape de sortie.
+  const quitModals = {
+    confirm: {
+      title: 'تأكيد الخروج',
+      message: 'هل تريد إنهاء الاختبار؟',
+      actions: [
+        { label: 'متابعة', variant: 'primary', onPress: session.closeQuit },
+        { label: 'إنهاء', variant: 'secondary', onPress: session.quit },
+      ],
+    },
+    count: {
+      title: 'السؤال الحالي',
+      message: 'هل تريد احتساب السؤال الحالي؟',
+      actions: [
+        { label: 'نعم', variant: 'primary', onPress: session.askCurrentAnswer },
+        { label: 'لا', variant: 'secondary', onPress: session.quitWithoutCounting },
+      ],
+    },
+    correct: {
+      title: 'هل أجبت بشكل صحيح؟',
+      actions: [
+        { label: 'نعم', variant: 'success', onPress: () => session.quitWithAnswer(true) },
+        { label: 'لا', variant: 'error', onPress: () => session.quitWithAnswer(false) },
+      ],
+    },
+  };
+  const quitModalProps = {
+    visible: !!session.quitStep,
+    onRequestClose: session.closeQuit,
+    ...quitModals[session.quitStep ?? 'confirm'],
+  };
+
   return (
     <TestScreenLayout
       onBack={session.backToMain}
@@ -37,19 +69,10 @@ const TestScreen = ({ navigation, route }) => {
         correctLabel: 'أصبت، سؤال جديد',
         onPrevious: session.previousVerse,
         onNext: session.nextVerse,
-        onQuit: () => session.setShowQuitModal(true),
+        onQuit: session.openQuit,
       }}
     >
-      <ChoiceModal
-        visible={session.showQuitModal}
-        title="تأكيد الخروج"
-        message="هل تريد إنهاء الاختبار؟"
-        onRequestClose={() => session.setShowQuitModal(false)}
-        actions={[
-          { label: 'متابعة', variant: 'primary', onPress: () => session.setShowQuitModal(false) },
-          { label: 'إنهاء', variant: 'secondary', onPress: session.quit },
-        ]}
-      />
+      <ChoiceModal {...quitModalProps} />
     </TestScreenLayout>
   );
 };

@@ -39,7 +39,6 @@ const CustomTestScreen = ({ navigation, route }) => {
         showSurahName: session.showSurahName,
         text: currentVerse.text,
         fontSize: session.verseFontSize,
-        textAlign: 'right',
         footerItems: [
           `الآية ${currentVerse.verseNumber}`,
           `الصفحة ${currentVerse.page}`,

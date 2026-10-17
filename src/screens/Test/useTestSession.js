@@ -21,7 +21,8 @@ const useTestSession = (navigation, route) => {
   const [score, setScore] = useState(0);
   const [errors, setErrors] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [showQuitModal, setShowQuitModal] = useState(false);
+  // Étapes de la fenêtre de sortie : null | 'confirm' | 'count' | 'correct'.
+  const [quitStep, setQuitStep] = useState(null);
 
   // Versets déjà posés (mode sans nombre de questions défini) pour éviter les répétitions.
   const usedVersesRef = useRef(new Set());
@@ -123,11 +124,27 @@ const useTestSession = (navigation, route) => {
     }
   };
 
-  // Les questions non répondues comptent comme des erreurs quand on quitte.
+  // Sans nombre de questions défini, quitter demande d'abord si la question en cours compte.
   const quit = () => {
-    setShowQuitModal(false);
-    const remaining = hasDefinedQuestionCount ? allQuestions.length - (questionNumber - 1) : 0;
-    goToResults(score, errors + remaining);
+    if (!hasDefinedQuestionCount) {
+      setQuitStep('count');
+      return;
+    }
+    // Les questions non répondues comptent comme des erreurs quand on quitte.
+    setQuitStep(null);
+    goToResults(score, errors + allQuestions.length - (questionNumber - 1));
+  };
+
+  // La question en cours n'est pas comptée : le score reste inchangé.
+  const quitWithoutCounting = () => {
+    setQuitStep(null);
+    goToResults(score, errors);
+  };
+
+  // La question en cours est comptée selon la réponse donnée.
+  const quitWithAnswer = (isCorrect) => {
+    setQuitStep(null);
+    goToResults(score + (isCorrect ? 1 : 0), errors + (isCorrect ? 0 : 1));
   };
 
   return {
@@ -141,8 +158,12 @@ const useTestSession = (navigation, route) => {
     errors,
     questionNumber,
     progress: hasDefinedQuestionCount ? { current: currentQuestionIndex + 1, total: allQuestions.length } : null,
-    showQuitModal,
-    setShowQuitModal,
+    quitStep,
+    openQuit: () => setQuitStep('confirm'),
+    closeQuit: () => setQuitStep(null),
+    askCurrentAnswer: () => setQuitStep('correct'),
+    quitWithoutCounting,
+    quitWithAnswer,
     previousVerse: () => moveVerse(-1),
     nextVerse: () => moveVerse(1),
     answerCorrect: () => answer(true),
