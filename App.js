@@ -8,6 +8,7 @@ import {
   ReadexPro_600SemiBold,
   ReadexPro_700Bold,
 } from '@expo-google-fonts/readex-pro';
+import { ScheherazadeNew_400Regular } from '@expo-google-fonts/scheherazade-new';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import AppNavigator from './src/navigation/AppNavigator';
 import { QuranProvider } from './src/context/QuranContext';
@@ -20,6 +21,7 @@ export default function App() {
     DooriFont: require('./assets/fonts/doori.ttf'),
     Amiri_400Regular,
     Amiri_700Bold,
+    ScheherazadeNew_400Regular,
     ReadexPro_400Regular,
     ReadexPro_500Medium,
     ReadexPro_600SemiBold,

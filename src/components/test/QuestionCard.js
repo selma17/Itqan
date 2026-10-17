@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
-import { useFonts, ScheherazadeNew_400Regular } from '@expo-google-fonts/scheherazade-new';
 import colors from '../../styles/homeColors';
 import fonts from '../../styles/typography';
 import { Icon } from '../../icones';
@@ -22,7 +21,6 @@ const QuestionCard = ({
   footerItems,
   textAlign = 'center',
 }) => {
-  useFonts({ ScheherazadeNew_400Regular });
   // L'œil rend le verset flou (le choix est conservé d'une question à l'autre).
   const [blurred, setBlurred] = useState(false);
   const verseStyle = { fontSize, lineHeight: fontSize * 1.8, textAlign };

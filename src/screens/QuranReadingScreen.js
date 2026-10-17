@@ -11,7 +11,6 @@ import quranImages from '../data/quranImagesIndex';
 import navIndex from '../data/quranIndex.json';
 import { useQuran } from '../context/QuranContext';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useFonts, ScheherazadeNew_400Regular } from '@expo-google-fonts/scheherazade-new';
 
 const { width: SCREEN_W, height: SCREEN_H } = Dimensions.get('window');
 
@@ -327,7 +326,8 @@ const BookmarksPanel = ({ visible, bookmarks, onGoTo, onDelete, onClose }) => {
 // ── Écran principal ──
 const QuranReadingScreen = ({ navigation }) => {
   const { rawData: qaloonData, rawData } = useQuran();
-  const [fontsLoaded] = useFonts({ ScheherazadeNew_400Regular });
+  // Les polices sont chargées une seule fois dans App.js.
+  const fontsLoaded = true;
 
   const flatListRef                     = useRef(null);
   const [currentPage, setCurrentPage]   = useState(1);
