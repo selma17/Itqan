@@ -7,6 +7,8 @@ const ICONS = {
   close: [{ d: 'M18 6 6 18M6 6l12 12' }],
   'arrow-left': [{ d: 'M19 12H5M12 19l-7-7 7-7' }],
   'chevron-left': [{ d: 'M15 18l-6-6 6-6' }],
+  clock: [{ circle: [12, 12, 10] }, { d: 'M12 6v6l4 2' }],
+  plus: [{ d: 'M5 12h14M12 5v14' }],
   'chevron-right': [{ d: 'M9 18l6-6-6-6' }],
   eye: [
     { d: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z' },

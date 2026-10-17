@@ -55,7 +55,7 @@ const PatternBackground = ({ width, height }) => {
 
 // extraBottom : hauteur ajoutée sous le titre (l'écran peut y faire déborder une carte).
 // rightSlot : élément posé à droite du titre ; children : contenu sous le titre (ex. barre de progression).
-const FormHeader = ({ title, subtitle, onBack, extraBottom = 0, rightSlot, children }) => {
+const FormHeader = ({ title, subtitle, onBack, backIcon = 'arrow-left', extraBottom = 0, rightSlot, children }) => {
   const insets = useSafeAreaInsets();
   const [size, setSize] = useState({ width: 0, height: 0 });
 
@@ -67,11 +67,13 @@ const FormHeader = ({ title, subtitle, onBack, extraBottom = 0, rightSlot, child
       <PatternBackground width={size.width} height={size.height} />
       <View style={styles.row}>
         <TouchableOpacity style={styles.backButton} onPress={onBack} activeOpacity={0.7}>
-          <Icon name="arrow-left" size={wp(18)} color={colors.textLight} />
+          <Icon name={backIcon} size={wp(18)} color={colors.textLight} />
         </TouchableOpacity>
         <View style={[styles.texts, rightSlot && styles.textsWithRight]}>
-          <Text style={styles.title}>{title}</Text>
-          {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
+          <Text style={styles.title} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+            {title}
+          </Text>
+          {subtitle ? <Text style={styles.subtitle} numberOfLines={1}>{subtitle}</Text> : null}
         </View>
         {rightSlot ? <View style={styles.rightSlot}>{rightSlot}</View> : null}
       </View>
@@ -100,18 +102,23 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 0,
   },
-  texts: { alignItems: 'center', paddingHorizontal: wp(44) },
+  texts: { alignSelf: 'stretch', alignItems: 'center', paddingHorizontal: wp(52) },
   textsWithRight: { paddingHorizontal: wp(64) },
   rightSlot: { position: 'absolute', right: 0 },
   title: {
     fontFamily: fonts.uiBold,
-    fontSize: fp(18),
+    alignSelf: 'stretch',
+    fontSize: fp(22),
+    lineHeight: fp(36),
     color: colors.textLight,
     textAlign: 'center',
   },
   subtitle: {
     fontFamily: fonts.ui,
+    alignSelf: 'stretch',
+    textAlign: 'center',
     fontSize: fp(11),
+    lineHeight: fp(18),
     color: colors.goldButton,
     marginTop: wp(2),
   },

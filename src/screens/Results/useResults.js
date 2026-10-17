@@ -1,8 +1,8 @@
 const LEVELS = [
-  { min: 90, title: 'ممتاز', message: 'بارك الله فيك', emoji: '🌟' },
-  { min: 75, title: 'جيد جداً', message: 'واصل بإذن الله', emoji: '⭐' },
-  { min: 60, title: 'جيد', message: 'استمر في المراجعة', emoji: '✨' },
-  { min: 0, title: 'راجع حفظك', message: 'بالمثابرة ستصل للإتقان', emoji: '❤️' },
+  { min: 90, title: 'ممتاز', message: 'بارك الله فيك'},
+  { min: 75, title: 'جيد جداً', message: 'واصل بإذن الله'},
+  { min: 60, title: 'جيد', message: 'استمر في المراجعة'},
+  { min: 0, title: 'راجع حفظك', message: 'بالمثابرة ستصل للإتقان'},
 ];
 
 const useResults = (navigation, route) => {
@@ -19,6 +19,7 @@ const useResults = (navigation, route) => {
     percentage,
     level,
     backToTests: () => navigation.navigate('Tests'),
+    backToMain: () => navigation.navigate('Main'),
     // Relance le même test via l'écran de du'a avec les mêmes paramètres.
     restartTest: () => navigation.navigate('Duaa', testParams),
   };

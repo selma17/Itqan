@@ -3,10 +3,10 @@ import colors from '../../styles/colors';
 import { useQuran } from '../../context/QuranContext';
 import { setJSON, STORAGE_KEYS } from '../../services/storage';
 import { formatDuration } from '../../utils/format';
-import { buildSurahNames, getHizbLabel, getPageSurahs, getPerformance } from './sourceInfo';
+import { buildSurahNames, getHizbLabel, getHizbStats, getPageSurahs, getPerformance } from './sourceInfo';
 
 const useCustomResults = (navigation, route) => {
-  const { rawData } = useQuran();
+  const { rawData, quranData } = useQuran();
   const {
     score, errors, totalQuestions, duration,
     sourceType, selectedSurahs, pageRanges, selectedHizbs,
@@ -34,37 +34,49 @@ const useCustomResults = (navigation, route) => {
   const getSurahName = (number) => surahNames[number] || `سورة ${number}`;
   const getHizb = (number) => getHizbLabel(rawData, number);
 
-  const getSourceDescription = () => {
+  const MAX_LISTED = 5;
+
+  // Lignes décrivant la source : une par sourate / plage / hizb, ou une seule ligne récapitulative.
+  const getSourceRows = () => {
     if (sourceType === 'surahs') {
-      return selectedSurahs.length === 1 ? getSurahName(selectedSurahs[0]) : `${selectedSurahs.length} سور`;
+      if (selectedSurahs.length > MAX_LISTED) return [{ key: 'all', title: `${selectedSurahs.length} سور` }];
+      return selectedSurahs.map(n => {
+        const surah = quranData?.surahs.find(x => x.number === n);
+        if (!surah) return { key: n, title: getSurahName(n) };
+        return {
+          key: n,
+          title: surah.name,
+          subtitle: `${surah.revelationType === 'Meccan' ? 'مكية' : 'مدنية'} • الصفحة ${surah.page}`,
+          tag: `${surah.verses} آية`,
+        };
+      });
     }
+
     if (sourceType === 'pages') {
-      const totalPages = pageRanges.reduce((sum, r) => sum + (parseInt(r.to, 10) - parseInt(r.from, 10) + 1), 0);
-      return `${totalPages} صفحة`;
+      return pageRanges.map((range, index) => {
+        const from = parseInt(range.from, 10);
+        const to = parseInt(range.to, 10);
+        const surahs = [...new Set([...getPageSurahs(rawData, from), ...getPageSurahs(rawData, to)])];
+        return {
+          key: index,
+          title: `الصفحات ${from} - ${to}`,
+          subtitle: surahs.join(' • '),
+          tag: `${to - from + 1} صفحة`,
+        };
+      });
     }
-    if (sourceType === 'hizbs') {
-      return selectedHizbs.length === 1 ? getHizb(selectedHizbs[0]) : `${selectedHizbs.length} أحزاب`;
-    }
-    return '';
+
+    if (selectedHizbs.length > MAX_LISTED) return [{ key: 'all', title: `${selectedHizbs.length} أحزاب` }];
+    return selectedHizbs.map(n => {
+      const stats = getHizbStats(rawData, n);
+      return {
+        key: n,
+        title: `حزب ${n}`,
+        subtitle: stats ? `${getHizb(n)} • الصفحات ${stats.startPage} - ${stats.endPage}` : getHizb(n),
+        tag: stats ? `${stats.verses} آية` : undefined,
+      };
+    });
   };
-
-  // Détail affiché sous la source (puces) : sourates, plages de pages ou hizbs.
-  const showSurahChips = sourceType === 'surahs' && selectedSurahs.length > 1 && selectedSurahs.length <= 5;
-  const showHizbChips = sourceType === 'hizbs' && selectedHizbs.length > 1 && selectedHizbs.length <= 5;
-
-  const surahChips = showSurahChips ? selectedSurahs.map(n => ({ key: n, label: getSurahName(n) })) : [];
-  const hizbChips = showHizbChips ? selectedHizbs.map(n => ({ key: n, label: `حزب ${n} • ${getHizb(n)}` })) : [];
-
-  const pageRangeDetails = sourceType === 'pages'
-    ? pageRanges.map((range, index) => ({
-        key: index,
-        label: `صفحة ${range.from} - ${range.to}`,
-        surahs: [...new Set([
-          ...getPageSurahs(rawData, parseInt(range.from, 10)),
-          ...getPageSurahs(rawData, parseInt(range.to, 10)),
-        ])],
-      }))
-    : [];
 
   return {
     score,
@@ -73,9 +85,7 @@ const useCustomResults = (navigation, route) => {
     versesToRead,
     percentage,
     performance,
-    sourceDescription: getSourceDescription(),
-    chips: [...surahChips, ...hizbChips],
-    pageRangeDetails,
+    sourceRows: getSourceRows(),
     modeLabel: mode === 'sequential' ? 'متسلسل' : 'عشوائي',
     durationLabel: formatDuration(duration),
     retryTest: () => navigation.navigate('Duaa', testParams),
