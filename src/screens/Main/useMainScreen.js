@@ -10,6 +10,8 @@ const VERSION_URL = 'https://raw.githubusercontent.com/selma17/quran-data/main/v
 const BUG_URL = 'https://forms.gle/SFbAtd3WfLc2gCJDA';
 const UPDATE_URL = 'https://forms.gle/R7pZgFxbzTXsUaSY8';
 const STORE_URL = 'https://play.google.com/store/apps/details?id=com.selma.itqan';
+// Adresse de contact du bouton « راسلنا » : à renseigner.
+const CONTACT_EMAIL = '';
 const SNOOZE_KEY = 'update_snooze_until';
 const ONE_DAY = 24 * 60 * 60 * 1000;
 
@@ -20,7 +22,6 @@ const openURL = async (url) => {
 };
 
 const useMainScreen = (navigation) => {
-  const [menuVisible, setMenuVisible] = useState(false);
   const [aboutVisible, setAboutVisible] = useState(false);
   const [updateVisible, setUpdateVisible] = useState(false);
   const [updateInfo, setUpdateInfo] = useState(null);
@@ -89,21 +90,18 @@ const useMainScreen = (navigation) => {
     if (updateInfo?.url) await Linking.openURL(updateInfo.url);
   };
 
-  const closeMenuThen = (action) => () => {
-    setMenuVisible(false);
-    action();
-  };
-
-  const menuActions = {
-    about: closeMenuThen(() => setTimeout(() => setAboutVisible(true), 300)),
-    reportBug: closeMenuThen(() => openURL(BUG_URL)),
-    suggest: closeMenuThen(() => openURL(UPDATE_URL)),
-    rate: closeMenuThen(() => openURL(STORE_URL)),
-    share: closeMenuThen(async () => {
+  // Actions des boutons de la fenêtre « عن إتقان » : elles ouvrent une app externe, la fenêtre reste ouverte.
+  const aboutActions = {
+    share: async () => {
       try {
-        await Share.share({ message: `شارك التطبيق\n${STORE_URL}`, title: 'إتقان - Itqan' });
+        await Share.share({ message: `شارك التطبيق
+${STORE_URL}`, title: 'إتقان - Itqan' });
       } catch {}
-    }),
+    },
+    rate: () => openURL(STORE_URL),
+    mail: () => (CONTACT_EMAIL ? openURL(`mailto:${CONTACT_EMAIL}`) : showMessage('قريباً')),
+    bug: () => openURL(BUG_URL),
+    idea: () => openURL(UPDATE_URL),
   };
 
   const onTabPress = (tab) => {
@@ -120,10 +118,8 @@ const useMainScreen = (navigation) => {
     duaaCopied,
     copyDuaa,
     shareDuaa,
-    menuVisible,
-    openMenu: () => setMenuVisible(true),
-    closeMenu: () => setMenuVisible(false),
-    menuActions,
+    openAbout: () => setAboutVisible(true),
+    aboutActions,
     aboutVisible,
     closeAbout: () => setAboutVisible(false),
     updateVisible,

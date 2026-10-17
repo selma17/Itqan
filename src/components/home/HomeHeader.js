@@ -2,10 +2,29 @@ import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import colors from '../../styles/colors';
 import fonts from '../../styles/typography';
-import { Icon } from '../../icones';
+import Svg, { Circle, Text as SvgText } from 'react-native-svg';
 import { wp, fp } from '../../utils/responsive';
 
-const HomeHeader = ({ onMenuPress }) => (
+// Icône « i » pleine : disque vert avec un « i » italique à empattements, en blanc.
+const InfoIcon = ({ size }) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24">
+    <Circle cx="12" cy="12" r="12" fill={colors.primary} />
+    <SvgText
+      x="12.5"
+      y="18.2"
+      fontSize="19"
+      fontWeight="bold"
+      fontStyle="italic"
+      fontFamily="serif"
+      fill="#FFFFFF"
+      textAnchor="middle"
+    >
+      i
+    </SvgText>
+  </Svg>
+);
+
+const HomeHeader = ({ onInfoPress }) => (
   <View style={styles.row}>
     <View style={styles.brand}>
       <View style={styles.brandText}>
@@ -14,8 +33,8 @@ const HomeHeader = ({ onMenuPress }) => (
       </View>
     </View>
 
-    <TouchableOpacity style={styles.menuButton} onPress={onMenuPress} activeOpacity={0.7}>
-      <Icon name="menu" size={wp(22)} color={colors.primary} />
+    <TouchableOpacity style={styles.infoButton} onPress={onInfoPress} activeOpacity={0.7} hitSlop={10}>
+      <InfoIcon size={wp(24)} />
     </TouchableOpacity>
   </View>
 );
@@ -43,16 +62,7 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     marginTop: -wp(2),
   },
-  menuButton: {
-    width: wp(44),
-    height: wp(44),
-    borderRadius: wp(14),
-    backgroundColor: colors.bgWhite,
-    borderWidth: 1,
-    borderColor: colors.borderLight,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  infoButton: { alignItems: 'center', justifyContent: 'center' },
 });
 
 export default HomeHeader;

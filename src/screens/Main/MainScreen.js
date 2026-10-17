@@ -9,7 +9,6 @@ import HeroCard from '../../components/home/HeroCard';
 import DuaaCard from '../../components/home/DuaaCard';
 import HomeSectionRow from '../../components/home/HomeSectionRow';
 import BottomTabBar, { TAB_BAR_CLEARANCE } from '../../components/home/BottomTabBar';
-import SideMenu from '../../components/home/SideMenu';
 import AboutModal from '../../components/home/AboutModal';
 import UpdateModal from '../../components/home/UpdateModal';
 import useMainScreen, { APP_VERSION } from './useMainScreen';
@@ -26,7 +25,7 @@ const MainScreen = ({ navigation }) => {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.column}>
-          <HomeHeader onMenuPress={main.openMenu} />
+          <HomeHeader onInfoPress={main.openAbout} />
 
           <View style={styles.body}>
             <HeroCard onPress={main.openTests} />
@@ -59,13 +58,12 @@ const MainScreen = ({ navigation }) => {
 
       <BottomTabBar active="home" onTabPress={main.onTabPress} />
 
-      <SideMenu
-        visible={main.menuVisible}
+      <AboutModal
+        visible={main.aboutVisible}
         version={APP_VERSION}
-        onClose={main.closeMenu}
-        actions={main.menuActions}
+        actions={main.aboutActions}
+        onClose={main.closeAbout}
       />
-      <AboutModal visible={main.aboutVisible} onClose={main.closeAbout} />
       <UpdateModal
         visible={main.updateVisible}
         info={main.updateInfo}
