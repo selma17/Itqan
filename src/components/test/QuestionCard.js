@@ -5,9 +5,10 @@ import colors from '../../styles/homeColors';
 import fonts from '../../styles/typography';
 import { Icon } from '../../icones';
 import { wp, fp } from '../../utils/responsive';
-import BlurredText from './BlurredText';
+import { BlurView } from '@sbaiahmed1/react-native-blur';
 
 const BORDER = '#E3D193';
+const BLUR_AMOUNT = 25;
 
 // Carte de la question : numéro + sourate + consigne, puis le verset dans un cadre de mushaf.
 // footerItems : petites mentions séparées par des losanges (verset, page, juz).
@@ -43,17 +44,23 @@ const QuestionCard = ({
 
       <View style={styles.frame}>
         <Text style={styles.bismillah}>بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</Text>
-        <ScrollView
-          style={styles.scroll}
-          contentContainerStyle={styles.scrollContent}
-          showsVerticalScrollIndicator={false}
-        >
-          {blurred ? (
-            <BlurredText fontSize={fontSize} style={[styles.text, verseStyle]}>{text}</BlurredText>
-          ) : (
+        <View style={styles.verseArea}>
+          <ScrollView
+            style={styles.scroll}
+            contentContainerStyle={styles.scrollContent}
+            showsVerticalScrollIndicator={false}
+          >
             <Text style={[styles.text, verseStyle]}>{text}</Text>
+          </ScrollView>
+          {blurred && (
+            <BlurView
+              style={[StyleSheet.absoluteFill, styles.blur]}
+              blurType="light"
+              blurAmount={BLUR_AMOUNT}
+              pointerEvents="none"
+            />
           )}
-        </ScrollView>
+        </View>
         <View style={styles.footer}>
           {footerItems.map((item, i) => (
             <React.Fragment key={i}>
@@ -113,6 +120,8 @@ const styles = StyleSheet.create({
     color: colors.slogan,
     textAlign: 'center',
   },
+  verseArea: { flex: 1, borderRadius: wp(12), overflow: 'hidden' },
+  blur: { borderRadius: wp(12) },
   scroll: { flex: 1 },
   scrollContent: { flexGrow: 1, justifyContent: 'center', paddingVertical: wp(8) },
   text: {
