@@ -54,7 +54,8 @@ const PatternBackground = ({ width, height }) => {
 };
 
 // extraBottom : hauteur ajoutée sous le titre (l'écran peut y faire déborder une carte).
-const FormHeader = ({ title, subtitle, onBack, extraBottom = 0 }) => {
+// rightSlot : élément posé à droite du titre ; children : contenu sous le titre (ex. barre de progression).
+const FormHeader = ({ title, subtitle, onBack, extraBottom = 0, rightSlot, children }) => {
   const insets = useSafeAreaInsets();
   const [size, setSize] = useState({ width: 0, height: 0 });
 
@@ -68,11 +69,13 @@ const FormHeader = ({ title, subtitle, onBack, extraBottom = 0 }) => {
         <TouchableOpacity style={styles.backButton} onPress={onBack} activeOpacity={0.7}>
           <Icon name="arrow-left" size={wp(18)} color={colors.textLight} />
         </TouchableOpacity>
-        <View style={styles.texts}>
+        <View style={[styles.texts, rightSlot && styles.textsWithRight]}>
           <Text style={styles.title}>{title}</Text>
           {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
         </View>
+        {rightSlot ? <View style={styles.rightSlot}>{rightSlot}</View> : null}
       </View>
+      {children}
     </View>
   );
 };
@@ -98,6 +101,8 @@ const styles = StyleSheet.create({
     left: 0,
   },
   texts: { alignItems: 'center', paddingHorizontal: wp(44) },
+  textsWithRight: { paddingHorizontal: wp(64) },
+  rightSlot: { position: 'absolute', right: 0 },
   title: {
     fontFamily: fonts.uiBold,
     fontSize: fp(18),

@@ -115,12 +115,12 @@ const useCustomTestSession = (navigation, route) => {
     setVersesReadCount(0);
   };
 
-  const nextQuestion = () => {
-    if (isCompleted) {
-      submitQuestion(true);
-      return;
-    }
+  // « أصبت » n'est possible qu'une fois le nombre d'versets à lire atteint.
+  const answerCorrect = () => {
+    if (isCompleted) submitQuestion(true);
+  };
 
+  const answerWrong = () => {
     Alert.alert('تأكيد', 'هل نسيت هذا الموضع ؟ ', [
       { text: 'إلغاء', style: 'cancel' },
       { text: 'نعم', style: 'destructive', onPress: () => submitQuestion(false) },
@@ -131,11 +131,6 @@ const useCustomTestSession = (navigation, route) => {
   const quit = () => {
     setShowQuitModal(false);
     finishTest(score + (isCompleted ? 1 : 0), errors + (isCompleted ? 0 : 1));
-  };
-
-  const getMainButtonLabel = () => {
-    const base = isLastQuestion ? 'إنهاء الاختبار' : 'السؤال التالي';
-    return isCompleted ? `${base} ✓` : `${base} (خطأ)`;
   };
 
   return {
@@ -150,12 +145,13 @@ const useCustomTestSession = (navigation, route) => {
     versesToRead,
     versesReadCount,
     isCompleted,
-    questionProgress: `${currentQuestionIndex + 1}/${allQuestions.length}`,
-    mainButtonLabel: getMainButtonLabel(),
+    progress: { current: currentQuestionIndex + 1, total: allQuestions.length },
+    isLastQuestion,
     showQuitModal,
     setShowQuitModal,
     nextVerse,
-    nextQuestion,
+    answerCorrect,
+    answerWrong,
     quit,
   };
 };

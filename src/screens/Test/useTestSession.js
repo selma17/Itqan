@@ -22,7 +22,6 @@ const useTestSession = (navigation, route) => {
   const [errors, setErrors] = useState(0);
   const [loading, setLoading] = useState(true);
   const [showQuitModal, setShowQuitModal] = useState(false);
-  const [showAnswerModal, setShowAnswerModal] = useState(false);
 
   // Versets déjà posés (mode sans nombre de questions défini) pour éviter les répétitions.
   const usedVersesRef = useRef(new Set());
@@ -103,7 +102,6 @@ const useTestSession = (navigation, route) => {
 
   // Enregistre la réponse puis passe à la question suivante (ou aux résultats).
   const answer = (isCorrect) => {
-    setShowAnswerModal(false);
     const newScore = score + (isCorrect ? 1 : 0);
     const newErrors = errors + (isCorrect ? 0 : 1);
     setScore(newScore);
@@ -142,11 +140,9 @@ const useTestSession = (navigation, route) => {
     score,
     errors,
     questionNumber,
-    questionProgress: `${currentQuestionIndex + 1}/${allQuestions.length}`,
+    progress: hasDefinedQuestionCount ? { current: currentQuestionIndex + 1, total: allQuestions.length } : null,
     showQuitModal,
     setShowQuitModal,
-    showAnswerModal,
-    setShowAnswerModal,
     previousVerse: () => moveVerse(-1),
     nextVerse: () => moveVerse(1),
     answerCorrect: () => answer(true),
