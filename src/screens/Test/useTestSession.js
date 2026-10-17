@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert } from 'react-native';
+import useNoticeModal from '../../hooks/useNoticeModal';
 import { useQuran } from '../../context/QuranContext';
 import useVerseFontSize from '../../hooks/useVerseFontSize';
 import { buildQuestions } from '../../utils/questionGenerator';
@@ -13,6 +14,7 @@ const useTestSession = (navigation, route) => {
   const hasDefinedQuestionCount = questionCount > 0;
 
   const verseFontSize = useVerseFontSize();
+  const { notice, modalProps: noticeProps } = useNoticeModal();
 
   const [allQuestions, setAllQuestions] = useState([]);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
@@ -97,7 +99,7 @@ const useTestSession = (navigation, route) => {
     if (verse) {
       setCurrentVerse(verse);
     } else if (boundary) {
-      Alert.alert('تنبيه', direction < 0 ? 'هذه هي أول آية في نطاق الاختبار' : 'هذه هي آخر آية في نطاق الاختبار');
+      notice('تنبيه', direction < 0 ? 'هذه هي أول آية في نطاق الاختبار' : 'هذه هي آخر آية في نطاق الاختبار');
     }
   };
 
@@ -158,6 +160,7 @@ const useTestSession = (navigation, route) => {
     errors,
     questionNumber,
     progress: hasDefinedQuestionCount ? { current: currentQuestionIndex + 1, total: allQuestions.length } : null,
+    noticeProps,
     quitStep,
     openQuit: () => setQuitStep('confirm'),
     closeQuit: () => setQuitStep(null),

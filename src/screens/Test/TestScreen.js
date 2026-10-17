@@ -73,6 +73,7 @@ const TestScreen = ({ navigation, route }) => {
       }}
     >
       <ChoiceModal {...quitModalProps} />
+      <ChoiceModal {...session.noticeProps} />
     </TestScreenLayout>
   );
 };

@@ -95,8 +95,8 @@ const styles = StyleSheet.create({
   },
   badgeText: { fontFamily: fonts.uiBold, fontSize: fp(13), color: colors.goldButton },
   titles: { flex: 1, alignItems: 'flex-end' },
-  surahName: { fontFamily: fonts.uiBold, fontSize: fp(14), color: colors.textPrimary },
-  instruction: { fontFamily: fonts.ui, fontSize: fp(10), color: colors.textSecondary },
+  surahName: { alignSelf: 'stretch', textAlign: 'right', fontFamily: fonts.uiBold, fontSize: fp(14), color: colors.textPrimary },
+  instruction: { alignSelf: 'stretch', textAlign: 'right', fontFamily: fonts.ui, fontSize: fp(10), color: colors.textSecondary },
   eye: {
     width: wp(32),
     height: wp(32),

@@ -65,6 +65,7 @@ const CustomTestScreen = ({ navigation, route }) => {
           { label: 'إنهاء', variant: 'secondary', onPress: session.quit },
         ]}
       />
+      <ChoiceModal {...session.noticeProps} />
     </TestScreenLayout>
   );
 };

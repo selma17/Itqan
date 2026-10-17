@@ -1,95 +1,113 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, Modal, StyleSheet } from 'react-native';
-import colors from '../../styles/colors';
-import { wp, hp, fp, SPACING, FONT_SIZES, RADIUS } from '../../utils/responsive';
+import { View, Text, TouchableOpacity, Modal, Pressable, StyleSheet } from 'react-native';
+import colors from '../../styles/homeColors';
+import fonts from '../../styles/typography';
+import { Icon } from '../../icones';
+import { wp, fp } from '../../utils/responsive';
 
-// Modale de choix. actions : [{ label, variant: 'primary'|'secondary'|'success'|'error', onPress }]
-const ChoiceModal = ({ visible, title, message, actions, onRequestClose }) => (
-  <Modal visible={visible} transparent animationType="fade" onRequestClose={onRequestClose}>
-    <View style={styles.overlay}>
-      <View style={styles.content}>
+const GOLD_BORDER = '#E3D193';
+
+// Fenêtre de confirmation. actions : [{ label, variant: 'primary'|'secondary'|'success'|'error', onPress }]
+// icon : nom d'icône du jeu partagé (par défaut « help »). Deux actions sont côte à côte, davantage s'empilent.
+const ChoiceModal = ({ visible, title, message, actions, onRequestClose, icon = 'help' }) => (
+  <Modal visible={visible} transparent animationType="fade" statusBarTranslucent onRequestClose={onRequestClose}>
+    <Pressable style={styles.overlay} onPress={onRequestClose}>
+      <Pressable style={styles.card}>
+        <View style={styles.iconCircle}>
+          <Icon name={icon} size={wp(26)} color={colors.primary} />
+        </View>
         <Text style={styles.title}>{title}</Text>
         {message ? <Text style={styles.message}>{message}</Text> : null}
 
-        <View style={styles.buttons}>
+        <View style={[styles.buttons, actions.length > 2 && styles.buttonsColumn]}>
           {actions.map((action) => {
-            const secondary = action.variant === 'secondary';
+            const variant = action.variant || 'primary';
             return (
               <TouchableOpacity
                 key={action.label}
-                style={[styles.button, styles[action.variant || 'primary']]}
+                style={[styles.button, actions.length <= 2 && styles.buttonFlex, styles[variant]]}
                 onPress={action.onPress}
-                activeOpacity={0.85}>
-                <Text style={[styles.buttonText, secondary && styles.buttonTextSecondary]}>
-                  {action.label}
-                </Text>
+                activeOpacity={0.85}
+              >
+                <Text style={[styles.buttonText, styles[`${variant}Text`]]}>{action.label}</Text>
               </TouchableOpacity>
             );
           })}
         </View>
-      </View>
-    </View>
+      </Pressable>
+    </Pressable>
   </Modal>
 );
 
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.6)',
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
     justifyContent: 'center',
     alignItems: 'center',
-    padding: SPACING.lg,
+    padding: wp(24),
   },
-  content: {
-    backgroundColor: colors.bgWhite,
-    borderRadius: RADIUS.xl,
-    padding: SPACING.lg,
+  card: {
     width: '100%',
-    maxWidth: wp(360),
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: hp(6) },
-    shadowOpacity: 0.3,
-    shadowRadius: wp(12),
-    elevation: 10,
-    borderTopWidth: 3,
-    borderTopColor: colors.secondary,
+    maxWidth: wp(340),
+    backgroundColor: colors.bgWhite,
+    borderRadius: wp(24),
+    borderWidth: 1.5,
+    borderColor: GOLD_BORDER,
+    paddingHorizontal: wp(20),
+    paddingBottom: wp(20),
+    paddingTop: wp(26),
+    alignItems: 'center',
+    shadowColor: colors.primaryDark,
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.2,
+    shadowRadius: 16,
+    elevation: 12,
+  },
+  iconCircle: {
+    width: wp(56),
+    height: wp(56),
+    borderRadius: wp(28),
+    backgroundColor: '#F3EAC9',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: wp(12),
   },
   title: {
-    fontSize: FONT_SIZES.xl,
-    fontWeight: '700',
-    color: colors.primary,
-    textAlign: 'center',
-    marginBottom: hp(16),
-  },
-  message: {
-    fontSize: FONT_SIZES.md,
+    fontFamily: fonts.uiBold,
+    fontSize: fp(17),
+    lineHeight: fp(28),
     color: colors.textPrimary,
     textAlign: 'center',
-    marginBottom: hp(24),
-    lineHeight: fp(26),
   },
-  buttons: {
-    gap: hp(10),
+  message: {
+    fontFamily: fonts.ui,
+    fontSize: fp(13),
+    lineHeight: fp(22),
+    color: colors.textSecondary,
+    textAlign: 'center',
+    marginTop: wp(4),
   },
+  buttons: { flexDirection: 'row-reverse', gap: wp(10), alignSelf: 'stretch', marginTop: wp(18) },
+  buttonsColumn: { flexDirection: 'column' },
   button: {
-    paddingVertical: hp(14),
-    borderRadius: RADIUS.lg,
+    paddingVertical: wp(11),
+    borderRadius: wp(14),
     alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1.5,
   },
-  primary: { backgroundColor: colors.primary },
-  secondary: {
-    backgroundColor: colors.bgLight,
-    borderWidth: 2,
-    borderColor: colors.primary,
-  },
-  success: { backgroundColor: colors.success },
-  error: { backgroundColor: colors.error },
-  buttonText: {
-    fontSize: FONT_SIZES.md,
-    fontWeight: '600',
-    color: colors.textLight,
-  },
-  buttonTextSecondary: { color: colors.primary },
+  buttonFlex: { flex: 1 },
+  buttonText: { fontFamily: fonts.uiBold, fontSize: fp(14), lineHeight: fp(22) },
+
+  primary: { backgroundColor: colors.primary, borderColor: colors.primary },
+  primaryText: { color: colors.textLight },
+  success: { backgroundColor: colors.primary, borderColor: colors.primary },
+  successText: { color: colors.textLight },
+  secondary: { backgroundColor: colors.bgWhite, borderColor: colors.borderLight },
+  secondaryText: { color: colors.primary },
+  error: { backgroundColor: colors.bgWhite, borderColor: colors.error },
+  errorText: { color: colors.error },
 });
 
 export default ChoiceModal;

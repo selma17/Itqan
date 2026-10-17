@@ -22,7 +22,7 @@ export default StyleSheet.create({
   },
   cardTitle: { flex: 1, textAlign: 'right', fontFamily: fonts.uiBold, fontSize: fp(13), lineHeight: fp(22), color: colors.textPrimary },
   cardCount: { fontFamily: fonts.uiMedium, fontSize: fp(11), lineHeight: fp(19), color: colors.slogan },
-  sectionLabel: { fontFamily: fonts.ui, fontSize: fp(10), lineHeight: fp(17), color: colors.textSecondary, textAlign: 'right' },
+  sectionLabel: { alignSelf: 'stretch', textAlign: 'right', fontFamily: fonts.ui, fontSize: fp(10), lineHeight: fp(17), color: colors.textSecondary, textAlign: 'right' },
 
   sourceList: { gap: wp(8) },
   sourceRow: {
@@ -44,8 +44,8 @@ export default StyleSheet.create({
     justifyContent: 'center',
   },
   sourceTexts: { flex: 1, alignItems: 'flex-end' },
-  sourceTitle: { fontFamily: fonts.uiBold, fontSize: fp(13), lineHeight: fp(22), color: colors.textPrimary },
-  sourceSubtitle: { fontFamily: fonts.ui, fontSize: fp(10), lineHeight: fp(17), color: colors.textSecondary, textAlign: 'right' },
+  sourceTitle: { alignSelf: 'stretch', textAlign: 'right', fontFamily: fonts.uiBold, fontSize: fp(13), lineHeight: fp(22), color: colors.textPrimary },
+  sourceSubtitle: { alignSelf: 'stretch', textAlign: 'right', fontFamily: fonts.ui, fontSize: fp(10), lineHeight: fp(17), color: colors.textSecondary, textAlign: 'right' },
   sourceTag: {
     backgroundColor: '#F3EAC9',
     borderRadius: wp(8),
@@ -65,6 +65,6 @@ export default StyleSheet.create({
     paddingHorizontal: wp(10),
     alignItems: 'flex-end',
   },
-  cellLabel: { fontFamily: fonts.ui, fontSize: fp(9), lineHeight: fp(15), color: colors.textSecondary },
-  cellValue: { fontFamily: fonts.uiBold, fontSize: fp(12), lineHeight: fp(20), color: colors.textPrimary },
+  cellLabel: { alignSelf: 'stretch', textAlign: 'right', fontFamily: fonts.ui, fontSize: fp(9), lineHeight: fp(15), color: colors.textSecondary },
+  cellValue: { alignSelf: 'stretch', textAlign: 'right', fontFamily: fonts.uiBold, fontSize: fp(12), lineHeight: fp(20), color: colors.textPrimary },
 });

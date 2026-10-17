@@ -3,6 +3,7 @@ import { Alert } from 'react-native';
 import { useQuran } from '../../context/QuranContext';
 import useElapsedTimer from '../../hooks/useElapsedTimer';
 import useVerseFontSize from '../../hooks/useVerseFontSize';
+import useNoticeModal from '../../hooks/useNoticeModal';
 import { buildCustomQuestions } from '../../utils/questionGenerator';
 import { getCustomTestVerses } from '../../utils/verses';
 
@@ -16,6 +17,7 @@ const useCustomTestSession = (navigation, route) => {
 
   const { elapsed, stop: stopTimer } = useElapsedTimer();
   const verseFontSize = useVerseFontSize();
+  const { notice, confirm, modalProps: noticeProps } = useNoticeModal();
 
   const [allQuestions, setAllQuestions] = useState([]);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
@@ -53,7 +55,7 @@ const useCustomTestSession = (navigation, route) => {
     if (!currentVerse) return;
 
     if (isCompleted) {
-      Alert.alert('تنبيه', 'لقد أنهيت قراءة الآيات المطلوبة. انتقل للسؤال التالي');
+      notice('تنبيه', 'لقد أنهيت قراءة الآيات المطلوبة. انتقل للسؤال التالي');
       return;
     }
 
@@ -62,7 +64,7 @@ const useCustomTestSession = (navigation, route) => {
 
     const currentIndex = verses.findIndex(v => v.number === currentVerse.verseNumber);
     if (currentIndex >= verses.length - 1) {
-      Alert.alert('تنبيه', 'هذه هي الآية الأخيرة في السورة');
+      notice('تنبيه', 'هذه هي الآية الأخيرة في السورة');
       return;
     }
 
@@ -121,10 +123,10 @@ const useCustomTestSession = (navigation, route) => {
   };
 
   const answerWrong = () => {
-    Alert.alert('تأكيد', 'هل نسيت هذا الموضع ؟ ', [
-      { text: 'إلغاء', style: 'cancel' },
-      { text: 'نعم', style: 'destructive', onPress: () => submitQuestion(false) },
-    ]);
+    confirm('تأكيد', 'هل نسيت هذا الموضع ؟', {
+      destructive: true,
+      onConfirm: () => submitQuestion(false),
+    });
   };
 
   // La question en cours est évaluée selon l'avancement de la lecture.
@@ -134,6 +136,7 @@ const useCustomTestSession = (navigation, route) => {
   };
 
   return {
+    noticeProps,
     ready: !!quranData,
     loading,
     currentVerse,

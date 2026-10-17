@@ -7,32 +7,25 @@ import fonts from '../../styles/typography';
 import { wp, fp } from '../../utils/responsive';
 
 const RING_SIZE = wp(104);
-const STROKE = wp(9);
 
-// Anneau de progression doré avec le pourcentage au centre.
-const ScoreRing = ({ percentage, score, total }) => {
+// Anneau de progression doré avec le pourcentage et une légende au centre.
+export const ScoreRing = ({ percentage, caption, size = RING_SIZE }) => {
+  const stroke = Math.round(size * 0.09);
   // Marge de 2 px : évite que le trait soit rogné par les bords du SVG.
-  const radius = (RING_SIZE - STROKE) / 2 - 2;
+  const radius = (size - stroke) / 2 - 2;
   const circumference = 2 * Math.PI * radius;
   const offset = circumference * (1 - Math.min(percentage, 100) / 100);
 
   return (
-    <View style={styles.ringBox}>
-      <Svg width={RING_SIZE} height={RING_SIZE} style={styles.ringSvg} overflow="visible">
+    <View style={[styles.ringBox, { width: size, height: size }]}>
+      <Svg width={size} height={size} style={styles.ringSvg} overflow="visible">
+        <Circle cx={size / 2} cy={size / 2} r={radius} stroke="#EFE8D2" strokeWidth={stroke} fill="none" />
         <Circle
-          cx={RING_SIZE / 2}
-          cy={RING_SIZE / 2}
-          r={radius}
-          stroke="#EFE8D2"
-          strokeWidth={STROKE}
-          fill="none"
-        />
-        <Circle
-          cx={RING_SIZE / 2}
-          cy={RING_SIZE / 2}
+          cx={size / 2}
+          cy={size / 2}
           r={radius}
           stroke={colors.secondary}
-          strokeWidth={STROKE}
+          strokeWidth={stroke}
           strokeLinecap="round"
           strokeDasharray={`${circumference} ${circumference}`}
           strokeDashoffset={offset}
@@ -40,8 +33,8 @@ const ScoreRing = ({ percentage, score, total }) => {
         />
       </Svg>
       <View style={styles.ringCenter}>
-        <Text style={styles.percentage}>{percentage}%</Text>
-        <Text style={styles.outOf}>{score} من {total}</Text>
+        <Text style={[styles.percentage, size < RING_SIZE && styles.percentageSmall]}>{percentage}%</Text>
+        {caption ? <Text style={styles.outOf}>{caption}</Text> : null}
       </View>
     </View>
   );
@@ -61,7 +54,7 @@ const Stat = ({ label, value, color }) => (
 const ScoreSummary = ({ percentage, score, total, level, stats, tag, horizontal = false }) => (
   <View style={styles.card}>
     <View style={[styles.top, horizontal ? styles.topHorizontal : styles.topCentered]}>
-      <ScoreRing percentage={percentage} score={score} total={total} />
+      <ScoreRing percentage={percentage} caption={`${score} من ${total}`} />
       <View style={horizontal ? styles.textsRight : styles.textsCentered}>
         <View style={styles.titleRow}>
           {!horizontal && <View style={styles.diamond} />}
@@ -128,10 +121,11 @@ const styles = StyleSheet.create({
   message: { fontFamily: fonts.ui, fontSize: fp(13), color: colors.textSecondary, textAlign: 'center' },
   messageRight: { textAlign: 'right' },
 
-  ringBox: { width: RING_SIZE, height: RING_SIZE, flexShrink: 0, alignItems: 'center', justifyContent: 'center' },
+  ringBox: { flexShrink: 0, alignItems: 'center', justifyContent: 'center' },
   ringSvg: { position: 'absolute', transform: [{ rotate: '-90deg' }] },
   ringCenter: { alignItems: 'center' },
   percentage: { fontFamily: fonts.uiBold, fontSize: fp(20), color: colors.primary },
+  percentageSmall: { fontSize: fp(15) },
   outOf: { fontFamily: fonts.ui, fontSize: fp(9), color: colors.textSecondary },
 
   statsRow: {
