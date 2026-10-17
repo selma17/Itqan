@@ -8,7 +8,7 @@ import FormFooter from './FormFooter';
 
 // overlap : la première carte déborde de ce nombre de pixels sur le header (qui s'étend en conséquence).
 // Squelette redessiné des écrans de configuration : header, contenu scrollable, bouton fixé en bas.
-const FormScreenLayout = ({ title, subtitle, onBack, onStart, disabled, disabledLabel, startLabel, overlap = 0, keyboardShouldPersistTaps, children }) => (
+const FormScreenLayout = ({ title, subtitle, onBack, onStart, disabled, disabledLabel, startLabel, overlap = 0, headerChildren, keyboardShouldPersistTaps, children }) => (
   <SafeAreaView style={styles.container} edges={['left', 'right']}>
     <StatusBar barStyle="light-content" backgroundColor={colors.primaryDark} />
     <View style={styles.column}>
@@ -17,7 +17,9 @@ const FormScreenLayout = ({ title, subtitle, onBack, onStart, disabled, disabled
         subtitle={subtitle}
         onBack={onBack}
         extraBottom={overlap ? overlap + wp(16) : 0}
-      />
+      >
+        {headerChildren}
+      </FormHeader>
       <ScrollView
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps={keyboardShouldPersistTaps}
