@@ -9,7 +9,7 @@ import QuestionOrderField from '../../components/shared/QuestionOrderField';
 import QuestionCountField from '../../components/shared/QuestionCountField';
 import ShowSurahNameField from '../../components/shared/ShowSurahNameField';
 import selectStyles from '../../components/shared/selectStyles';
-import { SURAH_OPTIONS, HIZB_OPTIONS } from '../../constants/quranOptions';
+import { useSurahOptions, HIZB_OPTIONS } from '../../constants/quranOptions';
 import PageRangesInput from './PageRangesInput';
 import useCustomTestSetup from './useCustomTestSetup';
 
@@ -26,6 +26,7 @@ const MODE_OPTIONS = [
 
 const CustomTestSetupScreen = ({ navigation }) => {
   const setup = useCustomTestSetup(navigation);
+  const surahOptions = useSurahOptions();
   const { form, sourceType } = setup;
 
   return (
@@ -49,7 +50,7 @@ const CustomTestSetupScreen = ({ navigation }) => {
             multiple
             placeholder="+ إضافة سورة"
             title="اختر السور"
-            options={SURAH_OPTIONS}
+            options={surahOptions}
             value={setup.selectedSurahs}
             onChange={setup.setSelectedSurahs}
             displayText="+ إضافة سورة"

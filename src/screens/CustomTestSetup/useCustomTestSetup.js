@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Alert } from 'react-native';
-import quranData from '../../data/quranData';
+import { useQuran } from '../../context/QuranContext';
 import useTestSetupForm from '../../hooks/useTestSetupForm';
 import { showMessage } from '../../utils/notify';
 
@@ -13,6 +13,8 @@ const hasBothBounds = (range) => range.from && range.to;
 
 const useCustomTestSetup = (navigation) => {
   const form = useTestSetupForm({ defaultQuestionCount: '10' });
+  const { quranData } = useQuran();
+  const surahs = quranData?.surahs ?? [];
 
   const [sourceType, setSourceType] = useState('surahs');
   const [selectedSurahs, setSelectedSurahs] = useState([]);
@@ -37,7 +39,7 @@ const useCustomTestSetup = (navigation) => {
 
   const selectedSurahBadges = selectedSurahs.map(n => ({
     key: n,
-    label: quranData.surahs.find(s => s.number === n)?.name,
+    label: surahs.find(s => s.number === n)?.name,
   }));
   const selectedHizbBadges = selectedHizbs.map(n => ({ key: n, label: `حزب ${n}` }));
 
@@ -46,7 +48,7 @@ const useCustomTestSetup = (navigation) => {
     if (sourceType === 'surahs') {
       if (selectedSurahs.length === 0) return { error: 'الرجاء اختيار سورة واحدة على الأقل أولاً' };
       const total = selectedSurahs.reduce(
-        (sum, n) => sum + (quranData.surahs.find(s => s.number === n)?.verses || 0),
+        (sum, n) => sum + (surahs.find(s => s.number === n)?.verses || 0),
         0
       );
       return { total };

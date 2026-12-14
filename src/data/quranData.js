@@ -218,6 +218,5 @@ export const buildQuranData = (rawData) => {
   return quranData;
 };
 
-// Export statique pour compatibilité (qaloon par défaut)
-export const quranData = buildQuranData(require('./qaloonQuran.json'));
-export default quranData;
+// Plus d'export statique : les données viennent de la riwaya active via useQuran()
+// (avant, Qaloon était construit une 2e fois au démarrage et utilisé par les écrans de choix).
