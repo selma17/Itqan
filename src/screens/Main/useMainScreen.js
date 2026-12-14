@@ -15,6 +15,17 @@ const CONTACT_EMAIL = '';
 const SNOOZE_KEY = 'update_snooze_until';
 const ONE_DAY = 24 * 60 * 60 * 1000;
 
+// Compare deux versions « x.y.z » : > 0 si a est plus récente que b.
+const compareVersions = (a, b) => {
+  const pa = String(a).split('.').map(n => parseInt(n, 10) || 0);
+  const pb = String(b).split('.').map(n => parseInt(n, 10) || 0);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const diff = (pa[i] || 0) - (pb[i] || 0);
+    if (diff !== 0) return diff;
+  }
+  return 0;
+};
+
 const openURL = async (url) => {
   try {
     if (await Linking.canOpenURL(url)) await Linking.openURL(url);
@@ -68,26 +79,31 @@ const useMainScreen = (navigation) => {
         if (snoozeUntil && Date.now() < parseInt(snoozeUntil, 10)) return;
 
         const res = await fetch(VERSION_URL);
+        if (!res.ok) return;
         const data = await res.json();
-        if (data.version !== APP_VERSION) {
+        // Fenêtre seulement si version.json annonce une version valide et plus récente
+        // (avant : un champ absent ou une version plus ancienne affichait une alerte vide).
+        if (typeof data?.version === 'string' && compareVersions(data.version, APP_VERSION) > 0) {
           setUpdateInfo(data);
           setUpdateVisible(true);
         }
       } catch (e) {
-        console.error('checkForUpdate error:', e);
+        console.warn('checkForUpdate error:', e);
       }
     };
     checkForUpdate();
   }, []);
 
   const snoozeUpdate = async () => {
-    await AsyncStorage.setItem(SNOOZE_KEY, String(Date.now() + ONE_DAY));
     setUpdateVisible(false);
+    try {
+      await AsyncStorage.setItem(SNOOZE_KEY, String(Date.now() + ONE_DAY));
+    } catch {}
   };
 
   const confirmUpdate = async () => {
     setUpdateVisible(false);
-    if (updateInfo?.url) await Linking.openURL(updateInfo.url);
+    await openURL(updateInfo?.url || STORE_URL);
   };
 
   // Actions des boutons de la fenêtre « عن إتقان » : elles ouvrent une app externe, la fenêtre reste ouverte.

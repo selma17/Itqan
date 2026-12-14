@@ -341,19 +341,30 @@ const QuranReadingScreen = ({ navigation }) => {
 
   // ── Charger les signets au démarrage ──
   useEffect(() => {
+    let timer;
     AsyncStorage.getItem(BOOKMARKS_KEY).then(val => {
-      if (val) {
-        const saved = JSON.parse(val);
-        setBookmarks(saved);
-        if (saved.length > 0) {
-          const page = saved[saved.length - 1];
-          setCurrentPage(page);
-          setTimeout(() => {
-            flatListRef.current?.scrollToIndex({ index: page - 1, animated: false });
-          }, 500);
-        }
+      if (!val) return;
+      let saved;
+      try {
+        saved = JSON.parse(val);
+      } catch {
+        return;
       }
-    });
+      // Ne garder que des numéros de page valides (1 à 604).
+      if (!Array.isArray(saved)) return;
+      saved = saved.filter(p => Number.isInteger(p) && p >= 1 && p <= 604);
+      setBookmarks(saved);
+      if (saved.length > 0) {
+        const page = saved[saved.length - 1];
+        setCurrentPage(page);
+        timer = setTimeout(() => {
+          try {
+            flatListRef.current?.scrollToIndex({ index: page - 1, animated: false });
+          } catch {}
+        }, 500);
+      }
+    }).catch(() => {});
+    return () => clearTimeout(timer);
   }, []);
 
   // ── Toast ──
@@ -377,14 +388,14 @@ const QuranReadingScreen = ({ navigation }) => {
       showToast(`تم حفظ الصفحة ${currentPage} ✓`);
     }
     setBookmarks(newBookmarks);
-    AsyncStorage.setItem(BOOKMARKS_KEY, JSON.stringify(newBookmarks));
+    AsyncStorage.setItem(BOOKMARKS_KEY, JSON.stringify(newBookmarks)).catch(() => {});
   }, [currentPage, bookmarks, showToast]);
 
   // ── Supprimer un signet depuis le panneau ──
   const handleDeleteBookmark = useCallback((page) => {
     const newBookmarks = bookmarks.filter(p => p !== page);
     setBookmarks(newBookmarks);
-    AsyncStorage.setItem(BOOKMARKS_KEY, JSON.stringify(newBookmarks));
+    AsyncStorage.setItem(BOOKMARKS_KEY, JSON.stringify(newBookmarks)).catch(() => {});
   }, [bookmarks]);
 
   // ── Toggle UI ──
@@ -425,7 +436,11 @@ const QuranReadingScreen = ({ navigation }) => {
   const isCurrentPageBookmarked = bookmarks.includes(currentPage);
 
   const goToPage = useCallback((pageNum) => {
-    flatListRef.current?.scrollToIndex({ index: pageNum - 1, animated: false });
+    const page = Math.min(Math.max(parseInt(pageNum, 10) || 1, 1), 604);
+    try {
+      flatListRef.current?.scrollToIndex({ index: page - 1, animated: false });
+    } catch {}
+    pageNum = page;
     setCurrentPage(pageNum);
     setNavVisible(false);
     setBookmarksVisible(false);
