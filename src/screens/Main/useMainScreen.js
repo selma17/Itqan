@@ -1,10 +1,12 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { Linking, Share, Clipboard } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as Application from 'expo-application';
 import duaaData from '../../data/duaa.json';
 import { showMessage } from '../../utils/notify';
 
-export const APP_VERSION = '1.0.2';
+// Version lue depuis l'app installée (versionName Android) : plus besoin de la changer à la main.
+export const APP_VERSION = Application.nativeApplicationVersion || '';
 
 const VERSION_URL = 'https://raw.githubusercontent.com/selma17/quran-data/main/version.json';
 const BUG_URL = 'https://forms.gle/SFbAtd3WfLc2gCJDA';
@@ -83,7 +85,7 @@ const useMainScreen = (navigation) => {
         const data = await res.json();
         // Fenêtre seulement si version.json annonce une version valide et plus récente
         // (avant : un champ absent ou une version plus ancienne affichait une alerte vide).
-        if (typeof data?.version === 'string' && compareVersions(data.version, APP_VERSION) > 0) {
+        if (APP_VERSION && typeof data?.version === 'string' && compareVersions(data.version, APP_VERSION) > 0) {
           setUpdateInfo(data);
           setUpdateVisible(true);
         }
