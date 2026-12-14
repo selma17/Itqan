@@ -4,7 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import duaaData from '../../data/duaa.json';
 import { showMessage } from '../../utils/notify';
 
-export const APP_VERSION = '1.0.1';
+export const APP_VERSION = '1.0.2';
 
 const VERSION_URL = 'https://raw.githubusercontent.com/selma17/quran-data/main/version.json';
 const BUG_URL = 'https://forms.gle/SFbAtd3WfLc2gCJDA';
