@@ -5,49 +5,94 @@ import fonts from '../../styles/typography';
 import { Icon } from '../../icones';
 import { wp, fp } from '../../utils/responsive';
 import { ScoreRing } from '../results/ScoreSummary';
+import { barColor } from '../../styles/statsColors';
 
 const EMPTY = '—';
 
-const StatLine = ({ label, value }) => (
-  <View style={styles.line}>
-    <Text style={styles.lineLabel}>{label}</Text>
-    <Text style={styles.lineValue}>{value}</Text>
+const Counter = ({ value, label }) => (
+  <View style={styles.counter}>
+    <Text style={styles.counterValue}>{value}</Text>
+    <Text style={styles.counterLabel} numberOfLines={1}>{label}</Text>
   </View>
 );
 
-const SurahBox = ({ label, surah, color }) => (
+const Box = ({ label, name, percentage, color }) => (
   <View style={styles.box}>
     <Text style={styles.boxLabel}>{label}</Text>
-    <View style={styles.boxValueRow}>
-      <Text style={styles.boxName} numberOfLines={1}>{surah ? surah.name : EMPTY}</Text>
-      {surah ? <Text style={[styles.boxPercent, { color }]}>{surah.percentage}%</Text> : null}
+    <View style={styles.boxRow}>
+      <Text style={styles.boxName} numberOfLines={1}>{name ?? EMPTY}</Text>
+      {percentage != null ? <Text style={[styles.boxPercent, { color }]}>{percentage}٪</Text> : null}
     </View>
   </View>
 );
 
-// Carte « إحصائياتي » : moyenne, compteurs, meilleure sourate et sourate à revoir.
-// statistics : voir useStatistics.
-const StatsCard = ({ statistics, onViewAll }) => {
-  const { average, tests, streak, strongest, weakest } = statistics;
+// Carte « إحصائياتي » des réglages : résumé de la riwaya des tests, accès à أخطاؤك
+// et à l'écran complet. statistics : voir useStatistics.
+const StatsCard = ({ statistics: s, onViewAll, onReview }) => {
+  if (!s.ready) return <View style={[styles.card, styles.placeholder]} />;
 
   return (
     <View style={styles.card}>
       <View style={styles.top}>
-        <View style={styles.lines}>
-          <StatLine label="الاختبارات" value={tests} />
-          <StatLine label="أيام متتالية" value={streak} />
+        <View style={styles.counters}>
+          <Counter value={s.questions} label="سؤالاً" />
+          <Counter value={s.streak} label="أيام متتالية" />
+          <Counter value={s.mistakes} label="قيد المراجعة" />
+          <Counter value={s.mastered} label="أُتقنت بعد خطأ" />
         </View>
-        <ScoreRing percentage={average ?? 0} caption="المتوسط" size={wp(86)} />
+        <ScoreRing percentage={s.percentage ?? 0} caption="الإصابة" size={wp(86)} />
       </View>
 
+      {!s.empty ? (
+        <View style={styles.trend}>
+          <View style={styles.trendHeader}>
+            <Text style={styles.trendLabel}>آخر ١٤ يوماً</Text>
+            {s.delta ? (
+              <Text style={[styles.trendDelta, { color: s.delta > 0 ? colors.primary : colors.error }]}>
+                {s.delta > 0 ? '▲' : '▼'} {Math.abs(s.delta)}٪ هذا الأسبوع
+              </Text>
+            ) : null}
+          </View>
+          <View style={styles.bars}>
+            {s.bars.map(b => (
+              <View
+                key={b.day}
+                style={[styles.bar, { height: `${b.percentage == null ? 8 : Math.max(b.percentage, 10)}%`, backgroundColor: barColor(b.percentage) }]}
+              />
+            ))}
+          </View>
+        </View>
+      ) : (
+        <Text style={styles.emptyText}>ستظهر هنا نتائجك بعد أول اختبار.</Text>
+      )}
+
+      {s.mistakes > 0 ? (
+        <TouchableOpacity style={styles.review} onPress={onReview} activeOpacity={0.85}>
+          <View style={styles.reviewTexts}>
+            <Text style={styles.reviewLabel}>مراجعة اليوم</Text>
+            <Text style={styles.reviewValue}>
+              {s.due > 0 ? `${s.due} ${s.due === 1 ? 'موضع' : 'مواضع'} من أخطائك` : 'لا شيء اليوم، أحسنت'}
+            </Text>
+          </View>
+          <View style={styles.reviewButton}>
+            <Text style={styles.reviewButtonText}>{s.due > 0 ? 'راجع' : 'أخطاؤك'}</Text>
+          </View>
+        </TouchableOpacity>
+      ) : null}
+
       <View style={styles.boxes}>
-        <SurahBox label="أقوى سورة" surah={strongest} color={colors.primary} />
-        <SurahBox label="تحتاج مراجعة" surah={weakest} color={colors.error} />
+        <Box
+          label="أقوى حزب"
+          name={s.strongest ? `الحزب ${s.strongest.number}` : null}
+          percentage={s.strongest?.percentage}
+          color={colors.primary}
+        />
+        <Box label="تحتاج عناية" name={s.weakest?.name} percentage={s.weakest?.percentage} color={colors.error} />
       </View>
 
       <TouchableOpacity style={styles.button} onPress={onViewAll} activeOpacity={0.85}>
         <Text style={styles.buttonText}>عرض كل الإحصائيات</Text>
-        <Icon name="arrow-left" size={wp(16)} color={colors.goldButton} />
+        <Icon name="arrow-left" size={wp(16)} color={colors.primary} />
       </TouchableOpacity>
     </View>
   );
@@ -62,46 +107,68 @@ const styles = StyleSheet.create({
     padding: wp(12),
     gap: wp(10),
   },
+  placeholder: { height: wp(200) },
   top: { flexDirection: 'row-reverse', alignItems: 'center', gap: wp(12) },
-  lines: { flex: 1, gap: wp(8) },
-  line: {
-    flexDirection: 'row-reverse',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+  counters: { flex: 1, flexDirection: 'row-reverse', flexWrap: 'wrap', gap: wp(6) },
+  counter: {
+    width: '47%',
+    flexGrow: 1,
     backgroundColor: colors.bgLight,
     borderRadius: wp(10),
-    paddingVertical: wp(6),
+    paddingVertical: wp(4),
+    paddingHorizontal: wp(10),
+  },
+  counterValue: { textAlign: 'right', fontFamily: fonts.uiBold, fontSize: fp(16), lineHeight: fp(24), color: colors.textPrimary },
+  counterLabel: { textAlign: 'right', fontFamily: fonts.ui, fontSize: fp(10), lineHeight: fp(16), color: colors.textSecondary },
+
+  trend: { gap: wp(4) },
+  trendHeader: { flexDirection: 'row-reverse', justifyContent: 'space-between' },
+  trendLabel: { fontFamily: fonts.ui, fontSize: fp(11), color: colors.textSecondary },
+  trendDelta: { fontFamily: fonts.uiMedium, fontSize: fp(11) },
+  bars: { height: wp(40), flexDirection: 'row-reverse', alignItems: 'flex-end', gap: wp(3) },
+  bar: { flex: 1, borderTopLeftRadius: wp(3), borderTopRightRadius: wp(3) },
+  emptyText: { textAlign: 'right', fontFamily: fonts.ui, fontSize: fp(12), color: colors.textSecondary },
+
+  review: {
+    flexDirection: 'row-reverse',
+    alignItems: 'center',
+    gap: wp(10),
+    backgroundColor: colors.primary,
+    borderRadius: wp(14),
+    paddingVertical: wp(10),
     paddingHorizontal: wp(12),
   },
-  lineLabel: { fontFamily: fonts.ui, fontSize: fp(11), lineHeight: fp(19), color: colors.textSecondary },
-  lineValue: { fontFamily: fonts.uiBold, fontSize: fp(13), lineHeight: fp(22), color: colors.textPrimary },
+  reviewTexts: { flex: 1 },
+  reviewLabel: { textAlign: 'right', fontFamily: fonts.uiMedium, fontSize: fp(11), color: colors.goldButton },
+  reviewValue: { textAlign: 'right', fontFamily: fonts.uiBold, fontSize: fp(15), color: colors.textLight },
+  reviewButton: { backgroundColor: colors.goldButton, borderRadius: wp(10), paddingVertical: wp(8), paddingHorizontal: wp(14) },
+  reviewButtonText: { fontFamily: fonts.uiBold, fontSize: fp(13), color: colors.textPrimary },
 
   boxes: { flexDirection: 'row-reverse', gap: wp(8) },
   box: {
     flex: 1,
     backgroundColor: colors.bgLight,
     borderRadius: wp(12),
-    borderWidth: 1,
-    borderColor: colors.borderLight,
     paddingVertical: wp(6),
     paddingHorizontal: wp(10),
-    alignItems: 'flex-end',
   },
-  boxLabel: { alignSelf: 'stretch', textAlign: 'right', fontFamily: fonts.ui, fontSize: fp(9), lineHeight: fp(15), color: colors.textSecondary },
-  boxValueRow: { flexDirection: 'row-reverse', alignItems: 'center', gap: wp(6) },
-  boxName: { alignSelf: 'stretch', textAlign: 'right', fontFamily: fonts.uiBold, fontSize: fp(12), lineHeight: fp(20), color: colors.textPrimary },
-  boxPercent: { fontFamily: fonts.uiBold, fontSize: fp(11), lineHeight: fp(19) },
+  boxLabel: { textAlign: 'right', fontFamily: fonts.ui, fontSize: fp(10), lineHeight: fp(16), color: colors.textSecondary },
+  boxRow: { flexDirection: 'row-reverse', alignItems: 'center', gap: wp(6) },
+  boxName: { flexShrink: 1, textAlign: 'right', fontFamily: fonts.uiBold, fontSize: fp(13), lineHeight: fp(22), color: colors.textPrimary },
+  boxPercent: { fontFamily: fonts.uiBold, fontSize: fp(12) },
 
   button: {
     flexDirection: 'row-reverse',
     alignItems: 'center',
     justifyContent: 'center',
     gap: wp(8),
-    backgroundColor: colors.primary,
+    minHeight: wp(46),
     borderRadius: wp(14),
-    paddingVertical: wp(11),
+    borderWidth: 1,
+    borderColor: '#E3D193',
+    backgroundColor: colors.bgWhite,
   },
-  buttonText: { fontFamily: fonts.uiBold, fontSize: fp(13), lineHeight: fp(22), color: colors.textLight },
+  buttonText: { fontFamily: fonts.uiBold, fontSize: fp(14), color: colors.textPrimary },
 });
 
 export default StatsCard;

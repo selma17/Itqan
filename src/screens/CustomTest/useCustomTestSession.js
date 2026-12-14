@@ -155,6 +155,8 @@ const useCustomTestSession = (navigation, route) => {
     nextVerse,
     answerCorrect,
     answerWrong,
+    // Faute déjà confirmée par l'écran (panneau du type de faute).
+    submitWrong: () => submitQuestion(false),
     quit,
   };
 };

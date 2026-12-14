@@ -1,0 +1,169 @@
+import React, { useEffect, useState } from 'react';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import colors from '../../styles/homeColors';
+import fonts from '../../styles/typography';
+import { Icon } from '../../icones';
+import { wp, fp } from '../../utils/responsive';
+import { useQuran } from '../../context/QuranContext';
+import { FAULT_LABELS } from '../../constants/faultTypes';
+import { setMistakeType } from '../../services/progressStore';
+import { getTestSession, setSessionMistakeType, subscribeTestSession } from '../../services/testSessionLog';
+import MistakeSheet from '../test/MistakeSheet';
+
+const MistakeRow = ({ mistake, surahName, text, onTag }) => {
+  const moved = mistake.promptSurahNumber !== mistake.surahNumber || mistake.promptVerseNumber !== mistake.verseNumber;
+  const ref = moved && mistake.promptSurahNumber === mistake.surahNumber
+    ? `${surahName} ${mistake.promptVerseNumber} ← تعثّرت في ${mistake.verseNumber}`
+    : `${surahName} · آية ${mistake.verseNumber}`;
+
+  return (
+    <View style={styles.row}>
+      <View style={styles.rowHeader}>
+        <Text style={styles.ref} numberOfLines={1}>{ref}</Text>
+        <TouchableOpacity
+          style={mistake.type ? styles.typeChip : styles.addChip}
+          onPress={onTag}
+          activeOpacity={0.7}
+          hitSlop={8}
+        >
+          <Text style={mistake.type ? styles.typeText : styles.addText}>
+            {mistake.type ? FAULT_LABELS[mistake.type] : '+ نوع الخطأ'}
+          </Text>
+        </TouchableOpacity>
+      </View>
+      {text ? <Text style={styles.verse} numberOfLines={2}>{text}</Text> : null}
+    </View>
+  );
+};
+
+// « أخطاء هذا الاختبار » : fautes du test qui vient de se terminer, avec ajout du type
+// et un bouton pour les refaire tout de suite. Rien n'est affiché sans faute.
+const SessionMistakes = ({ navigation }) => {
+  const { quranData } = useQuran();
+  // L'écran reste lié au test qui vient de finir, même si un autre commence ensuite.
+  const [session, setSession] = useState(getTestSession);
+  const [editing, setEditing] = useState(null); // { index, type }
+
+  useEffect(() => {
+    const id = session?.id;
+    return subscribeTestSession(s => { if (s?.id === id) setSession(s); });
+  }, []);
+
+  const mistakes = session?.mistakes ?? [];
+  if (mistakes.length === 0) return null;
+
+  const saveType = () => {
+    const mistake = mistakes.find(m => m.index === editing.index);
+    setEditing(null);
+    if (!mistake || mistake.type === editing.type) return;
+    setSessionMistakeType(mistake.index, editing.type);
+    setMistakeType(session.riwaya, mistake.key, mistake.type, editing.type);
+  };
+
+  // Chaque آية une seule fois, dans l'ordre du mushaf.
+  const keys = [...new Map(mistakes.map(m => [m.key, m])).values()]
+    .sort((a, b) => a.surahNumber - b.surahNumber || a.verseNumber - b.verseNumber)
+    .map(m => m.key);
+
+  return (
+    <View style={styles.card}>
+      <View style={styles.header}>
+        <View style={styles.titleRow}>
+          <View style={styles.diamond} />
+          <Text style={styles.title}>أخطاء هذا الاختبار</Text>
+        </View>
+        <Text style={styles.note}>أُضيفت إلى أخطائك</Text>
+      </View>
+
+      {mistakes.map(m => (
+        <MistakeRow
+          key={m.index}
+          mistake={m}
+          surahName={quranData?.getSurahName(m.surahNumber) ?? ''}
+          text={quranData?.getVerseText(m.surahNumber, m.verseNumber)}
+          onTag={() => setEditing({ index: m.index, type: m.type })}
+        />
+      ))}
+
+      <TouchableOpacity
+        style={styles.retry}
+        onPress={() => navigation.navigate('Review', { keys, mode: 'retry' })}
+        activeOpacity={0.85}
+      >
+        <Icon name="refresh" size={wp(16)} color={colors.goldButton} />
+        <Text style={styles.retryText}>
+          {keys.length === 1 ? 'أعد هذه الآية الآن' : `أعد هذه الآيات (${keys.length}) الآن`}
+        </Text>
+      </TouchableOpacity>
+
+      <MistakeSheet
+        visible={!!editing}
+        selectedType={editing?.type ?? null}
+        onSelectType={(type) => setEditing(e => (e ? { ...e, type } : e))}
+        primaryLabel="حفظ"
+        onPrimary={saveType}
+        secondaryLabel="إلغاء"
+        onSecondary={() => setEditing(null)}
+        onClose={() => setEditing(null)}
+      />
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  card: {
+    backgroundColor: colors.bgWhite,
+    borderRadius: wp(18),
+    borderWidth: 1,
+    borderColor: colors.borderLight,
+    padding: wp(12),
+    gap: wp(8),
+  },
+  header: { flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between' },
+  titleRow: { flexDirection: 'row-reverse', alignItems: 'center', gap: wp(8) },
+  diamond: { width: wp(7), height: wp(7), backgroundColor: colors.secondary, transform: [{ rotate: '45deg' }] },
+  title: { fontFamily: fonts.uiBold, fontSize: fp(14), color: colors.textPrimary },
+  note: { fontFamily: fonts.ui, fontSize: fp(11), color: colors.slogan },
+
+  row: {
+    backgroundColor: colors.bgLight,
+    borderRadius: wp(14),
+    paddingVertical: wp(8),
+    paddingHorizontal: wp(12),
+    gap: wp(2),
+  },
+  rowHeader: { flexDirection: 'row-reverse', alignItems: 'center', gap: wp(8) },
+  ref: { flex: 1, textAlign: 'right', fontFamily: fonts.uiBold, fontSize: fp(13), color: colors.textPrimary },
+  typeChip: { backgroundColor: '#FBE9E7', borderRadius: wp(8), paddingVertical: wp(3), paddingHorizontal: wp(10) },
+  typeText: { fontFamily: fonts.uiMedium, fontSize: fp(11), color: '#9C2F2F' },
+  addChip: {
+    borderWidth: 1.5,
+    borderStyle: 'dashed',
+    borderColor: colors.secondary,
+    borderRadius: wp(8),
+    paddingVertical: wp(2),
+    paddingHorizontal: wp(10),
+  },
+  addText: { fontFamily: fonts.uiMedium, fontSize: fp(11), color: colors.slogan },
+  verse: {
+    textAlign: 'right',
+    writingDirection: 'rtl',
+    fontFamily: 'ScheherazadeNew_400Regular',
+    fontSize: fp(17),
+    lineHeight: fp(30),
+    color: '#000',
+  },
+
+  retry: {
+    flexDirection: 'row-reverse',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: wp(8),
+    minHeight: wp(46),
+    borderRadius: wp(14),
+    backgroundColor: colors.primary,
+  },
+  retryText: { fontFamily: fonts.uiBold, fontSize: fp(14), color: colors.textLight },
+});
+
+export default SessionMistakes;
