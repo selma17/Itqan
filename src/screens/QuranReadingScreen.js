@@ -69,6 +69,10 @@ const MushafPage = React.memo(({ pageNum, onTap, bookmarks, fontsLoaded }) => {
             source={image}
             style={[styles.pageImage, isSpecial && styles.pageImageSpecial]}
             resizeMode="contain"
+            // Android : l'image est décodée à la taille de l'écran et non en
+            // 1024x819 RGBA complet, ce qui réduit fortement la mémoire en feuilletant.
+            resizeMethod="resize"
+            fadeDuration={0}
           />
         ) : (
           <View style={styles.pendingContainer}>
