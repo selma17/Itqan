@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
-import { Linking, Share, Clipboard } from 'react-native';
+import { Linking, Share } from 'react-native';
+import * as Clipboard from 'expo-clipboard';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Application from 'expo-application';
 import duaaData from '../../data/duaa.json';
@@ -62,7 +63,7 @@ const useMainScreen = (navigation) => {
   useEffect(() => () => clearTimeout(copiedTimer.current), []);
 
   const copyDuaa = () => {
-    Clipboard.setString(duaaMessage);
+    Clipboard.setStringAsync(duaaMessage).catch(() => {});
     setDuaaCopied(true);
     clearTimeout(copiedTimer.current);
     copiedTimer.current = setTimeout(() => setDuaaCopied(false), 1500);
