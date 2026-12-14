@@ -1,12 +1,12 @@
 import React from 'react';
 import BottomSheetSelect from '../../components/BottomSheetSelect';
-import SelectionScreenLayout from '../../components/SelectionScreenLayout';
-import SectionCard from '../../components/SectionCard';
-import QuestionOrderSection from '../../components/QuestionOrderSection';
-import QuestionCountSection from '../../components/QuestionCountSection';
-import ShowSurahNameSection from '../../components/ShowSurahNameSection';
+import FormScreenLayout from '../../components/shared/FormScreenLayout';
+import FormCard from '../../components/shared/FormCard';
+import QuestionOrderField from '../../components/shared/QuestionOrderField';
+import QuestionCountField from '../../components/shared/QuestionCountField';
+import ShowSurahNameField from '../../components/shared/ShowSurahNameField';
+import selectStyles from '../../components/shared/selectStyles';
 import InfoCard from '../../components/InfoCard';
-import StartButton from '../../components/StartButton';
 import useHizbSelection from './useHizbSelection';
 
 const HizbSelectionScreen = ({ navigation }) => {
@@ -16,31 +16,32 @@ const HizbSelectionScreen = ({ navigation }) => {
   } = useHizbSelection(navigation);
 
   return (
-    <SelectionScreenLayout title="مواضع من حزب " onBack={goBack}>
-      <SectionCard>
+    <FormScreenLayout
+      title="مواضع من حزب"
+      subtitle="اختبار في حزب معين"
+      onBack={goBack}
+      onStart={handleStartTest}
+      disabled={isButtonDisabled}
+      disabledLabel={disabledLabel}
+    >
+      <FormCard title="الحزب">
         <BottomSheetSelect
-          label="الحزب"
           placeholder="اختر الحزب"
           title="اختر الحزب"
           options={hizbOptions}
           value={selectedHizb}
           onChange={setSelectedHizb}
+          triggerStyle={selectStyles.trigger}
+          textStyle={selectStyles.text}
         />
-      </SectionCard>
-
-      <QuestionOrderSection mode={form.mode} onChange={form.selectMode} />
-      <QuestionCountSection value={form.questionCount} onChange={form.setQuestionCount} />
+      </FormCard>
 
       {selectedHizbOption && <InfoCard title={selectedHizbOption.label} rows={infoRows} />}
 
-      <ShowSurahNameSection value={form.showSurahName} onChange={form.setShowSurahName} />
-
-      <StartButton
-        onPress={handleStartTest}
-        disabled={isButtonDisabled}
-        disabledLabel={disabledLabel}
-      />
-    </SelectionScreenLayout>
+      <QuestionOrderField mode={form.mode} onChange={form.selectMode} />
+      <QuestionCountField value={form.questionCount} onChange={form.setQuestionCount} />
+      <ShowSurahNameField value={form.showSurahName} onChange={form.setShowSurahName} />
+    </FormScreenLayout>
   );
 };
 

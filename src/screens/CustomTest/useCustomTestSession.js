@@ -3,6 +3,7 @@ import { Alert } from 'react-native';
 import { useQuran } from '../../context/QuranContext';
 import useElapsedTimer from '../../hooks/useElapsedTimer';
 import useVerseFontSize from '../../hooks/useVerseFontSize';
+import useNoticeModal from '../../hooks/useNoticeModal';
 import { buildCustomQuestions } from '../../utils/questionGenerator';
 import { getCustomTestVerses } from '../../utils/verses';
 
@@ -16,6 +17,7 @@ const useCustomTestSession = (navigation, route) => {
 
   const { elapsed, stop: stopTimer } = useElapsedTimer();
   const verseFontSize = useVerseFontSize();
+  const { notice, confirm, modalProps: noticeProps } = useNoticeModal();
 
   const [allQuestions, setAllQuestions] = useState([]);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
@@ -53,7 +55,7 @@ const useCustomTestSession = (navigation, route) => {
     if (!currentVerse) return;
 
     if (isCompleted) {
-      Alert.alert('تنبيه', 'لقد أنهيت قراءة الآيات المطلوبة. انتقل للسؤال التالي');
+      notice('تنبيه', 'لقد أنهيت قراءة الآيات المطلوبة. انتقل للسؤال التالي');
       return;
     }
 
@@ -62,7 +64,7 @@ const useCustomTestSession = (navigation, route) => {
 
     const currentIndex = verses.findIndex(v => v.number === currentVerse.verseNumber);
     if (currentIndex >= verses.length - 1) {
-      Alert.alert('تنبيه', 'هذه هي الآية الأخيرة في السورة');
+      notice('تنبيه', 'هذه هي الآية الأخيرة في السورة');
       return;
     }
 
@@ -115,16 +117,16 @@ const useCustomTestSession = (navigation, route) => {
     setVersesReadCount(0);
   };
 
-  const nextQuestion = () => {
-    if (isCompleted) {
-      submitQuestion(true);
-      return;
-    }
+  // « أصبت » n'est possible qu'une fois le nombre d'versets à lire atteint.
+  const answerCorrect = () => {
+    if (isCompleted) submitQuestion(true);
+  };
 
-    Alert.alert('تأكيد', 'هل نسيت هذا الموضع ؟ ', [
-      { text: 'إلغاء', style: 'cancel' },
-      { text: 'نعم', style: 'destructive', onPress: () => submitQuestion(false) },
-    ]);
+  const answerWrong = () => {
+    confirm('تأكيد', 'هل نسيت هذا الموضع ؟', {
+      destructive: true,
+      onConfirm: () => submitQuestion(false),
+    });
   };
 
   // La question en cours est évaluée selon l'avancement de la lecture.
@@ -133,12 +135,8 @@ const useCustomTestSession = (navigation, route) => {
     finishTest(score + (isCompleted ? 1 : 0), errors + (isCompleted ? 0 : 1));
   };
 
-  const getMainButtonLabel = () => {
-    const base = isLastQuestion ? 'إنهاء الاختبار' : 'السؤال التالي';
-    return isCompleted ? `${base} ✓` : `${base} (خطأ)`;
-  };
-
   return {
+    noticeProps,
     ready: !!quranData,
     loading,
     currentVerse,
@@ -150,12 +148,13 @@ const useCustomTestSession = (navigation, route) => {
     versesToRead,
     versesReadCount,
     isCompleted,
-    questionProgress: `${currentQuestionIndex + 1}/${allQuestions.length}`,
-    mainButtonLabel: getMainButtonLabel(),
+    progress: { current: currentQuestionIndex + 1, total: allQuestions.length },
+    isLastQuestion,
     showQuitModal,
     setShowQuitModal,
     nextVerse,
-    nextQuestion,
+    answerCorrect,
+    answerWrong,
     quit,
   };
 };

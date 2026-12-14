@@ -1,34 +1,40 @@
 // Cartes du menu des tests : route cible, icône et textes.
+// `short` est le libellé affiché sur le bouton « متابعة » une fois la carte choisie.
 export const TEST_CARDS = [
   {
     route: 'SurahSelection',
-    icon: require('../../../assets/SurahTestIcon.png'),
-    title: 'مواضع في سورة معينة',
-    description: 'اختر سورة واختبر حفظك آياتها',
+    icon: 'book-open',
+    title: 'في سورة معينة',
+    short: 'مواضع في سورة معينة',
+    description: 'اختر سورة واختبر آياتها',
   },
   {
     route: 'PageSelection',
-    icon: require('../../../assets/PageTestIcon.png'),
-    title: 'مواضع في صفحات معينة',
-    description: 'حدد نطاق الصفحات من المصحف',
+    icon: 'file-text',
+    title: 'في صفحات معينة',
+    short: 'مواضع في صفحات معينة',
+    description: 'حدد نطاق الصفحات',
   },
   {
     route: 'HizbSelection',
-    icon: require('../../../assets/HizbTestIcon.png'),
-    title: 'مواضع في حزب معيّن',
-    description: 'اختر حزب واختبر حفظك فيه',
+    icon: 'layers',
+    title: 'في حزب معين',
+    short: 'مواضع في حزب معين',
+    description: 'اختر حزباً واختبر حفظك',
   },
   {
     route: 'GeneralPartsSelection',
-    icon: require('../../../assets/GeneralPartsTest.png'),
-    compactIcon: true,
-    title: 'مواضع شاملة من القرآن',
-    description: 'إختبارات في أنصاف و أرباع القرآن',
-  },
-  {
-    route: 'CustomTestSetup',
-    icon: require('../../../assets/CustomTesticon.png'),
-    title: 'أنشئ اختبارك الخاصّ',
-    description: 'خصّص اختبارك وابدأ التحدّي بطريقتك',
+    icon: 'pie-chart',
+    title: 'شاملة من القرآن',
+    short: 'مواضع شاملة من القرآن',
+    description: 'أنصاف وأرباع القرآن',
   },
 ];
+
+export const CUSTOM_CARD = {
+  route: 'CustomTestSetup',
+  icon: 'sliders',
+  title: 'أنشئ اختبارك الخاص',
+  short: 'اختبار مخصص',
+  description: 'خصّص اختبارك وابدأ التحدّي بطريقتك',
+};

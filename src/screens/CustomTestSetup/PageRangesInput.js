@@ -1,19 +1,19 @@
 import React from 'react';
 import { View, Text, TextInput, TouchableOpacity } from 'react-native';
-import colors from '../../styles/colors';
+import colors from '../../styles/homeColors';
 import styles from './styles';
 
 const RangeField = ({ label, value, placeholder, onChange }) => (
   <View style={styles.inputGroup}>
     <Text style={styles.inputLabel}>{label}</Text>
     <TextInput
-      style={[styles.input, !value && styles.inputEmpty]}
+      style={styles.input}
       keyboardType="number-pad"
       maxLength={3}
       value={value}
       onChangeText={onChange}
       placeholder={placeholder}
-      placeholderTextColor={colors.placeholder}
+      placeholderTextColor={colors.textSecondary}
     />
   </View>
 );
@@ -27,24 +27,24 @@ const PageRangesInput = ({ ranges, onChange, onAdd, onRemove }) => (
           <RangeField
             label="من"
             value={range.from}
-            placeholder="مثال: 1"
+            placeholder="1"
             onChange={(value) => onChange(index, 'from', value)}
           />
           <RangeField
             label="إلى"
             value={range.to}
-            placeholder="مثال: 604"
+            placeholder="604"
             onChange={(value) => onChange(index, 'to', value)}
           />
         </View>
         {ranges.length > 1 && (
-          <TouchableOpacity style={styles.removeButton} onPress={() => onRemove(index)}>
+          <TouchableOpacity style={styles.removeButton} onPress={() => onRemove(index)} hitSlop={6}>
             <Text style={styles.removeButtonText}>✕</Text>
           </TouchableOpacity>
         )}
       </View>
     ))}
-    <TouchableOpacity style={styles.addButton} onPress={onAdd}>
+    <TouchableOpacity style={styles.addButton} onPress={onAdd} activeOpacity={0.7}>
       <Text style={styles.addButtonText}>+ إضافة نطاق</Text>
     </TouchableOpacity>
   </>

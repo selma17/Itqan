@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import { getActiveTestRiwaya } from '../../utils/riwayaManager';
 import { RIWAYAT } from '../../data/riwayat';
+import { TEST_CARDS } from './testCards';
 
 const DEFAULT_RIWAYA_NAME = 'قالون عن نافع المدني';
 
 const useTests = (navigation) => {
   const [riwayaName, setRiwayaName] = useState(DEFAULT_RIWAYA_NAME);
+  const [selectedRoute, setSelectedRoute] = useState(TEST_CARDS[0].route);
 
   useEffect(() => {
     getActiveTestRiwaya().then(id => {
@@ -16,7 +18,9 @@ const useTests = (navigation) => {
 
   return {
     riwayaName,
-    openTest: (route) => navigation.navigate(route),
+    selectedRoute,
+    selectRoute: setSelectedRoute,
+    continueToTest: () => navigation.navigate(selectedRoute),
     backToMain: () => navigation.navigate('Main'),
   };
 };

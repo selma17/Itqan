@@ -1,0 +1,98 @@
+import React from 'react';
+import { View, Text, StatusBar, ScrollView, StyleSheet } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import colors from '../../styles/homeColors';
+import fonts from '../../styles/typography';
+import { wp, fp, CONTENT_MAX_WIDTH } from '../../utils/responsive';
+import HomeHeader from '../../components/home/HomeHeader';
+import HeroCard from '../../components/home/HeroCard';
+import DuaaCard from '../../components/home/DuaaCard';
+import HomeSectionRow from '../../components/home/HomeSectionRow';
+import BottomTabBar, { TAB_BAR_CLEARANCE } from '../../components/home/BottomTabBar';
+import AboutModal from '../../components/home/AboutModal';
+import UpdateModal from '../../components/home/UpdateModal';
+import useMainScreen, { APP_VERSION } from './useMainScreen';
+
+const MainScreen = ({ navigation }) => {
+  const main = useMainScreen(navigation);
+
+  return (
+    <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
+      <StatusBar barStyle="dark-content" backgroundColor={colors.bgLight} />
+
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.column}>
+          <HomeHeader onInfoPress={main.openAbout} />
+
+          <View style={styles.body}>
+            <HeroCard onPress={main.openTests} />
+            <DuaaCard
+              duaa={main.duaa}
+              copied={main.duaaCopied}
+              onNext={main.nextDuaa}
+              onCopy={main.copyDuaa}
+              onShare={main.shareDuaa}
+            />
+
+            <Text style={styles.sectionLabel}>الأقسام</Text>
+            <HomeSectionRow
+              icon="book-open"
+              title="تدبر القرآن"
+              description="معاني الآيات وتطبيقاتها"
+              soon
+              onPress={main.notifySoon}
+            />
+            <HomeSectionRow
+              icon="copy"
+              title="المتشابهات"
+              description="الآيات المتشابهة في اللفظ"
+              soon
+              onPress={main.notifySoon}
+            />
+            <HomeSectionRow
+              icon="bar-chart"
+              title="إحصائياتي"
+              description="تابع تقدمك وأداءك في الاختبارات"
+              soon
+              onPress={main.notifySoon}
+            />
+          </View>
+        </View>
+      </ScrollView>
+
+      <BottomTabBar active="home" onTabPress={main.onTabPress} />
+
+      <AboutModal
+        visible={main.aboutVisible}
+        version={APP_VERSION}
+        actions={main.aboutActions}
+        onClose={main.closeAbout}
+      />
+      <UpdateModal
+        visible={main.updateVisible}
+        info={main.updateInfo}
+        onUpdate={main.confirmUpdate}
+        onLater={main.snoozeUpdate}
+      />
+    </SafeAreaView>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.bgLight },
+  scrollContent: { flexGrow: 1, paddingBottom: TAB_BAR_CLEARANCE },
+  column: { width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center' },
+  body: { paddingHorizontal: wp(20), gap: wp(14), paddingTop: wp(6) },
+  sectionLabel: {
+    fontFamily: fonts.uiBold,
+    fontSize: fp(15),
+    color: colors.textPrimary,
+    textAlign: 'right',
+    marginTop: wp(8),
+  },
+});
+
+export default MainScreen;

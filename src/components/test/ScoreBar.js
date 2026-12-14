@@ -1,50 +1,54 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import colors from '../../styles/colors';
-import { wp, hp, FONT_SIZES } from '../../utils/responsive';
+import colors from '../../styles/homeColors';
+import fonts from '../../styles/typography';
+import { Icon } from '../../icones';
+import { wp, fp } from '../../utils/responsive';
 
-// items : [{ value, label }] — affichés de droite à gauche.
-const ScoreBar = ({ items }) => (
-  <View style={styles.bar}>
-    {items.map((item, index) => (
-      <React.Fragment key={item.label}>
-        {index > 0 && <View style={styles.divider} />}
-        <View style={styles.item}>
-          <Text style={styles.value}>{item.value}</Text>
-          <Text style={styles.label}>{item.label}</Text>
-        </View>
-      </React.Fragment>
-    ))}
+const Counter = ({ icon, color, tint, label, value }) => (
+  <View style={styles.card}>
+    <View style={[styles.iconBox, { backgroundColor: tint }]}>
+      <Icon name={icon} size={wp(16)} color={color} strokeWidth={2.4} />
+    </View>
+    <View style={styles.texts}>
+      <Text style={styles.label}>{label}</Text>
+      <Text style={[styles.value, { color }]}>{value}</Text>
+    </View>
+  </View>
+);
+
+// Deux compteurs : bonnes réponses (à droite) et erreurs (à gauche).
+const ScoreBar = ({ correct, wrong }) => (
+  <View style={styles.row}>
+    <Counter icon="check" color={colors.primary} tint="#E1EEE5" label="صحيح" value={correct} />
+    <Counter icon="close" color={colors.error} tint="#F7E1E1" label="خطأ" value={wrong} />
   </View>
 );
 
 const styles = StyleSheet.create({
-  bar: {
-    backgroundColor: colors.bgWhite,
-    flexDirection: 'row-reverse',
-    paddingVertical: hp(10),
-    paddingHorizontal: wp(20),
-    borderBottomWidth: 1,
-    borderBottomColor: colors.secondary,
-  },
-  item: {
+  row: { flexDirection: 'row-reverse', gap: wp(10) },
+  card: {
     flex: 1,
+    flexDirection: 'row-reverse',
     alignItems: 'center',
+    gap: wp(10),
+    backgroundColor: colors.bgWhite,
+    borderRadius: wp(16),
+    borderWidth: 1,
+    borderColor: colors.borderLight,
+    paddingVertical: wp(8),
+    paddingHorizontal: wp(12),
   },
-  value: {
-    fontSize: FONT_SIZES.xxl,
-    fontWeight: '700',
-    color: colors.primary,
+  iconBox: {
+    width: wp(30),
+    height: wp(30),
+    borderRadius: wp(10),
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  label: {
-    fontSize: FONT_SIZES.md,
-    color: colors.textSecondary,
-  },
-  divider: {
-    width: 1,
-    backgroundColor: colors.secondary,
-    marginHorizontal: wp(16),
-  },
+  texts: { alignItems: 'flex-end' },
+  label: { fontFamily: fonts.ui, fontSize: fp(10), color: colors.textSecondary },
+  value: { fontFamily: fonts.uiBold, fontSize: fp(18), lineHeight: fp(24) },
 });
 
 export default ScoreBar;

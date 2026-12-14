@@ -10,11 +10,13 @@
   },
   "dependencies": {
     "@expo-google-fonts/amiri": "^0.4.1",
+    "@expo-google-fonts/readex-pro": "^0.4.1",
     "@expo-google-fonts/scheherazade-new": "^0.4.2",
     "@react-native-async-storage/async-storage": "^2.2.0",
     "@react-native-community/slider": "5.0.1",
     "@react-navigation/native": "^7.1.26",
     "@react-navigation/native-stack": "^7.9.0",
+    "@sbaiahmed1/react-native-blur": "^6.0.2",
     "axios": "^1.13.2",
     "expo": "~54.0.32",
     "expo-dev-client": "~6.0.20",

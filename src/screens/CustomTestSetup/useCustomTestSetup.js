@@ -81,40 +81,43 @@ const useCustomTestSetup = (navigation) => {
     }
   };
 
-  // Retourne le message d'erreur (titre + texte) ou null si tout est valide.
+  // Retourne [titre, message, libellé court] de la première erreur, ou null si tout est valide.
   const validate = () => {
     if (sourceType === 'surahs' && selectedSurahs.length === 0) {
-      return ['تنبيه', 'الرجاء اختيار سورة واحدة على الأقل'];
+      return ['تنبيه', 'الرجاء اختيار سورة واحدة على الأقل', 'اختر سورة'];
     }
 
     if (sourceType === 'pages') {
       const validRanges = pageRanges.filter(hasBothBounds);
-      if (validRanges.length === 0) return ['تنبيه', 'الرجاء إدخال نطاق صفحات صحيح'];
+      if (validRanges.length === 0) return ['تنبيه', 'الرجاء إدخال نطاق صفحات صحيح', 'أدخل نطاق الصفحات'];
       const invalid = validRanges.some(r => {
         const from = parseInt(r.from, 10);
         const to = parseInt(r.to, 10);
         return !from || !to || from > to || from < 1 || to > 604;
       });
-      if (invalid) return ['خطأ', 'نطاق الصفحات غير صحيح (1-604)'];
+      if (invalid) return ['خطأ', 'نطاق الصفحات غير صحيح (1-604)', 'نطاق الصفحات غير صحيح'];
     }
 
     if (sourceType === 'hizbs' && selectedHizbs.length === 0) {
-      return ['تنبيه', 'الرجاء اختيار حزب واحد على الأقل'];
+      return ['تنبيه', 'الرجاء اختيار حزب واحد على الأقل', 'اختر حزباً'];
     }
 
     const qCount = parseInt(form.questionCount, 10);
-    if (!qCount || qCount < 1 || qCount > 100) return ['خطأ', 'عدد الأسئلة يجب أن يكون بين 1 و 100'];
+    if (!qCount || qCount < 1 || qCount > 100) return ['خطأ', 'عدد الأسئلة يجب أن يكون بين 1 و 100', 'حدد عدد الأسئلة (1-100)'];
 
     const vCount = parseInt(versesToRead, 10);
-    if (!vCount || vCount < 1 || vCount > 20) return ['خطأ', 'عدد الآيات يجب أن يكون بين 1 و 20'];
+    if (!vCount || vCount < 1 || vCount > 20) return ['خطأ', 'عدد الآيات يجب أن يكون بين 1 و 20', 'حدد عدد الآيات (1-20)'];
 
     return null;
   };
 
+  const error = validate();
+  const isButtonDisabled = !!error;
+  const disabledLabel = error ? error[2] : undefined;
+
   const validateAndStart = () => {
-    const error = validate();
     if (error) {
-      Alert.alert(...error);
+      Alert.alert(error[0], error[1]);
       return;
     }
 
@@ -149,6 +152,8 @@ const useCustomTestSetup = (navigation) => {
     versesToRead,
     setVersesToRead,
     checkVersesToRead,
+    isButtonDisabled,
+    disabledLabel,
     validateAndStart,
     goBack: () => navigation.goBack(),
   };

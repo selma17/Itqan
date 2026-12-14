@@ -1,36 +1,30 @@
 import React from 'react';
 import { View, Text, TextInput } from 'react-native';
-import colors from '../../styles/colors';
-import SelectionScreenLayout from '../../components/SelectionScreenLayout';
-import SectionCard from '../../components/SectionCard';
-import QuestionOrderSection from '../../components/QuestionOrderSection';
-import QuestionCountSection from '../../components/QuestionCountSection';
-import ShowSurahNameSection from '../../components/ShowSurahNameSection';
-import StartButton from '../../components/StartButton';
+import colors from '../../styles/homeColors';
+import { Icon } from '../../icones';
+import { wp } from '../../utils/responsive';
+import FormScreenLayout from '../../components/shared/FormScreenLayout';
+import FormCard from '../../components/shared/FormCard';
+import QuestionOrderField from '../../components/shared/QuestionOrderField';
+import QuestionCountField from '../../components/shared/QuestionCountField';
+import ShowSurahNameField from '../../components/shared/ShowSurahNameField';
 import usePageSelection from './usePageSelection';
 import styles from './styles';
 
-const PageInput = ({ label, value, onChange, placeholder, returnKeyType }) => (
-  <>
-    <View style={styles.separator}>
-      <View style={styles.separatorLine} />
-      <Text style={styles.separatorText}>{label}</Text>
-      <View style={styles.separatorLine} />
-    </View>
-    <View style={styles.inputContainer}>
-      <TextInput
-        style={[styles.input, !value && styles.inputEmpty]}
-        value={value}
-        onChangeText={onChange}
-        keyboardType="number-pad"
-        placeholder={placeholder}
-        placeholderTextColor={colors.placeholder}
-        maxLength={3}
-        returnKeyType={returnKeyType}
-      />
-      <View style={styles.inputUnderline} />
-    </View>
-  </>
+const PageBox = ({ label, value, onChange, placeholder, returnKeyType }) => (
+  <View style={styles.pageBox}>
+    <Text style={styles.pageBoxLabel}>{label}</Text>
+    <TextInput
+      style={styles.pageBoxInput}
+      value={value}
+      onChangeText={onChange}
+      keyboardType="number-pad"
+      placeholder={placeholder}
+      placeholderTextColor={colors.textSecondary}
+      maxLength={3}
+      returnKeyType={returnKeyType}
+    />
+  </View>
 );
 
 const PageSelectionScreen = ({ navigation }) => {
@@ -40,53 +34,36 @@ const PageSelectionScreen = ({ navigation }) => {
   } = usePageSelection(navigation);
 
   return (
-    <SelectionScreenLayout title="مواضع من صفحات" onBack={goBack} keyboardShouldPersistTaps="handled">
-      <SectionCard>
-        <PageInput
-          label="من الصفحة"
-          value={pageFrom}
-          onChange={setPageFrom}
-          placeholder="مثال: 1"
-          returnKeyType="next"
-        />
-        <PageInput
-          label="إلى الصفحة"
-          value={pageTo}
-          onChange={setPageTo}
-          placeholder="مثال: 604"
-          returnKeyType="done"
-        />
-      </SectionCard>
-
-      <QuestionOrderSection mode={form.mode} onChange={form.selectMode} />
-      <QuestionCountSection value={form.questionCount} onChange={form.setQuestionCount} />
-      <ShowSurahNameSection value={form.showSurahName} onChange={form.setShowSurahName} />
-
-      {isRangeValid && (
-        <View style={styles.rangeInfoCard}>
-          <View style={styles.pageCountBox}>
-            <Text style={styles.pageCountLabel}>عدد الصفحات:</Text>
-            <Text style={styles.pageCountValue}>{pageCount}</Text>
-          </View>
+    <FormScreenLayout
+      title="مواضع من صفحات"
+      subtitle="اختبار في نطاق صفحات"
+      onBack={goBack}
+      onStart={handleStartTest}
+      disabled={isButtonDisabled}
+      disabledLabel={disabledLabel}
+      keyboardShouldPersistTaps="handled"
+    >
+      <FormCard title="نطاق الصفحات">
+        <View style={styles.rangeRow}>
+          <PageBox label="من الصفحة" value={pageFrom} onChange={setPageFrom} placeholder="1" returnKeyType="next" />
+          <Icon name="arrow-left" size={wp(16)} color={colors.secondary} />
+          <PageBox label="إلى الصفحة" value={pageTo} onChange={setPageTo} placeholder="604" returnKeyType="done" />
         </View>
-      )}
 
-      <View style={styles.helpBox}>
-        <Text style={styles.helpIcon}>ℹ️</Text>
-        <View style={styles.helpContent}>
-          <Text style={styles.helpTitle}>معلومة</Text>
+        {isRangeValid && <Text style={styles.pageCount}>عدد الصفحات: {pageCount}</Text>}
+
+        <View style={styles.helpRow}>
+          <Icon name="info" size={wp(14)} color={colors.secondary} />
           <Text style={styles.helpText}>
             القرآن الكريم يحتوي على 604 صفحات في مصحف المدينة النبوية
           </Text>
         </View>
-      </View>
+      </FormCard>
 
-      <StartButton
-        onPress={handleStartTest}
-        disabled={isButtonDisabled}
-        disabledLabel={disabledLabel}
-      />
-    </SelectionScreenLayout>
+      <QuestionOrderField mode={form.mode} onChange={form.selectMode} />
+      <QuestionCountField value={form.questionCount} onChange={form.setQuestionCount} />
+      <ShowSurahNameField value={form.showSurahName} onChange={form.setShowSurahName} />
+    </FormScreenLayout>
   );
 };
 

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert } from 'react-native';
+import useNoticeModal from '../../hooks/useNoticeModal';
 import { useQuran } from '../../context/QuranContext';
 import useVerseFontSize from '../../hooks/useVerseFontSize';
 import { buildQuestions } from '../../utils/questionGenerator';
@@ -13,6 +14,7 @@ const useTestSession = (navigation, route) => {
   const hasDefinedQuestionCount = questionCount > 0;
 
   const verseFontSize = useVerseFontSize();
+  const { notice, modalProps: noticeProps } = useNoticeModal();
 
   const [allQuestions, setAllQuestions] = useState([]);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
@@ -21,8 +23,8 @@ const useTestSession = (navigation, route) => {
   const [score, setScore] = useState(0);
   const [errors, setErrors] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [showQuitModal, setShowQuitModal] = useState(false);
-  const [showAnswerModal, setShowAnswerModal] = useState(false);
+  // Étapes de la fenêtre de sortie : null | 'confirm' | 'count' | 'correct'.
+  const [quitStep, setQuitStep] = useState(null);
 
   // Versets déjà posés (mode sans nombre de questions défini) pour éviter les répétitions.
   const usedVersesRef = useRef(new Set());
@@ -97,13 +99,12 @@ const useTestSession = (navigation, route) => {
     if (verse) {
       setCurrentVerse(verse);
     } else if (boundary) {
-      Alert.alert('تنبيه', direction < 0 ? 'هذه هي أول آية في نطاق الاختبار' : 'هذه هي آخر آية في نطاق الاختبار');
+      notice('تنبيه', direction < 0 ? 'هذه هي أول آية في نطاق الاختبار' : 'هذه هي آخر آية في نطاق الاختبار');
     }
   };
 
   // Enregistre la réponse puis passe à la question suivante (ou aux résultats).
   const answer = (isCorrect) => {
-    setShowAnswerModal(false);
     const newScore = score + (isCorrect ? 1 : 0);
     const newErrors = errors + (isCorrect ? 0 : 1);
     setScore(newScore);
@@ -125,11 +126,27 @@ const useTestSession = (navigation, route) => {
     }
   };
 
-  // Les questions non répondues comptent comme des erreurs quand on quitte.
+  // Sans nombre de questions défini, quitter demande d'abord si la question en cours compte.
   const quit = () => {
-    setShowQuitModal(false);
-    const remaining = hasDefinedQuestionCount ? allQuestions.length - (questionNumber - 1) : 0;
-    goToResults(score, errors + remaining);
+    if (!hasDefinedQuestionCount) {
+      setQuitStep('count');
+      return;
+    }
+    // Les questions non répondues comptent comme des erreurs quand on quitte.
+    setQuitStep(null);
+    goToResults(score, errors + allQuestions.length - (questionNumber - 1));
+  };
+
+  // La question en cours n'est pas comptée : le score reste inchangé.
+  const quitWithoutCounting = () => {
+    setQuitStep(null);
+    goToResults(score, errors);
+  };
+
+  // La question en cours est comptée selon la réponse donnée.
+  const quitWithAnswer = (isCorrect) => {
+    setQuitStep(null);
+    goToResults(score + (isCorrect ? 1 : 0), errors + (isCorrect ? 0 : 1));
   };
 
   return {
@@ -142,11 +159,14 @@ const useTestSession = (navigation, route) => {
     score,
     errors,
     questionNumber,
-    questionProgress: `${currentQuestionIndex + 1}/${allQuestions.length}`,
-    showQuitModal,
-    setShowQuitModal,
-    showAnswerModal,
-    setShowAnswerModal,
+    progress: hasDefinedQuestionCount ? { current: currentQuestionIndex + 1, total: allQuestions.length } : null,
+    noticeProps,
+    quitStep,
+    openQuit: () => setQuitStep('confirm'),
+    closeQuit: () => setQuitStep(null),
+    askCurrentAnswer: () => setQuitStep('correct'),
+    quitWithoutCounting,
+    quitWithAnswer,
     previousVerse: () => moveVerse(-1),
     nextVerse: () => moveVerse(1),
     answerCorrect: () => answer(true),
