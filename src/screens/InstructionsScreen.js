@@ -1,9 +1,10 @@
 import React, { useState, useRef } from 'react';
 import {
-  View, Text, StyleSheet, SafeAreaView, StatusBar,
+  View, Text, StyleSheet, StatusBar,
   TouchableOpacity, ScrollView, Image, Dimensions,
   FlatList, Animated,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import colors from '../styles/colors';
 
 const { width } = Dimensions.get('window');

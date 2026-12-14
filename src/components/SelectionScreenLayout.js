@@ -1,5 +1,6 @@
 import React from 'react';
-import { SafeAreaView, StatusBar, ScrollView, View, StyleSheet } from 'react-native';
+import { StatusBar, ScrollView, View, StyleSheet } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import colors from '../styles/colors';
 import ScreenHeader from './ScreenHeader';
 

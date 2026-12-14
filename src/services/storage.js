@@ -12,8 +12,12 @@ export const getItem = (key) => AsyncStorage.getItem(key);
 export const setItem = (key, value) => AsyncStorage.setItem(key, String(value));
 
 export const getJSON = async (key) => {
-  const raw = await AsyncStorage.getItem(key);
-  return raw ? JSON.parse(raw) : null;
+  try {
+    const raw = await AsyncStorage.getItem(key);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null; // valeur corrompue : on repart de zéro plutôt que de planter
+  }
 };
 
 export const setJSON = (key, value) => AsyncStorage.setItem(key, JSON.stringify(value));

@@ -1,16 +1,18 @@
 import { useMemo, useState } from 'react';
 import { Alert } from 'react-native';
-import quranData from '../../data/quranData';
-import { SURAH_OPTIONS } from '../../constants/quranOptions';
+import { useQuran } from '../../context/QuranContext';
+import { useSurahOptions } from '../../constants/quranOptions';
 import useTestSetupForm from '../../hooks/useTestSetupForm';
 
 const useSurahSelection = (navigation) => {
   const form = useTestSetupForm();
+  const { quranData } = useQuran();
+  const surahOptions = useSurahOptions();
   const [selectedSurah, setSelectedSurah] = useState(null);
 
   const selectedSurahData = useMemo(
-    () => (selectedSurah ? quranData.surahs.find(s => s.number === selectedSurah) : null),
-    [selectedSurah]
+    () => (selectedSurah && quranData ? quranData.surahs.find(s => s.number === selectedSurah) : null),
+    [selectedSurah, quranData]
   );
 
   const isButtonDisabled = !selectedSurah || form.isCountMissing;
@@ -32,7 +34,7 @@ const useSurahSelection = (navigation) => {
 
   return {
     form,
-    surahOptions: SURAH_OPTIONS,
+    surahOptions,
     selectedSurahData,
     setSelectedSurah,
     isButtonDisabled,

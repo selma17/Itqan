@@ -1,13 +1,22 @@
-import quranData from '../data/quranData';
+import { useMemo } from 'react';
+import { useQuran } from '../context/QuranContext';
 
 // Options pour BottomSheetSelect : sourates et hizbs.
-export const SURAH_OPTIONS = quranData.surahs.map(surah => ({
-  value: surah.number,
-  label: surah.name,
-  badge: surah.number,
-  sub: `${surah.revelationType === 'Meccan' ? 'مكية' : 'مدنية'} · ${surah.verses} آية`,
-  meta: `ص ${surah.page}`,
-}));
+// Les sourates viennent de la riwaya active (useQuran) : le nombre de versets
+// diffère selon la riwaya (ex. Al-Baqara : 285 en Qaloon, 286 en Hafs).
+export const buildSurahOptions = (quranData) =>
+  (quranData?.surahs ?? []).map(surah => ({
+    value: surah.number,
+    label: surah.name,
+    badge: surah.number,
+    sub: `${surah.revelationType === 'Meccan' ? 'مكية' : 'مدنية'} · ${surah.verses} آية`,
+    meta: `ص ${surah.page}`,
+  }));
+
+export const useSurahOptions = () => {
+  const { quranData } = useQuran();
+  return useMemo(() => buildSurahOptions(quranData), [quranData]);
+};
 
 export const HIZB_COUNT = 60;
 
