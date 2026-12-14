@@ -8,6 +8,25 @@
 // - recordError() : garde les 20 dernières erreurs dans AsyncStorage
 //   (clé ERROR_LOG_KEY) pour pouvoir les consulter plus tard.
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as Sentry from '@sentry/react-native';
+
+// Suivi des plantages en ligne (Sentry). Actif seulement si un DSN est fourni
+// dans la variable EXPO_PUBLIC_SENTRY_DSN au moment du build (fichier .env ou
+// variable d'environnement EAS). Sans DSN, rien n'est envoyé.
+const SENTRY_DSN = process.env.EXPO_PUBLIC_SENTRY_DSN;
+let sentryEnabled = false;
+
+export const initSentry = () => {
+  if (!SENTRY_DSN || __DEV__ || sentryEnabled) return;
+  try {
+    Sentry.init({
+      dsn: SENTRY_DSN,
+      sendDefaultPii: false,
+      tracesSampleRate: 0,
+    });
+    sentryEnabled = true;
+  } catch {}
+};
 
 export const ERROR_LOG_KEY = '@itqan_error_log';
 const MAX_ENTRIES = 20;
@@ -21,6 +40,11 @@ export const onFatalError = (listener) => {
 };
 
 export const recordError = async (error, context = {}) => {
+  if (sentryEnabled) {
+    try {
+      Sentry.captureException(error, { extra: context });
+    } catch {}
+  }
   try {
     const entry = {
       date: new Date().toISOString(),
@@ -56,6 +80,7 @@ export const getErrorLog = async () => {
 let installed = false;
 
 export const installGlobalErrorHandler = () => {
+  initSentry();
   if (installed) return;
   const ErrorUtils = global.ErrorUtils;
   if (!ErrorUtils?.setGlobalHandler) return;
