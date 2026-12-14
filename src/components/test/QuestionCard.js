@@ -4,10 +4,17 @@ import colors from '../../styles/homeColors';
 import fonts from '../../styles/typography';
 import { Icon } from '../../icones';
 import { wp, fp } from '../../utils/responsive';
-import { BlurView } from '@sbaiahmed1/react-native-blur';
 
 const BORDER = '#E3D193';
-const BLUR_AMOUNT = 25;
+// Flou du verset sans module natif : texte transparent + ombre diffuse.
+// (Remplace @sbaiahmed1/react-native-blur, composant natif Fabric récent :
+// un plantage natif ne peut pas être rattrapé par l'ErrorBoundary.)
+const BLURRED_TEXT = {
+  color: 'transparent',
+  textShadowColor: 'rgba(0, 0, 0, 0.55)',
+  textShadowOffset: { width: 0, height: 0 },
+  textShadowRadius: 12,
+};
 
 // Carte de la question : numéro + sourate + consigne, puis le verset dans un cadre de mushaf.
 // footerItems : petites mentions séparées par des losanges (verset, page, juz).
@@ -48,16 +55,8 @@ const QuestionCard = ({
             contentContainerStyle={styles.scrollContent}
             showsVerticalScrollIndicator={false}
           >
-            <Text style={[styles.text, verseStyle]}>{text}</Text>
+            <Text style={[styles.text, verseStyle, blurred && BLURRED_TEXT]}>{text}</Text>
           </ScrollView>
-          {blurred && (
-            <BlurView
-              style={[StyleSheet.absoluteFill, styles.blur]}
-              blurType="light"
-              blurAmount={BLUR_AMOUNT}
-              pointerEvents="none"
-            />
-          )}
         </View>
         <View style={styles.footer}>
           {footerItems.map((item, i) => (
@@ -119,7 +118,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   verseArea: { flex: 1, borderRadius: wp(12), overflow: 'hidden' },
-  blur: { borderRadius: wp(12) },
   scroll: { flex: 1 },
   scrollContent: { flexGrow: 1, justifyContent: 'center', paddingVertical: wp(8) },
   text: {
