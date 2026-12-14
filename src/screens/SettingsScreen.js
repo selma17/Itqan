@@ -51,18 +51,22 @@ const SettingsScreen = ({ navigation }) => {
   // Charger état initial
   useEffect(() => {
     const init = async () => {
-      const savedStep = await AsyncStorage.getItem(STORAGE_KEYS.VERSE_FONT_STEP);
-      if (savedStep !== null) {
-        setFontStep(Number(savedStep));
-        setSavedFontStep(Number(savedStep));
+      try {
+        const savedStep = await AsyncStorage.getItem(STORAGE_KEYS.VERSE_FONT_STEP);
+        if (savedStep !== null) {
+          setFontStep(Number(savedStep));
+          setSavedFontStep(Number(savedStep));
+        }
+        const [testR, mushafR] = await Promise.all([
+          getActiveTestRiwaya(),
+          getActiveMushafRiwaya(),
+        ]);
+        setActiveTestRiwayaState(testR);
+        setActiveMushafRiwayaState(mushafR);
+        await refreshDownloadedMap();
+      } catch (e) {
+        console.warn('Settings init error:', e);
       }
-      const [testR, mushafR] = await Promise.all([
-        getActiveTestRiwaya(),
-        getActiveMushafRiwaya(),
-      ]);
-      setActiveTestRiwayaState(testR);
-      setActiveMushafRiwayaState(mushafR);
-      await refreshDownloadedMap();
     };
     init();
   }, []);
@@ -92,7 +96,10 @@ const SettingsScreen = ({ navigation }) => {
       setActiveMushafRiwayaState(riwayaId);
     }
     setModalVisible(false);
-    reloadRiwaya();
+    await reloadRiwaya();
+    // Si la riwaya n'a pas pu être chargée, le contexte est revenu à Qaloon.
+    setActiveTestRiwayaState(await getActiveTestRiwaya());
+    await refreshDownloadedMap();
   };
 
   const handleDownload = async (riwayaId) => {
@@ -102,6 +109,8 @@ const SettingsScreen = ({ navigation }) => {
     setDownloading(null);
     if (result.success) {
       await refreshDownloadedMap();
+      // Le fichier de la riwaya active a été remplacé : recharger les données.
+      if (riwayaId === activeTestRiwaya) await reloadRiwaya();
     } else {
       Alert.alert('خطأ', 'فشل التحميل، تحقق من اتصالك بالإنترنت');
     }
@@ -115,17 +124,24 @@ const SettingsScreen = ({ navigation }) => {
       [
         { text: 'إلغاء', style: 'cancel' },
         { text: 'حذف', style: 'destructive', onPress: async () => {
-          // Si la riwaya supprimée est active, revenir au défaut
-          if (modalMode === 'test' && activeTestRiwaya === riwayaId) {
-            await setActiveTestRiwaya('qaloon');
-            setActiveTestRiwayaState('qaloon');
+          try {
+            // Le fichier est partagé : si la riwaya supprimée est active (tests ou
+            // mushaf, quel que soit l'écran ouvert), revenir au défaut.
+            const wasActiveTest = activeTestRiwaya === riwayaId;
+            if (wasActiveTest) {
+              await setActiveTestRiwaya('qaloon');
+              setActiveTestRiwayaState('qaloon');
+            }
+            if (activeMushafRiwaya === riwayaId) {
+              await setActiveMushafRiwaya('hafs');
+              setActiveMushafRiwayaState('hafs');
+            }
+            await deleteRiwaya(riwayaId);
+            await refreshDownloadedMap();
+            if (wasActiveTest) await reloadRiwaya();
+          } catch (e) {
+            Alert.alert('خطأ', 'تعذّر حذف الرواية');
           }
-          if (modalMode === 'mushaf' && activeMushafRiwaya === riwayaId) {
-            await setActiveMushafRiwaya('hafs');
-            setActiveMushafRiwayaState('hafs');
-          }
-          await deleteRiwaya(riwayaId);
-          await refreshDownloadedMap();
         }},
       ]
     );

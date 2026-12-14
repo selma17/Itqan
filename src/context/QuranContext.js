@@ -1,26 +1,40 @@
 // src/context/QuranContext.js
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import * as FileSystem from 'expo-file-system/legacy';
-import { getActiveTestRiwaya } from '../utils/riwayaManager';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { getActiveTestRiwaya, setActiveTestRiwaya, loadRiwayaData } from '../utils/riwayaManager';
 import { buildQuranData } from '../data/quranData';
+import { RIWAYAT } from '../data/riwayat';
+import { showMessage } from '../utils/notify';
+import { recordError } from '../utils/errorReporting';
 
 export const QuranContext = createContext(null);
 
-const normalizeRawData = (data) => {
-  return data.map(item => ({
-    ...item,
-    sura_no:      item.sura_no      ?? item.sora      ?? 1,
-    sura_name_ar: item.sura_name_ar ?? item.sora_name_ar ?? '',
-    sura_name_en: item.sura_name_en ?? item.sora_name_en ?? '',
-    aya_no:       item.aya_no       ?? 1,
-    aya_text:     item.aya_text     ?? '',
-    page:         item.page         ?? 1,
-    jozz:         item.jozz         ?? 1,
-    hizb:         item.hizb         ?? 1,
-    line_start:   item.line_start   ?? 1,
-    line_end:     item.line_end     ?? 1,
-  }));
+// Normalise les champs des différentes sources JSON.
+// Hizb : dans les fichiers, le dernier verset de certains hizbs n'a pas de numéro
+// (ex. Qaloon : Maryam 99, At-Tariq 17). Avant, ces versets tombaient dans le hizb 1.
+// Les versets étant dans l'ordre du mushaf, un verset sans hizb appartient
+// au même hizb que le verset qui le précède.
+export const normalizeRawData = (data) => {
+  let previousHizb = 1;
+  return data.map(item => {
+    const hizb = item.hizb ?? previousHizb;
+    previousHizb = hizb;
+    return {
+      ...item,
+      sura_no:      item.sura_no      ?? item.sora      ?? 1,
+      sura_name_ar: item.sura_name_ar ?? item.sora_name_ar ?? '',
+      sura_name_en: item.sura_name_en ?? item.sora_name_en ?? '',
+      aya_no:       item.aya_no       ?? 1,
+      aya_text:     item.aya_text     ?? '',
+      page:         item.page         ?? 1,
+      jozz:         item.jozz         ?? 1,
+      hizb,
+      line_start:   item.line_start   ?? 1,
+      line_end:     item.line_end     ?? 1,
+    };
+  });
 };
+
+const loadQaloon = () => normalizeRawData(require('../data/qaloonQuran.json'));
 
 export const QuranProvider = ({ children }) => {
   const [rawData, setRawData]           = useState(null);
@@ -28,44 +42,47 @@ export const QuranProvider = ({ children }) => {
   const [activeRiwaya, setActiveRiwaya] = useState('qaloon');
   const [loading, setLoading]           = useState(true);
 
-  const loadRiwaya = async () => {
+  const loadRiwaya = useCallback(async () => {
     setLoading(true);
+    let riwayaId = 'qaloon';
+    let normalized;
     try {
-      const riwayaId = await getActiveTestRiwaya();
-      setActiveRiwaya(riwayaId);
-
-      let data;
-      if (riwayaId === 'qaloon') {
-        data = require('../data/qaloonQuran.json');
-      } else {
-        const path = FileSystem.documentDirectory + `${riwayaId}Quran.json`;
-        const info = await FileSystem.getInfoAsync(path);
-        if (info.exists) {
-          const content = await FileSystem.readAsStringAsync(path);
-          data = JSON.parse(content);
-        } else {
-          data = require('../data/qaloonQuran.json');
-          setActiveRiwaya('qaloon');
-        }
+      riwayaId = await getActiveTestRiwaya();
+      normalized = normalizeRawData(await loadRiwayaData(riwayaId));
+    } catch (e) {
+      // La riwaya choisie est absente ou corrompue (le fichier corrompu est
+      // supprimé par loadRiwayaData). On revient à Qaloon, on l'enregistre
+      // pour que l'écran des tests affiche la bonne riwaya, et on prévient.
+      recordError(e, { source: 'loadRiwaya', riwayaId });
+      if (riwayaId !== 'qaloon') {
+        const name = RIWAYAT[riwayaId]?.nameAr ?? riwayaId;
+        showMessage(`تعذّر تحميل رواية ${name}، تم الرجوع إلى رواية قالون. يرجى إعادة تحميلها من الإعدادات.`, { long: true });
+        try {
+          await setActiveTestRiwaya('qaloon');
+        } catch {}
       }
+      riwayaId = 'qaloon';
+      normalized = loadQaloon();
+    }
 
-      const normalized = normalizeRawData(data);
+    try {
+      setActiveRiwaya(riwayaId);
       setRawData(normalized);
       setQuranData(buildQuranData(normalized));
     } catch (e) {
-      console.error('QuranContext: erreur chargement riwaya', e);
-      const fallback = require('../data/qaloonQuran.json');
-      const normalized = normalizeRawData(fallback);
-      setRawData(normalized);
-      setQuranData(buildQuranData(normalized));
+      recordError(e, { source: 'buildQuranData', riwayaId });
+      const fallback = loadQaloon();
+      setActiveRiwaya('qaloon');
+      setRawData(fallback);
+      setQuranData(buildQuranData(fallback));
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     loadRiwaya();
-  }, []);
+  }, [loadRiwaya]);
 
   return (
     <QuranContext.Provider value={{ rawData, quranData, activeRiwaya, loading, reloadRiwaya: loadRiwaya }}>
