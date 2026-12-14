@@ -5,6 +5,11 @@ import fonts from '../../styles/typography';
 import { Icon } from '../../icones';
 import { wp, fp } from '../../utils/responsive';
 import LogoMark from './LogoMark';
+import { sendSentryTest } from '../../utils/errorReporting';
+import { showMessage } from '../../utils/notify';
+
+// Appui long (3 s) sur le logo : envoie une erreur de test à Sentry.
+const testSentry = () => showMessage(sendSentryTest() ? 'Sentry : test envoyé' : 'Sentry : inactif');
 
 const ABOUT_TEXT = `بسم الله الرحمن الرحيم
 
@@ -34,9 +39,9 @@ const AboutModal = ({ visible, version, actions, onClose }) => (
           <Icon name="close" size={wp(16)} color={colors.textPrimary} />
         </TouchableOpacity>
 
-        <View style={styles.logo}>
+        <Pressable style={styles.logo} onLongPress={testSentry} delayLongPress={3000}>
           <LogoMark size={wp(84)} />
-        </View>
+        </Pressable>
 
         <ScrollView style={styles.scroll} showsVerticalScrollIndicator={false}>
           <Text style={styles.text}>{ABOUT_TEXT}</Text>

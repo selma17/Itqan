@@ -11,9 +11,12 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Sentry from '@sentry/react-native';
 
 // Suivi des plantages en ligne (Sentry). Actif seulement si un DSN est fourni
-// dans la variable EXPO_PUBLIC_SENTRY_DSN au moment du build (fichier .env ou
-// variable d'environnement EAS). Sans DSN, rien n'est envoyé.
-const SENTRY_DSN = process.env.EXPO_PUBLIC_SENTRY_DSN;
+// (EXPO_PUBLIC_SENTRY_DSN au build, sinon le DSN du projet ci-dessous).
+// Désactivé en développement (__DEV__) : seuls les builds release envoient.
+// Le DSN n'est pas un secret : il sert seulement à envoyer des événements au projet.
+const DEFAULT_SENTRY_DSN =
+  'https://78a768ae515360deec9e2482d8836a48@o4512602110820352.ingest.de.sentry.io/4512602125172816';
+const SENTRY_DSN = process.env.EXPO_PUBLIC_SENTRY_DSN || DEFAULT_SENTRY_DSN;
 let sentryEnabled = false;
 
 export const initSentry = () => {
@@ -26,6 +29,17 @@ export const initSentry = () => {
     });
     sentryEnabled = true;
   } catch {}
+};
+
+// Test de bout en bout : envoie un message à Sentry. Renvoie false si Sentry est inactif.
+export const sendSentryTest = () => {
+  if (!sentryEnabled) return false;
+  try {
+    Sentry.captureException(new Error('Test Sentry Itqan'));
+    return true;
+  } catch {
+    return false;
+  }
 };
 
 export const ERROR_LOG_KEY = '@itqan_error_log';
