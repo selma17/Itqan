@@ -37,8 +37,6 @@ const AboutModal = ({ visible, version, actions, onClose }) => (
         <View style={styles.logo}>
           <LogoMark size={wp(84)} />
         </View>
-        <Text style={styles.title}>عن إتقان</Text>
-        <Text style={styles.version}>v{version}</Text>
 
         <ScrollView style={styles.scroll} showsVerticalScrollIndicator={false}>
           <Text style={styles.text}>{ABOUT_TEXT}</Text>
@@ -99,21 +97,7 @@ const styles = StyleSheet.create({
     zIndex: 10,
   },
   logo: { alignSelf: 'center', marginBottom: wp(8) },
-  title: {
-    fontFamily: fonts.quranBold,
-    fontSize: fp(26),
-    lineHeight: fp(40),
-    color: colors.primary,
-    textAlign: 'center',
-  },
-  version: {
-    fontFamily: fonts.ui,
-    fontSize: fp(11),
-    lineHeight: fp(18),
-    color: colors.slogan,
-    textAlign: 'center',
-    marginBottom: wp(10),
-  },
+
   scroll: { flexGrow: 0, marginBottom: wp(14) },
   text: {
     fontFamily: fonts.ui,
