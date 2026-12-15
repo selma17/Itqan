@@ -17,6 +17,9 @@ import TestsScreen from '../screens/Tests';
 import SettingsScreen from '../screens/SettingsScreen';
 import GeneralPartsSelectionScreen from '../screens/GeneralPartsSelection';
 import InstructionsScreen from '../screens/InstructionsScreen';
+import MistakesScreen from '../screens/Mistakes';
+import ReviewScreen from '../screens/Review';
+import StatsScreen from '../screens/Stats';
 const Stack = createNativeStackNavigator();
 
 const AppNavigator = () => {
@@ -114,6 +117,10 @@ const AppNavigator = () => {
       name="Instructions" 
       component={InstructionsScreen} 
       />
+
+      <Stack.Screen name="Mistakes" component={MistakesScreen} options={{ title: 'أخطاؤك' }} />
+      <Stack.Screen name="Review" component={ReviewScreen} options={{ title: 'مراجعة الأخطاء' }} />
+      <Stack.Screen name="Stats" component={StatsScreen} options={{ title: 'إحصائياتي' }} />
         
       </Stack.Navigator>
     </NavigationContainer>

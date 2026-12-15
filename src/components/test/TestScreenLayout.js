@@ -8,6 +8,7 @@ import FormHeader from '../shared/FormHeader';
 import ScoreBar from './ScoreBar';
 import QuestionCard from './QuestionCard';
 import TestActions from './TestActions';
+import useHardwareBack from '../../hooks/useHardwareBack';
 
 // Barre de progression dorée du header : progress = { current, total }.
 const HeaderProgress = ({ current, total }) => (
@@ -21,6 +22,7 @@ const HeaderProgress = ({ current, total }) => (
 
 // Squelette commun des écrans de test : header + progression, scores, carte de la question, actions.
 // question : props de QuestionCard ; actions : props de TestActions ; caption : pastille sous la carte.
+// onBack sert aussi au retour d'Android : on ne quitte jamais un test sans confirmation.
 const TestScreenLayout = ({
   title = 'اختبار القرآن الكريم',
   onBack,
@@ -32,25 +34,28 @@ const TestScreenLayout = ({
   caption,
   actions,
   children,
-}) => (
-  <SafeAreaView style={styles.container} edges={['left', 'right']}>
-    <StatusBar barStyle="light-content" backgroundColor={colors.primaryDark} />
-    <View style={styles.column}>
-      <FormHeader title={title} onBack={onBack} rightSlot={headerRight}>
-        {progress ? <HeaderProgress current={progress.current} total={progress.total} /> : null}
-      </FormHeader>
+}) => {
+  useHardwareBack(onBack);
+  return (
+    <SafeAreaView style={styles.container} edges={['left', 'right']}>
+      <StatusBar barStyle="light-content" backgroundColor={colors.primaryDark} />
+      <View style={styles.column}>
+        <FormHeader title={title} onBack={onBack} rightSlot={headerRight}>
+          {progress ? <HeaderProgress current={progress.current} total={progress.total} /> : null}
+        </FormHeader>
 
-      <View style={styles.content}>
-        <ScoreBar correct={correct} wrong={wrong} />
-        <QuestionCard {...question} />
-        {caption ? <Text style={styles.caption}>{caption}</Text> : null}
+        <View style={styles.content}>
+          <ScoreBar correct={correct} wrong={wrong} />
+          <QuestionCard {...question} />
+          {caption ? <Text style={styles.caption}>{caption}</Text> : null}
+        </View>
+
+        <TestActions {...actions} />
       </View>
-
-      <TestActions {...actions} />
-    </View>
-    {children}
-  </SafeAreaView>
-);
+      {children}
+    </SafeAreaView>
+  );
+};
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bgLight },

@@ -7,6 +7,8 @@ import TestScreenLayout from '../../components/test/TestScreenLayout';
 import ChoiceModal from '../../components/test/ChoiceModal';
 import LoadingView from '../../components/LoadingView';
 import { formatTimer } from '../../utils/format';
+import MistakeSheet from '../../components/test/MistakeSheet';
+import useMistakeCapture from '../../hooks/useMistakeCapture';
 import useCustomTestSession from './useCustomTestSession';
 
 const TimerChip = ({ seconds }) => (
@@ -18,6 +20,10 @@ const TimerChip = ({ seconds }) => (
 const CustomTestScreen = ({ navigation, route }) => {
   const session = useCustomTestSession(navigation, route);
   const { currentVerse, isCompleted } = session;
+  // Enregistrement des réponses (statistiques, أخطاؤك) autour des actions du test.
+  // Le panneau du type de faute remplace la confirmation « هل نسيت هذا الموضع ؟ » ;
+  // s'il est désactivé, la même confirmation est affichée avant de compter la faute.
+  const capture = useMistakeCapture({ questionKey: session.progress.current, currentVerse });
 
   if (!session.ready) return null;
   if (session.loading || !currentVerse) return <LoadingView message="جاري تحميل الاختبار..." />;
@@ -46,8 +52,9 @@ const CustomTestScreen = ({ navigation, route }) => {
         ],
       }}
       actions={{
-        onWrong: session.answerWrong,
-        onCorrect: session.answerCorrect,
+        onWrong: capture.wrong(session.submitWrong, { needsConfirm: true }),
+        // « أصبت » n'est actif qu'une fois les آيات lues (correctDisabled).
+        onCorrect: isCompleted ? capture.correct(session.answerCorrect) : session.answerCorrect,
         correctLabel: session.isLastQuestion ? 'أصبت، إنهاء الاختبار' : 'أصبت، سؤال جديد',
         correctDisabled: !isCompleted,
         onNext: session.nextVerse,
@@ -66,6 +73,8 @@ const CustomTestScreen = ({ navigation, route }) => {
         ]}
       />
       <ChoiceModal {...session.noticeProps} />
+      <ChoiceModal {...capture.confirmProps} />
+      <MistakeSheet {...capture.sheetProps} />
     </TestScreenLayout>
   );
 };

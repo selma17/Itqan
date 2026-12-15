@@ -1,4 +1,5 @@
 // quranData.js — ne plus importer statiquement, utiliser buildQuranData(rawData)
+import { stripHarakat } from '../utils/arabicText';
 
 const groupBySurah = (ayahs) => {
   const surahs = {};
@@ -9,7 +10,7 @@ const groupBySurah = (ayahs) => {
     if (!surahs[surahNum]) {
       surahs[surahNum] = {
         number: surahNum,
-        name: ayah.sura_name_ar,
+        name: stripHarakat(ayah.sura_name_ar),
         nameEn: ayah.sura_name_en,
         verses: [],
         firstPage: ayah.page,
@@ -42,7 +43,7 @@ const groupByPage = (ayahs) => {
     
     pages[pageNum].push({
       surahNumber: ayah.sura_no,
-      surahName: ayah.sura_name_ar,
+      surahName: stripHarakat(ayah.sura_name_ar),
       verseNumber: ayah.aya_no,
       text: ayah.aya_text,
       juz: ayah.jozz,
@@ -66,7 +67,7 @@ const groupByHizb = (ayahs) => {
     
     hizbs[hizbNum].push({
       surahNumber: ayah.sura_no,
-      surahName: ayah.sura_name_ar,
+      surahName: stripHarakat(ayah.sura_name_ar),
       verseNumber: ayah.aya_no,
       text: ayah.aya_text,
       juz: ayah.jozz,

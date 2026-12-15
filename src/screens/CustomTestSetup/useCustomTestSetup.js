@@ -12,7 +12,7 @@ const EMPTY_RANGE = { from: '', to: '' };
 const hasBothBounds = (range) => range.from && range.to;
 
 const useCustomTestSetup = (navigation) => {
-  const form = useTestSetupForm({ defaultQuestionCount: '10' });
+  const form = useTestSetupForm({ defaultQuestionCount: '3' });
   const { quranData } = useQuran();
   const surahs = quranData?.surahs ?? [];
 

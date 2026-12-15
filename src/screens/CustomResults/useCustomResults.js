@@ -88,9 +88,10 @@ const useCustomResults = (navigation, route) => {
     sourceRows: getSourceRows(),
     modeLabel: mode === 'sequential' ? 'متسلسل' : 'عشوائي',
     durationLabel: formatDuration(duration),
-    retryTest: () => navigation.navigate('Duaa', testParams),
-    newTest: () => navigation.navigate('CustomTestSetup'),
-    backToTests: () => navigation.navigate('Tests'),
+    // replace / popTo : pas d'écrans en double dans la pile, ni de retour vers le test terminé.
+    retryTest: () => navigation.replace('Duaa', testParams),
+    newTest: () => navigation.popTo('CustomTestSetup'),
+    backToTests: () => navigation.popTo('Tests'),
   };
 };
 

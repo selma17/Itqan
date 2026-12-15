@@ -5,7 +5,8 @@ import fonts from '../../styles/typography';
 import { Icon } from '../../icones';
 import { wp, fp } from '../../utils/responsive';
 
-const HomeSectionRow = ({ icon, title, description, soon = false, onPress }) => (
+// count : pastille (ex. آيات à réviser aujourd'hui), affichée si > 0.
+const HomeSectionRow = ({ icon, title, description, soon = false, count = 0, onPress }) => (
   <TouchableOpacity style={styles.row} onPress={onPress} activeOpacity={0.8}>
     <View style={styles.iconBox}>
       <Icon name={icon} size={wp(18)} color={colors.textLight} strokeWidth={1.7} />
@@ -19,6 +20,11 @@ const HomeSectionRow = ({ icon, title, description, soon = false, onPress }) => 
     {soon ? (
       <View style={styles.soonBadge}>
         <Text style={styles.soonText}>قريباً</Text>
+      </View>
+    ) : null}
+    {count > 0 ? (
+      <View style={styles.countBadge}>
+        <Text style={styles.countText}>{count}</Text>
       </View>
     ) : null}
     <Icon name="chevron-left" size={wp(16)} color={colors.textSecondary} />
@@ -65,6 +71,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: wp(8),
   },
   soonText: { fontFamily: fonts.uiMedium, fontSize: fp(10), color: '#9a7b12' },
+  countBadge: {
+    minWidth: wp(24),
+    height: wp(24),
+    borderRadius: wp(12),
+    paddingHorizontal: wp(6),
+    backgroundColor: colors.error,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  countText: { fontFamily: fonts.uiBold, fontSize: fp(12), color: colors.textLight },
 });
 
 export default HomeSectionRow;

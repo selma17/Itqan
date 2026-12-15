@@ -5,16 +5,24 @@ import fonts from '../../styles/typography';
 import { wp, fp } from '../../utils/responsive';
 import ResultsLayout from '../../components/results/ResultsLayout';
 import ScoreSummary from '../../components/results/ScoreSummary';
+import SessionMistakes from '../../components/results/SessionMistakes';
 import useResults from './useResults';
 
 const ResultsScreen = ({ navigation, route }) => {
   const { score, errors, total, percentage, level, backToTests, backToMain } = useResults(navigation, route);
+  // Fin d'une séance de révision : retour à أخطاؤك plutôt qu'aux tests.
+  // « إعادة » lancée depuis les résultats d'un test : la croix ramène à ces résultats.
+  const review = !!route.params?.review;
+  const backToMistakes = () => navigation.popTo('Mistakes');
+  const close = !review ? backToTests : route.params?.reviewMode === 'retry' ? () => navigation.goBack() : backToMistakes;
 
   return (
     <ResultsLayout
-      title="نتائج الاختبار"
-      onClose={backToTests}
-      primary={{ label: 'اختبار جديد', icon: 'arrow-left', onPress: backToTests }}
+      title={review ? 'نتيجة المراجعة' : 'نتائج الاختبار'}
+      onClose={close}
+      primary={review
+        ? { label: 'عودة إلى أخطائك', icon: 'arrow-left', onPress: backToMistakes }
+        : { label: 'اختبار جديد', icon: 'arrow-left', onPress: backToTests }}
       secondary={{ icon: 'home', onPress: backToMain }}
       summary={
         <ScoreSummary
@@ -30,6 +38,7 @@ const ResultsScreen = ({ navigation, route }) => {
         />
       }
     >
+      <SessionMistakes navigation={navigation} />
       <View style={styles.quote}>
         <Text style={styles.quoteText}>
           ﴿ وَنُنَزِّلُ مِنَ الْقُرْآنِ مَا هُوَ شِفَاءٌ وَرَحْمَةٌ لِلْمُؤْمِنِينَ ﴾

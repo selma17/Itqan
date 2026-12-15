@@ -6,6 +6,8 @@ export const STORAGE_KEYS = {
   LAST_TEST_PARAMS: 'lastTestParams',
   UPDATE_SNOOZE_UNTIL: 'update_snooze_until',
   BOOKMARKS: '@itqan_mushaf_bookmarks',
+  // 'false' : ne pas ouvrir le panneau « ما نوع الخطأ؟ » pendant les tests.
+  ASK_FAULT_TYPE: 'ask_fault_type',
 };
 
 export const getItem = (key) => AsyncStorage.getItem(key);

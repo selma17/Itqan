@@ -18,10 +18,11 @@ const useResults = (navigation, route) => {
     total,
     percentage,
     level,
-    backToTests: () => navigation.navigate('Tests'),
-    backToMain: () => navigation.navigate('Main'),
+    // popTo revient à l'écran déjà ouvert dans la pile au lieu d'en empiler un second.
+    backToTests: () => navigation.popTo('Tests'),
+    backToMain: () => navigation.popTo('Main'),
     // Relance le même test via l'écran de du'a avec les mêmes paramètres.
-    restartTest: () => navigation.navigate('Duaa', testParams),
+    restartTest: () => navigation.replace('Duaa', testParams),
   };
 };
 

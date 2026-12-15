@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { View, StyleSheet, StatusBar, ScrollView, Alert } from 'react-native';
+import { View, Text, Switch, StyleSheet, StatusBar, ScrollView, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import homeColors from '../styles/homeColors';
-import { wp, CONTENT_MAX_WIDTH } from '../utils/responsive';
+import { wp, fp, CONTENT_MAX_WIDTH } from '../utils/responsive';
 import { RIWAYAT, RIWAYAT_LIST } from '../data/riwayat';
 import { useQuran } from '../context/QuranContext';
 import {
@@ -12,8 +12,9 @@ import {
 } from '../utils/riwayaManager';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { STORAGE_KEYS } from '../services/storage';
-import { showMessage } from '../utils/notify';
 import useStatistics from '../hooks/useStatistics';
+import useAskFaultType from '../hooks/useAskFaultType';
+import fonts from '../styles/typography';
 import FormHeader from '../components/shared/FormHeader';
 import FormCard from '../components/shared/FormCard';
 import SettingsSection from '../components/settings/SettingsSection';
@@ -37,6 +38,7 @@ const SettingsScreen = ({ navigation }) => {
   const [fontStep, setFontStep] = useState(1);
   const [savedFontStep, setSavedFontStep] = useState(1);
   const statistics = useStatistics();
+  const [askFaultType, setAskFaultType] = useAskFaultType();
 
   // ── Riwaya state ──
   const [activeTestRiwaya,   setActiveTestRiwayaState]   = useState('qaloon');
@@ -236,7 +238,27 @@ const SettingsScreen = ({ navigation }) => {
 
         {/* ══ STATS ══ */}
         <SettingsSection title="إحصائياتي">
-          <StatsCard statistics={statistics} onViewAll={() => showMessage('قريباً')} />
+          <StatsCard
+            statistics={statistics}
+            onViewAll={() => navigation.navigate('Stats')}
+            onReview={() => navigation.navigate('Mistakes')}
+          />
+          <FormCard style={styles.switchCard}>
+            <View style={styles.switchRow}>
+              <View style={styles.switchTexts}>
+                <Text style={styles.switchLabel}>اسألني عن نوع الخطأ أثناء الاختبار</Text>
+                <Text style={styles.switchHint}>عند الضغط على « أخطأت »</Text>
+              </View>
+              <Switch
+                value={askFaultType}
+                onValueChange={setAskFaultType}
+                trackColor={{ false: homeColors.borderLight, true: homeColors.primary }}
+                thumbColor={askFaultType ? homeColors.goldButton : homeColors.bgWhite}
+                // Sens RTL : le cercle passe à gauche quand l'option est activée.
+                style={styles.switchRtl}
+              />
+            </View>
+          </FormCard>
         </SettingsSection>
 
         </ScrollView>
@@ -252,6 +274,12 @@ const styles = StyleSheet.create({
   column: { flex: 1, width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center' },
   content: { padding: wp(16), paddingBottom: wp(32), gap: wp(14) },
   rowsCard: { padding: 0, overflow: 'hidden' },
+  switchCard: { paddingVertical: wp(8) },
+  switchRow: { flexDirection: 'row-reverse', alignItems: 'center', gap: wp(10) },
+  switchTexts: { flex: 1 },
+  switchRtl: { transform: [{ scaleX: -1 }] },
+  switchLabel: { textAlign: 'right', fontFamily: fonts.uiMedium, fontSize: fp(13), color: homeColors.textPrimary },
+  switchHint: { textAlign: 'right', fontFamily: fonts.ui, fontSize: fp(11), color: homeColors.textSecondary },
 });
 
 export default SettingsScreen;

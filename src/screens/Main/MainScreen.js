@@ -12,9 +12,14 @@ import BottomTabBar, { TAB_BAR_CLEARANCE } from '../../components/home/BottomTab
 import AboutModal from '../../components/home/AboutModal';
 import UpdateModal from '../../components/home/UpdateModal';
 import useMainScreen, { APP_VERSION } from './useMainScreen';
+import useProgress from '../../hooks/useProgress';
+import { dueCount } from '../../utils/progressStats';
 
 const MainScreen = ({ navigation }) => {
   const main = useMainScreen(navigation);
+  // آيات de أخطاؤك à réviser aujourd'hui (pastille sur la ligne).
+  const { progress } = useProgress();
+  const due = progress ? dueCount(progress.mistakes) : 0;
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
@@ -53,11 +58,17 @@ const MainScreen = ({ navigation }) => {
               onPress={main.notifySoon}
             />
             <HomeSectionRow
+              icon="target"
+              title="أخطاؤك"
+              description="راجع الآيات التي أخطأت فيها في وقتها"
+              count={due}
+              onPress={() => navigation.navigate('Mistakes')}
+            />
+            <HomeSectionRow
               icon="bar-chart"
               title="إحصائياتي"
               description="تابع تقدمك وأداءك في الاختبارات"
-              soon
-              onPress={main.notifySoon}
+              onPress={() => navigation.navigate('Stats')}
             />
           </View>
         </View>

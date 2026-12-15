@@ -2,11 +2,15 @@ import React from 'react';
 import TestScreenLayout from '../../components/test/TestScreenLayout';
 import ChoiceModal from '../../components/test/ChoiceModal';
 import LoadingView from '../../components/LoadingView';
+import MistakeSheet from '../../components/test/MistakeSheet';
+import useMistakeCapture from '../../hooks/useMistakeCapture';
 import useTestSession from './useTestSession';
 
 const TestScreen = ({ navigation, route }) => {
   const session = useTestSession(navigation, route);
   const { currentVerse } = session;
+  // Enregistrement des réponses (statistiques, أخطاؤك) autour des actions du test.
+  const capture = useMistakeCapture({ questionKey: session.questionNumber, currentVerse });
 
   if (!session.ready) return null;
   if (session.loading) return <LoadingView message="جارٍ تحميل الأسئلة..." />;
@@ -33,8 +37,8 @@ const TestScreen = ({ navigation, route }) => {
     correct: {
       title: 'هل أجبت بشكل صحيح؟',
       actions: [
-        { label: 'نعم', variant: 'success', onPress: () => session.quitWithAnswer(true) },
-        { label: 'لا', variant: 'error', onPress: () => session.quitWithAnswer(false) },
+        { label: 'نعم', variant: 'success', onPress: capture.answerOnQuit(true, () => session.quitWithAnswer(true)) },
+        { label: 'لا', variant: 'error', onPress: capture.answerOnQuit(false, () => session.quitWithAnswer(false)) },
       ],
     },
   };
@@ -46,7 +50,7 @@ const TestScreen = ({ navigation, route }) => {
 
   return (
     <TestScreenLayout
-      onBack={session.backToMain}
+      onBack={session.openQuit}
       progress={session.progress}
       correct={session.score}
       wrong={session.errors}
@@ -64,8 +68,8 @@ const TestScreen = ({ navigation, route }) => {
         ],
       }}
       actions={{
-        onWrong: session.answerWrong,
-        onCorrect: session.answerCorrect,
+        onWrong: capture.wrong(session.answerWrong),
+        onCorrect: capture.correct(session.answerCorrect),
         correctLabel: 'أصبت، سؤال جديد',
         onPrevious: session.previousVerse,
         onNext: session.nextVerse,
@@ -74,6 +78,7 @@ const TestScreen = ({ navigation, route }) => {
     >
       <ChoiceModal {...quitModalProps} />
       <ChoiceModal {...session.noticeProps} />
+      <MistakeSheet {...capture.sheetProps} />
     </TestScreenLayout>
   );
 };

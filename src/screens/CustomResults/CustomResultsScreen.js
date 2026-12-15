@@ -5,6 +5,7 @@ import { Icon } from '../../icones';
 import { wp } from '../../utils/responsive';
 import ResultsLayout from '../../components/results/ResultsLayout';
 import ScoreSummary from '../../components/results/ScoreSummary';
+import SessionMistakes from '../../components/results/SessionMistakes';
 import useCustomResults from './useCustomResults';
 import styles from './styles';
 
@@ -58,6 +59,7 @@ const CustomResultsScreen = ({ navigation, route }) => {
         />
       }
     >
+      <SessionMistakes navigation={navigation} />
       <View style={styles.card}>
         <View style={styles.cardHeader}>
           <View style={styles.cardTitleRow}>
