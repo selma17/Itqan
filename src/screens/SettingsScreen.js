@@ -254,6 +254,8 @@ const SettingsScreen = ({ navigation }) => {
                 onValueChange={setAskFaultType}
                 trackColor={{ false: homeColors.borderLight, true: homeColors.primary }}
                 thumbColor={askFaultType ? homeColors.goldButton : homeColors.bgWhite}
+                // Sens RTL : le cercle passe à gauche quand l'option est activée.
+                style={styles.switchRtl}
               />
             </View>
           </FormCard>
@@ -275,6 +277,7 @@ const styles = StyleSheet.create({
   switchCard: { paddingVertical: wp(8) },
   switchRow: { flexDirection: 'row-reverse', alignItems: 'center', gap: wp(10) },
   switchTexts: { flex: 1 },
+  switchRtl: { transform: [{ scaleX: -1 }] },
   switchLabel: { textAlign: 'right', fontFamily: fonts.uiMedium, fontSize: fp(13), color: homeColors.textPrimary },
   switchHint: { textAlign: 'right', fontFamily: fonts.ui, fontSize: fp(11), color: homeColors.textSecondary },
 });
