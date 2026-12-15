@@ -194,7 +194,6 @@ const MistakesScreen = ({ navigation }) => {
           showsVerticalScrollIndicator={false}
           ListHeaderComponent={
             <View style={styles.top}>
-              {hasAny ? <Text style={styles.hint}>اضغط مطولاً على آية لحذفها من القائمة</Text> : null}
               {hasAny ? (
                 <View style={styles.hero}>
                   <View style={styles.heroTexts}>
@@ -222,6 +221,7 @@ const MistakesScreen = ({ navigation }) => {
                   textStyle={selectStyles.text}
                 />
               ) : null}
+              {hasAny ? <Text style={styles.hint}>اضغط مطولاً على آية لحذفها من القائمة</Text> : null}
             </View>
           }
           renderItem={({ item: group }) => (
@@ -355,7 +355,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   emptyButtonText: { fontFamily: fonts.uiBold, fontSize: fp(15), color: colors.textLight },
-  hint: { textAlign: 'center', fontFamily: fonts.ui, fontSize: fp(12), color: colors.textSecondary },
+  hint: { textAlign: 'center', marginTop: -wp(4), fontFamily: fonts.ui, fontSize: fp(10), color: colors.textSecondary, opacity: 0.7 },
 });
 
 export default MistakesScreen;

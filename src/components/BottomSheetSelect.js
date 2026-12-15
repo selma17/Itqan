@@ -52,6 +52,10 @@ const BottomSheetSelect = ({
 
   const rowHeight = options.some((o) => o.sub) ? 62 : 52;
   const firstSelectedIndex = options.findIndex((o) => isSelected(o.value));
+  // Défilement initial vers l'option choisie, sans dépasser la fin de la liste :
+  // au-delà, FlatList laissait un vide et cachait les options du début.
+  const VISIBLE_ROWS = 9;
+  const initialIndex = Math.min(firstSelectedIndex, options.length - VISIBLE_ROWS);
 
   return (
     <>
@@ -98,7 +102,7 @@ const BottomSheetSelect = ({
                 offset: rowHeight * index,
                 index,
               })}
-              initialScrollIndex={firstSelectedIndex > 0 ? firstSelectedIndex : undefined}
+              initialScrollIndex={initialIndex > 0 ? initialIndex : undefined}
               showsVerticalScrollIndicator={false}
               renderItem={({ item }) => {
                 const selected = isSelected(item.value);

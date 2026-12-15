@@ -12,7 +12,7 @@ const CounterField = ({
   onChange,
   unit,
   placeholder = 'غير محدد',
-  startValue = 10,
+  startValue = 3,
   onFocus,
 }) => {
   const current = parseInt(value, 10) || 0;
