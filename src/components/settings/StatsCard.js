@@ -27,20 +27,21 @@ const Box = ({ label, name, percentage, color }) => (
 );
 
 // Carte « إحصائياتي » des réglages : résumé de la riwaya des tests, accès à أخطاؤك
-// et à l'écran complet. statistics : voir useStatistics.
+// et à l'écran complet (toute la carte est cliquable). statistics : voir useStatistics.
 const StatsCard = ({ statistics: s, onViewAll, onReview }) => {
   if (!s.ready) return <View style={[styles.card, styles.placeholder]} />;
 
+  // Toute la carte ouvre l'écran des statistiques ; les boutons intérieurs gardent leur action.
   return (
-    <View style={styles.card}>
+    <TouchableOpacity style={styles.card} onPress={onViewAll} activeOpacity={0.9}>
       <View style={styles.top}>
         <View style={styles.counters}>
-          <Counter value={s.questions} label="سؤالاً" />
+          <Counter value={s.questions} label="موضعاً" />
           <Counter value={s.streak} label="أيام متتالية" />
           <Counter value={s.mistakes} label="قيد المراجعة" />
-          <Counter value={s.mastered} label="أُتقنت بعد خطأ" />
+          <Counter value={s.mastered} label="أتقنت بعد خطأ" />
         </View>
-        <ScoreRing percentage={s.percentage ?? 0} caption="الإصابة" size={wp(86)} />
+        <ScoreRing percentage={s.percentage ?? 0} caption="الصواب" size={wp(86)} />
       </View>
 
       {!s.empty ? (
@@ -82,7 +83,7 @@ const StatsCard = ({ statistics: s, onViewAll, onReview }) => {
 
       <View style={styles.boxes}>
         <Box
-          label="أقوى حزب"
+          label="أفضل حزب"
           name={s.strongest ? `الحزب ${s.strongest.number}` : null}
           percentage={s.strongest?.percentage}
           color={colors.primary}
@@ -94,7 +95,7 @@ const StatsCard = ({ statistics: s, onViewAll, onReview }) => {
         <Text style={styles.buttonText}>عرض كل الإحصائيات</Text>
         <Icon name="arrow-left" size={wp(16)} color={colors.primary} />
       </TouchableOpacity>
-    </View>
+    </TouchableOpacity>
   );
 };
 

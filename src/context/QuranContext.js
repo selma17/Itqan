@@ -5,6 +5,7 @@ import { buildQuranData } from '../data/quranData';
 import { RIWAYAT } from '../data/riwayat';
 import { showMessage } from '../utils/notify';
 import { recordError } from '../utils/errorReporting';
+import { stripHarakat } from '../utils/arabicText';
 
 export const QuranContext = createContext(null);
 
@@ -21,7 +22,8 @@ export const normalizeRawData = (data) => {
     return {
       ...item,
       sura_no:      item.sura_no      ?? item.sora      ?? 1,
-      sura_name_ar: item.sura_name_ar ?? item.sora_name_ar ?? '',
+      // Sans harakat : la police d'interface les affiche mal (voir arabicText.js).
+      sura_name_ar: stripHarakat(item.sura_name_ar ?? item.sora_name_ar ?? ''),
       sura_name_en: item.sura_name_en ?? item.sora_name_en ?? '',
       aya_no:       item.aya_no       ?? 1,
       aya_text:     item.aya_text     ?? '',

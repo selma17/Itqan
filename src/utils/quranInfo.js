@@ -1,4 +1,5 @@
 // Calculs d'information sur un ensemble de versets (hizb, parties du Coran...).
+import { stripHarakat } from './arabicText';
 
 const summarizeVerses = (verses) => {
   if (!verses.length) return null;
@@ -12,7 +13,7 @@ const summarizeVerses = (verses) => {
   const surahsMap = new Map();
   verses.forEach(v => {
     if (v.sura_no && v.sura_name_ar) {
-      surahsMap.set(v.sura_no, { number: v.sura_no, name: v.sura_name_ar });
+      surahsMap.set(v.sura_no, { number: v.sura_no, name: stripHarakat(v.sura_name_ar) });
     }
   });
   const surahs = Array.from(surahsMap.values()).sort((a, b) => a.number - b.number);

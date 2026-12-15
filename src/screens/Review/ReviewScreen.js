@@ -46,7 +46,7 @@ const ReviewScreen = ({ navigation, route }) => {
       <ChoiceModal
         visible={session.quitVisible}
         title="إنهاء المراجعة"
-        message="الإجابات السابقة محفوظة، ولن يُحتسب السؤال الحالي."
+        message="الإجابات السابقة محفوظة، ولن يحتسب السؤال الحالي."
         onRequestClose={session.closeQuit}
         actions={[
           { label: 'متابعة', variant: 'primary', onPress: session.closeQuit },

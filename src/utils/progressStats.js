@@ -78,6 +78,8 @@ export const hizbMap = (hizbs, total = 60) =>
 
 // Zones avec assez de questions pour être jugées.
 const MIN_QUESTIONS = 5;
+// Une sourate « تحتاج عناية » sous ce taux de bonnes réponses.
+export const WEAK_BELOW = 70;
 
 const ranked = (map) =>
   Object.entries(map)
@@ -86,11 +88,11 @@ const ranked = (map) =>
 
 export const weakestSurahs = (surahs, limit = 3) =>
   ranked(surahs)
-    .filter(s => s.percentage < 80)
+    .filter(s => s.percentage < WEAK_BELOW)
     .sort((a, b) => a.percentage - b.percentage || b.questions - a.questions)
     .slice(0, limit);
 
-export const weakestSurah = (surahs) => ranked(surahs).sort((a, b) => a.percentage - b.percentage)[0] || null;
+export const weakestSurah = (surahs) => weakestSurahs(surahs, 1)[0] || null;
 
 export const strongestHizb = (hizbs) =>
   ranked(hizbs).sort((a, b) => b.percentage - a.percentage || b.questions - a.questions)[0] || null;
@@ -103,7 +105,7 @@ export const faultBreakdown = (faults, types) => {
     .sort((a, b) => b.count - a.count);
 };
 
-// أخطاؤك : listes « à réviser », « toutes », « أُتقنت », dans l'ordre du mushaf.
+// أخطاؤك : listes « à réviser », « toutes », « أتقنت », dans l'ordre du mushaf.
 export const splitMistakes = (mistakes, today = toDayKey()) => {
   const all = Object.entries(mistakes)
     .map(([key, m]) => ({ key, ...m }))

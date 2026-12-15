@@ -90,7 +90,9 @@ const bump = (map, key, correct) => {
 // prompt  : آية posée { surahNumber, verseNumber, hizb }
 // stumble : آية où l'on a trébuché (faute seulement) { surahNumber, verseNumber }
 // type    : id de FAULT_TYPES ou null ; review : séance de révision
-export const recordAnswer = (riwaya, { prompt, stumble, correct, type = null, review = false, firstOfTest = false }) =>
+// covered : آيات récitées correctement pendant la question (la posée comprise) ;
+// chacune avance d'une marche dans أخطاؤك si elle y est due. Par défaut : la posée.
+export const recordAnswer = (riwaya, { prompt, stumble, correct, type = null, review = false, firstOfTest = false, covered = null }) =>
   mutate(riwaya, (p) => {
     const today = toDayKey();
     if (firstOfTest) p.tests += 1;
@@ -101,8 +103,10 @@ export const recordAnswer = (riwaya, { prompt, stumble, correct, type = null, re
     }
 
     if (correct) {
-      const key = mistakeKey(prompt.surahNumber, prompt.verseNumber);
-      if (p.mistakes[key]) p.mistakes[key] = applyCorrect(p.mistakes[key], today);
+      const verses = covered && covered.length ? covered : [prompt];
+      new Set(verses.map(v => mistakeKey(v.surahNumber, v.verseNumber))).forEach(key => {
+        if (p.mistakes[key]) p.mistakes[key] = applyCorrect(p.mistakes[key], today);
+      });
     } else {
       const target = stumble || prompt;
       const key = mistakeKey(target.surahNumber, target.verseNumber);

@@ -44,7 +44,7 @@ const ActionButton = ({ riwaya, isActive, isDownloaded, isDownloading, progress,
       </TouchableOpacity>
       {!riwaya.defaultBundled && (
         <TouchableOpacity style={styles.delete} onPress={onDelete} activeOpacity={0.7} hitSlop={6}>
-          <Icon name="close" size={wp(14)} color={colors.error} />
+          <Icon name="trash" size={wp(15)} color={colors.error} />
         </TouchableOpacity>
       )}
     </View>

@@ -16,7 +16,11 @@ const CounterField = ({
   onFocus,
 }) => {
   const current = parseInt(value, 10) || 0;
-  const decrease = () => onChange(current > 1 ? String(current - 1) : '');
+  // Champ vide : le premier appui, sur + comme sur -, met la valeur de départ.
+  const decrease = () => {
+    if (current === 0) onChange(String(startValue));
+    else onChange(current > 1 ? String(current - 1) : '');
+  };
   const increase = () => onChange(String(current > 0 ? current + 1 : startValue));
 
   return (

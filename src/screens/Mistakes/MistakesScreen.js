@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { View, Text, TouchableOpacity, SectionList, StatusBar, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, FlatList, StatusBar, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import colors from '../../styles/homeColors';
 import fonts from '../../styles/typography';
@@ -10,6 +10,8 @@ import SegmentedControl from '../../components/shared/SegmentedControl';
 import ChoiceModal from '../../components/test/ChoiceModal';
 import ReviewLadder from '../../components/stats/ReviewLadder';
 import LoadingView from '../../components/LoadingView';
+import BottomSheetSelect from '../../components/BottomSheetSelect';
+import selectStyles from '../../components/shared/selectStyles';
 import { useQuran } from '../../context/QuranContext';
 import { RIWAYAT } from '../../data/riwayat';
 import { FAULT_LABELS } from '../../constants/faultTypes';
@@ -18,15 +20,17 @@ import { removeMistake } from '../../services/progressStore';
 import { splitMistakes } from '../../utils/progressStats';
 import { diffDays, toDayKey } from '../../utils/dates';
 
+const ALL_SURAHS = 0;
+
 const TABS = [
   { value: 'due', label: 'للمراجعة' },
   { value: 'active', label: 'الكل' },
-  { value: 'mastered', label: 'أُتقنت' },
+  { value: 'mastered', label: 'أتقنت' },
 ];
 
-// Échéance lisible : « اليوم », « متأخرة ٣ أيام », « بعد ٧ أيام », « أُتقنت ».
+// Échéance lisible : « اليوم », « متأخرة ٣ أيام », « بعد ٧ أيام », « أتقنت ».
 const dueLabel = (m, today) => {
-  if (m.mastered) return { text: 'أُتقنت', late: false };
+  if (m.mastered) return { text: 'أتقنت', late: false };
   const d = diffDays(today, m.due);
   if (d === 0) return { text: 'اليوم', late: true };
   if (d < 0) return { text: d === -1 ? 'متأخرة يوماً' : `متأخرة ${-d} أيام`, late: true };
@@ -34,10 +38,15 @@ const dueLabel = (m, today) => {
   return { text: `بعد ${d} أيام`, late: false };
 };
 
-const MistakeItem = ({ item, text, today, onLongPress }) => {
+const MistakeItem = ({ item, text, today, onLongPress, first }) => {
   const due = dueLabel(item, today);
   return (
-    <TouchableOpacity style={styles.item} onLongPress={onLongPress} activeOpacity={0.9} delayLongPress={400}>
+    <TouchableOpacity
+      style={[styles.item, !first && styles.itemDivider]}
+      onLongPress={onLongPress}
+      activeOpacity={0.9}
+      delayLongPress={400}
+    >
       <View style={styles.itemHeader}>
         <Text style={styles.ayah}>آية {item.a}</Text>
         {item.type ? (
@@ -56,18 +65,53 @@ const MistakeItem = ({ item, text, today, onLongPress }) => {
   );
 };
 
-const EmptyState = ({ tab, hasAny, onStart }) => {
+// Une carte par sourate : la première آية visible, les autres en dépliant la carte.
+const SurahCard = ({ group, expanded, onToggle, today, getText, onLongPress }) => {
+  const more = group.data.length - 1;
+  const shown = expanded ? group.data : group.data.slice(0, 1);
+  return (
+    <View style={styles.card}>
+      <TouchableOpacity style={styles.cardHeader} onPress={more > 0 ? onToggle : undefined} activeOpacity={more > 0 ? 0.7 : 1}>
+        <Text style={styles.cardTitle} numberOfLines={1}>{group.title}</Text>
+        <View style={styles.cardCount}>
+          <Text style={styles.cardCountText}>{group.data.length}</Text>
+        </View>
+        {more > 0 ? (
+          <View style={styles.cardToggle}>
+            <Text style={styles.cardToggleText}>{expanded ? 'إخفاء' : `+${more} أخرى`}</Text>
+            <View style={expanded && styles.flip}>
+              <Icon name="chevron-down" size={wp(16)} color={colors.primary} />
+            </View>
+          </View>
+        ) : null}
+      </TouchableOpacity>
+      {shown.map((item, i) => (
+        <MistakeItem
+          key={item.key}
+          item={item}
+          first={i === 0}
+          today={today}
+          text={getText(item)}
+          onLongPress={() => onLongPress(item)}
+        />
+      ))}
+    </View>
+  );
+};
+
+const EmptyState = ({ tab, hasAny, onStart, filtered }) => {
   const message = !hasAny
     ? 'لم تسجّل أي خطأ بعد. عند الضغط على « أخطأت » في الاختبار، تظهر الآية هنا لتراجعها في الوقت المناسب.'
     : tab === 'due'
       ? 'لا توجد آيات للمراجعة اليوم. أحسنت!'
       : tab === 'mastered'
-        ? 'لم تُتقن أي آية بعد. كل آية تحتاج ٦ مراجعات صحيحة متباعدة.'
+        ? 'لم تتقن أي آية بعد. كل آية تحتاج ٦ مراجعات صحيحة خلال أسبوعين.'
         : 'لا توجد آيات.';
+  const text = hasAny && filtered ? 'لا توجد آيات من هذه السورة هنا.' : message;
   return (
     <View style={styles.empty}>
       <Icon name="check" size={wp(28)} color={colors.primary} />
-      <Text style={styles.emptyText}>{message}</Text>
+      <Text style={styles.emptyText}>{text}</Text>
       {!hasAny ? (
         <TouchableOpacity style={styles.emptyButton} onPress={onStart} activeOpacity={0.85}>
           <Text style={styles.emptyButtonText}>ابدأ اختباراً</Text>
@@ -77,24 +121,44 @@ const EmptyState = ({ tab, hasAny, onStart }) => {
   );
 };
 
-// أخطاؤك : file de révision du jour, toutes les fautes, et les آيات أُتقنت.
+// أخطاؤك : file de révision du jour, toutes les fautes, et les آيات أتقنت.
 const MistakesScreen = ({ navigation }) => {
   const { quranData } = useQuran();
   const { riwaya, progress } = useProgress();
   const [tab, setTab] = useState('due');
   const [removing, setRemoving] = useState(null);
+  const [surahFilter, setSurahFilter] = useState(ALL_SURAHS);
+  const [expanded, setExpanded] = useState({});
   const today = toDayKey();
 
   const lists = useMemo(() => splitMistakes(progress?.mistakes ?? {}, today), [progress, today]);
+  const surahName = (s) => quranData?.getSurahName(s) ?? `سورة ${s}`;
 
-  const sections = useMemo(() => {
-    const groups = {};
-    lists[tab].forEach(m => { (groups[m.s] = groups[m.s] || []).push(m); });
-    return Object.keys(groups)
+  // Filtre : sourates présentes dans أخطاؤك (toutes listes), avec leur nombre de آيات.
+  const surahOptions = useMemo(() => {
+    const counts = {};
+    [...lists.active, ...lists.mastered].forEach(m => { counts[m.s] = (counts[m.s] || 0) + 1; });
+    const list = Object.keys(counts).map(Number).sort((a, b) => a - b)
+      .map(s => ({ value: s, label: surahName(s), badge: s, meta: `${counts[s]}` }));
+    return [{ value: ALL_SURAHS, label: 'كل السور' }, ...list];
+  }, [lists, quranData]);
+  // Une sourate filtrée dont toutes les آيات ont été supprimées : retour à « كل السور ».
+  const filter = surahOptions.some(o => o.value === surahFilter) ? surahFilter : ALL_SURAHS;
+
+  const groups = useMemo(() => {
+    const bySurah = {};
+    lists[tab]
+      .filter(m => filter === ALL_SURAHS || m.s === filter)
+      .forEach(m => { (bySurah[m.s] = bySurah[m.s] || []).push(m); });
+    return Object.keys(bySurah)
       .map(Number)
       .sort((a, b) => a - b)
-      .map(s => ({ surah: s, title: quranData?.getSurahName(s) ?? `سورة ${s}`, data: groups[s] }));
-  }, [lists, tab, quranData]);
+      .map(s => ({ surah: s, title: surahName(s), data: bySurah[s] }));
+  }, [lists, tab, filter, quranData]);
+
+  // Une seule sourate affichée (filtre) : la carte est dépliée d'office.
+  const isExpanded = (s) => filter !== ALL_SURAHS || !!expanded[s];
+  const toggle = (s) => setExpanded(e => ({ ...e, [s]: !e[s] }));
 
   // Résumé de la file du jour par sourate : « ٤ من البقرة · ٢ من آل عمران ».
   const dueSummary = useMemo(() => {
@@ -123,14 +187,14 @@ const MistakesScreen = ({ navigation }) => {
           onBack={() => navigation.goBack()}
         />
 
-        <SectionList
-          sections={sections}
-          keyExtractor={item => item.key}
-          stickySectionHeadersEnabled={false}
+        <FlatList
+          data={groups}
+          keyExtractor={g => String(g.surah)}
           contentContainerStyle={styles.content}
           showsVerticalScrollIndicator={false}
           ListHeaderComponent={
             <View style={styles.top}>
+              {hasAny ? <Text style={styles.hint}>اضغط مطولاً على آية لحذفها من القائمة</Text> : null}
               {hasAny ? (
                 <View style={styles.hero}>
                   <View style={styles.heroTexts}>
@@ -148,25 +212,32 @@ const MistakesScreen = ({ navigation }) => {
                 </View>
               ) : null}
               {hasAny ? <SegmentedControl options={tabs} value={tab} onChange={setTab} /> : null}
+              {surahOptions.length > 2 ? (
+                <BottomSheetSelect
+                  title="عرض سورة"
+                  options={surahOptions}
+                  value={filter}
+                  onChange={setSurahFilter}
+                  triggerStyle={selectStyles.trigger}
+                  textStyle={selectStyles.text}
+                />
+              ) : null}
             </View>
           }
-          renderSectionHeader={({ section }) => (
-            <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>{section.title}</Text>
-              <Text style={styles.sectionCount}>{section.data.length}</Text>
-            </View>
-          )}
-          renderItem={({ item }) => (
-            <MistakeItem
-              item={item}
+          renderItem={({ item: group }) => (
+            <SurahCard
+              group={group}
+              expanded={isExpanded(group.surah)}
+              onToggle={() => toggle(group.surah)}
               today={today}
-              text={quranData?.getVerseText(item.s, item.a)}
-              onLongPress={() => setRemoving(item)}
+              getText={m => quranData?.getVerseText(m.s, m.a)}
+              onLongPress={setRemoving}
             />
           )}
           ItemSeparatorComponent={() => <View style={styles.separator} />}
-          ListEmptyComponent={<EmptyState tab={tab} hasAny={hasAny} onStart={() => navigation.navigate('Tests')} />}
-          ListFooterComponent={hasAny ? <Text style={styles.hint}>اضغط مطولاً على آية لحذفها من القائمة</Text> : null}
+          ListEmptyComponent={
+            <EmptyState tab={tab} hasAny={hasAny} filtered={filter !== ALL_SURAHS} onStart={() => navigation.popTo('Tests')} />
+          }
         />
       </View>
 
@@ -219,26 +290,44 @@ const styles = StyleSheet.create({
   },
   heroButtonText: { fontFamily: fonts.uiBold, fontSize: fp(16), color: colors.textPrimary },
 
-  sectionHeader: {
-    flexDirection: 'row-reverse',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginTop: wp(12),
-    marginBottom: wp(6),
-  },
-  sectionTitle: { fontFamily: fonts.uiBold, fontSize: fp(15), color: colors.textPrimary },
-  sectionCount: { fontFamily: fonts.uiMedium, fontSize: fp(12), color: colors.slogan },
-  separator: { height: wp(8) },
+  separator: { height: wp(10) },
 
-  item: {
+  card: {
     backgroundColor: colors.bgWhite,
     borderRadius: wp(16),
     borderWidth: 1,
     borderColor: colors.borderLight,
+    overflow: 'hidden',
+  },
+  cardHeader: {
+    flexDirection: 'row-reverse',
+    alignItems: 'center',
+    gap: wp(8),
+    paddingVertical: wp(10),
+    paddingHorizontal: wp(12),
+    backgroundColor: '#F4F0E2',
+  },
+  cardTitle: { flexShrink: 1, fontFamily: fonts.uiBold, fontSize: fp(15), color: colors.textPrimary },
+  cardCount: {
+    minWidth: wp(22),
+    height: wp(22),
+    paddingHorizontal: wp(6),
+    borderRadius: wp(11),
+    backgroundColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  cardCountText: { fontFamily: fonts.uiBold, fontSize: fp(11), lineHeight: fp(15), includeFontPadding: false, color: colors.textLight },
+  cardToggle: { marginRight: 'auto', flexDirection: 'row-reverse', alignItems: 'center', gap: wp(4) },
+  cardToggleText: { fontFamily: fonts.uiMedium, fontSize: fp(12), color: colors.primary },
+  flip: { transform: [{ rotate: '180deg' }] },
+
+  item: {
     paddingVertical: wp(10),
     paddingHorizontal: wp(12),
     gap: wp(4),
   },
+  itemDivider: { borderTopWidth: 1, borderTopColor: colors.borderLight },
   itemHeader: { flexDirection: 'row-reverse', alignItems: 'center', gap: wp(8) },
   ayah: { fontFamily: fonts.uiBold, fontSize: fp(14), color: colors.textPrimary },
   typeChip: { backgroundColor: '#FBE9E7', borderRadius: wp(6), paddingVertical: wp(1), paddingHorizontal: wp(7) },
@@ -266,7 +355,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   emptyButtonText: { fontFamily: fonts.uiBold, fontSize: fp(15), color: colors.textLight },
-  hint: { textAlign: 'center', marginTop: wp(16), fontFamily: fonts.ui, fontSize: fp(11), color: colors.textSecondary },
+  hint: { textAlign: 'center', fontFamily: fonts.ui, fontSize: fp(12), color: colors.textSecondary },
 });
 
 export default MistakesScreen;

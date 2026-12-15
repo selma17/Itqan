@@ -4,6 +4,8 @@
 //
 // - La آية posée (prompt) est la première affichée pour une question : les boutons
 //   السابقة / التالية changent la آية affichée, pas la question.
+// - « أصبت » fait avancer, dans أخطاؤك, la آية posée et les آيات affichées après elle
+//   pendant la question (si elles sont dues).
 // - « أخطأت » ouvre le panneau du type de faute ; la آية où l'on a trébuché est par
 //   défaut celle affichée à ce moment. Toucher en dehors annule : rien n'est compté.
 // - Les questions laissées sans réponse en quittant ne sont pas enregistrées.
@@ -23,10 +25,23 @@ const useMistakeCapture = ({ questionKey, currentVerse, review = false }) => {
   const sessionRef = useRef(null);
   if (sessionRef.current === null) sessionRef.current = startTestSession(activeRiwaya);
 
-  // آية posée pour la question en cours (fixée au premier affichage de la question).
-  const promptRef = useRef({ key: undefined, verse: null });
+  // آية posée pour la question en cours (fixée au premier affichage de la question),
+  // et آيات affichées ensuite pendant cette question (التالية), dans l'ordre du mushaf.
+  const promptRef = useRef({ key: undefined, verse: null, seen: new Map() });
   if (currentVerse && promptRef.current.key !== questionKey) {
-    promptRef.current = { key: questionKey, verse: currentVerse };
+    promptRef.current = { key: questionKey, verse: currentVerse, seen: new Map() };
+  }
+  if (currentVerse && promptRef.current.verse) {
+    const p = promptRef.current.verse;
+    const after = currentVerse.surahNumber > p.surahNumber
+      || (currentVerse.surahNumber === p.surahNumber && currentVerse.verseNumber >= p.verseNumber);
+    // Les آيات d'avant (السابقة) ne servent que d'indice : elles ne sont pas récitées.
+    if (after) {
+      promptRef.current.seen.set(mistakeKey(currentVerse.surahNumber, currentVerse.verseNumber), {
+        surahNumber: currentVerse.surahNumber,
+        verseNumber: currentVerse.verseNumber,
+      });
+    }
   }
 
   // Panneau : null ou { type, stumble: { surahNumber, verseNumber }, dontAsk, proceed }
@@ -45,7 +60,10 @@ const useMistakeCapture = ({ questionKey, currentVerse, review = false }) => {
         hizb: getVerseHizb(rawData, prompt.surahNumber, prompt.verseNumber),
       };
       const target = correct ? null : (stumble || promptInfo);
-      recordAnswer(activeRiwaya, { prompt: promptInfo, stumble: target, correct, type, review, firstOfTest });
+      // Bonne réponse : la آية posée et celles révélées ensuite ont été récitées
+      // sans faute ; celles qui sont dans أخطاؤك et dues avancent d'une marche.
+      const covered = correct ? [promptInfo, ...promptRef.current.seen.values()] : [];
+      recordAnswer(activeRiwaya, { prompt: promptInfo, stumble: target, correct, type, review, firstOfTest, covered });
       if (!correct) {
         addSessionMistake(sessionRef.current, {
           key: mistakeKey(target.surahNumber, target.verseNumber),
@@ -138,7 +156,7 @@ const useMistakeCapture = ({ questionKey, currentVerse, review = false }) => {
     dontAsk: { value: !!sheet?.dontAsk, onToggle: () => setSheet(s => (s ? { ...s, dontAsk: !s.dontAsk } : s)) },
     primaryLabel: 'سجّل وتابع',
     onPrimary: () => submitSheet(true),
-    secondaryLabel: 'تخطَّ',
+    secondaryLabel: 'تخطّ',
     onSecondary: () => submitSheet(false),
     onClose: closeSheet,
   };

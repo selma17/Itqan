@@ -6,7 +6,7 @@ export const LEVEL_COLORS = {
   good: { bg: '#8DB89A', fg: colors.textPrimary, label: 'جيد' },
   review: { bg: colors.goldButton, fg: colors.textPrimary, label: 'يحتاج مراجعة' },
   weak: { bg: '#D9776E', fg: colors.textLight, label: 'ضعيف' },
-  none: { bg: '#EFE8D2', fg: colors.slogan, label: 'لم يُختبر' },
+  none: { bg: '#EFE8D2', fg: colors.slogan, label: 'لم يختبر' },
 };
 
 // Barre d'un jour selon son taux de réussite (null : aucun test ce jour-là).

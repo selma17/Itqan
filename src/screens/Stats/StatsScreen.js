@@ -95,7 +95,7 @@ const StatsScreen = ({ navigation }) => {
             <Text style={styles.emptyText}>
               لا توجد إحصائيات بعد. أجب عن أسئلة اختبار واحد على الأقل لتظهر نسبتك وخريطة أحزابك هنا.
             </Text>
-            <TouchableOpacity style={styles.emptyButton} onPress={() => navigation.navigate('Tests')} activeOpacity={0.85}>
+            <TouchableOpacity style={styles.emptyButton} onPress={() => navigation.popTo('Tests')} activeOpacity={0.85}>
               <Text style={styles.emptyButtonText}>ابدأ اختباراً</Text>
             </TouchableOpacity>
           </View>
@@ -105,20 +105,20 @@ const StatsScreen = ({ navigation }) => {
 
             <View style={styles.kpis}>
               <Kpi
-                label="نسبة الإصابة"
+                label="نسبة الصواب"
                 value={summary.percentage != null ? `${summary.percentage}٪` : '—'}
                 sub={delta != null && delta !== 0 ? `${delta > 0 ? '▲' : '▼'} ${Math.abs(delta)} عن الفترة السابقة` : periodText}
                 subColor={delta > 0 ? colors.primary : delta < 0 ? colors.error : undefined}
               />
               <Kpi
-                label="أسئلة"
+                label="مواضع"
                 value={summary.questions}
                 sub={period === 'all' ? `في ${progress.tests} اختباراً` : periodText}
               />
               <Kpi label="أيام متتالية" value={data.streak} sub={`أطولها ${data.best}`} subColor={colors.slogan} />
             </View>
 
-            <Card title="نسبة الإصابة يومياً" note={`آخر ${BAR_DAYS[period]} يوماً`}>
+            <Card title="نسبة الصواب يومياً" note={`آخر ${BAR_DAYS[period]} يوماً`}>
               <View style={styles.chart}>
                 {data.bars.map(b => (
                   <View
@@ -143,8 +143,8 @@ const StatsScreen = ({ navigation }) => {
                       style={[styles.cell, { backgroundColor: c.bg }]}
                       activeOpacity={0.7}
                       onPress={() => showMessage(h.questions
-                        ? `الحزب ${h.hizb}: ${h.percentage}٪ في ${h.questions} سؤالاً`
-                        : `الحزب ${h.hizb}: لم يُختبر بعد`)}
+                        ? `الحزب ${h.hizb}: ${h.percentage}٪ في ${h.questions} موضعاً`
+                        : `الحزب ${h.hizb}: لم يختبر بعد`)}
                     >
                       <Text style={[styles.cellText, { color: c.fg }]}>{h.hizb}</Text>
                     </TouchableOpacity>
@@ -177,14 +177,14 @@ const StatsScreen = ({ navigation }) => {
               )}
             </Card>
 
-            <Card title="سور تحتاج عناية" note="٥ أسئلة على الأقل">
+            <Card title="سور تحتاج عناية" note="٥ مواضع على الأقل">
               {data.weak.length === 0 ? (
-                <Text style={styles.muted}>لا توجد سورة تحت ٨٠٪ حالياً.</Text>
+                <Text style={styles.muted}>لا توجد سورة تحت ٧٠٪ حالياً.</Text>
               ) : (
                 data.weak.map(s => (
                   <View key={s.number} style={styles.weakRow}>
                     <Text style={styles.weakName}>{quranData?.getSurahName(s.number)}</Text>
-                    <Text style={styles.weakMeta}>{s.questions} سؤالاً</Text>
+                    <Text style={styles.weakMeta}>{s.questions} موضعاً</Text>
                     <Text style={styles.weakPct}>{s.percentage}٪</Text>
                   </View>
                 ))

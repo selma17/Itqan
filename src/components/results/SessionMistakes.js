@@ -72,7 +72,7 @@ const SessionMistakes = ({ navigation }) => {
           <View style={styles.diamond} />
           <Text style={styles.title}>أخطاء هذا الاختبار</Text>
         </View>
-        <Text style={styles.note} numberOfLines={1}>أُضيفت إلى أخطائك</Text>
+        <Text style={styles.note} numberOfLines={1}>أضيفت إلى أخطائك</Text>
       </View>
 
       {mistakes.map(m => (
