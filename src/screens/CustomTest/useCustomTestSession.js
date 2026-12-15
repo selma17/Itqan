@@ -85,7 +85,8 @@ const useCustomTestSession = (navigation, route) => {
     stopTimer();
     const remaining = allQuestions.length - (currentQuestionIndex + 1);
 
-    navigation.navigate('CustomResults', {
+    // replace : le retour depuis les résultats ne ramène pas au test terminé.
+    navigation.replace('CustomResults', {
       score: finalScore,
       errors: finalErrors + remaining,
       totalQuestions: allQuestions.length,

@@ -10,10 +10,11 @@ import useResults from './useResults';
 
 const ResultsScreen = ({ navigation, route }) => {
   const { score, errors, total, percentage, level, backToTests, backToMain } = useResults(navigation, route);
-  // Fin d'une séance de révision (أخطاؤك) : retour à la liste plutôt qu'aux tests.
+  // Fin d'une séance de révision : retour à أخطاؤك plutôt qu'aux tests.
+  // « إعادة » lancée depuis les résultats d'un test : la croix ramène à ces résultats.
   const review = !!route.params?.review;
-  const backToMistakes = () => navigation.navigate('Mistakes');
-  const close = review ? backToMistakes : backToTests;
+  const backToMistakes = () => navigation.popTo('Mistakes');
+  const close = !review ? backToTests : route.params?.reviewMode === 'retry' ? () => navigation.goBack() : backToMistakes;
 
   return (
     <ResultsLayout

@@ -54,9 +54,10 @@ const DuaaScreen = ({ navigation, route }) => {
   if (!quranData) return null;
 
   const handleReady = () => {
-    // Test personnalisé (CustomTest) ou test standard (Test)
+    // Test personnalisé (CustomTest) ou test standard (Test).
+    // replace : le du'a laisse sa place au test, il ne réapparaît pas en revenant en arrière.
     if (sourceType) {
-      navigation.navigate('CustomTest', {
+      navigation.replace('CustomTest', {
         sourceType,
         selectedSurahs,
         pageRanges,
@@ -67,7 +68,7 @@ const DuaaScreen = ({ navigation, route }) => {
         showSurahName,
       });
     } else {
-      navigation.navigate('Test', {
+      navigation.replace('Test', {
         testType,
         surahNumber,
         pageFrom,

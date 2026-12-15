@@ -6,6 +6,7 @@ import fonts from '../../styles/typography';
 import { Icon } from '../../icones';
 import { wp, fp, CONTENT_MAX_WIDTH } from '../../utils/responsive';
 import FormHeader from '../shared/FormHeader';
+import useHardwareBack from '../../hooks/useHardwareBack';
 
 const OVERLAP = wp(70);
 
@@ -39,29 +40,33 @@ const ActionBar = ({ primary, secondary }) => {
 
 // Squelette des écrans de résultats : header, carte de synthèse qui déborde dessus,
 // contenu scrollable et barre d'actions fixe en bas.
-const ResultsLayout = ({ title, subtitle, onClose, summary, primary, secondary, children }) => (
-  <SafeAreaView style={styles.container} edges={['left', 'right']}>
-    <StatusBar barStyle="light-content" backgroundColor={colors.primaryDark} />
-    <View style={styles.column}>
-      <FormHeader
-        title={title}
-        subtitle={subtitle}
-        onBack={onClose}
-        backIcon="close"
-        extraBottom={OVERLAP + wp(16)}
-      />
-      <ScrollView
-        style={{ marginTop: -OVERLAP }}
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
-      >
-        {summary}
-        {children}
-      </ScrollView>
-      <ActionBar primary={primary} secondary={secondary} />
-    </View>
-  </SafeAreaView>
-);
+// Le retour d'Android fait comme la croix (onClose) : jamais de retour vers le test terminé.
+const ResultsLayout = ({ title, subtitle, onClose, summary, primary, secondary, children }) => {
+  useHardwareBack(onClose);
+  return (
+    <SafeAreaView style={styles.container} edges={['left', 'right']}>
+      <StatusBar barStyle="light-content" backgroundColor={colors.primaryDark} />
+      <View style={styles.column}>
+        <FormHeader
+          title={title}
+          subtitle={subtitle}
+          onBack={onClose}
+          backIcon="close"
+          extraBottom={OVERLAP + wp(16)}
+        />
+        <ScrollView
+          style={{ marginTop: -OVERLAP }}
+          contentContainerStyle={styles.content}
+          showsVerticalScrollIndicator={false}
+        >
+          {summary}
+          {children}
+        </ScrollView>
+        <ActionBar primary={primary} secondary={secondary} />
+      </View>
+    </SafeAreaView>
+  );
+};
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bgLight },

@@ -83,8 +83,9 @@ const useTestSession = (navigation, route) => {
     setCurrentVerse(verse);
   };
 
+  // replace : le retour depuis les résultats ne ramène pas au test terminé.
   const goToResults = (finalScore, finalErrors) => {
-    navigation.navigate('Results', {
+    navigation.replace('Results', {
       score: finalScore,
       errors: finalErrors,
       ...params,
@@ -172,7 +173,7 @@ const useTestSession = (navigation, route) => {
     answerCorrect: () => answer(true),
     answerWrong: () => answer(false),
     quit,
-    backToMain: () => navigation.navigate('Main'),
+    backToMain: () => navigation.popTo('Main'),
   };
 };
 

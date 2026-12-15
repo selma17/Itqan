@@ -21,7 +21,7 @@ const useTests = (navigation) => {
     selectedRoute,
     selectRoute: setSelectedRoute,
     continueToTest: () => navigation.navigate(selectedRoute),
-    backToMain: () => navigation.navigate('Main'),
+    backToMain: () => navigation.popTo('Main'),
   };
 };
 

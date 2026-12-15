@@ -50,7 +50,7 @@ const TestScreen = ({ navigation, route }) => {
 
   return (
     <TestScreenLayout
-      onBack={session.backToMain}
+      onBack={session.openQuit}
       progress={session.progress}
       correct={session.score}
       wrong={session.errors}
