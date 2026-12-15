@@ -241,8 +241,8 @@ const styles = StyleSheet.create({
   },
   itemHeader: { flexDirection: 'row-reverse', alignItems: 'center', gap: wp(8) },
   ayah: { fontFamily: fonts.uiBold, fontSize: fp(14), color: colors.textPrimary },
-  typeChip: { backgroundColor: '#FBE9E7', borderRadius: wp(8), paddingVertical: wp(2), paddingHorizontal: wp(8) },
-  typeText: { fontFamily: fonts.uiMedium, fontSize: fp(11), color: '#9C2F2F' },
+  typeChip: { backgroundColor: '#FBE9E7', borderRadius: wp(6), paddingVertical: wp(1), paddingHorizontal: wp(7) },
+  typeText: { fontFamily: fonts.uiMedium, fontSize: fp(10), lineHeight: fp(16), includeFontPadding: false, color: '#9C2F2F' },
   due: { marginRight: 'auto', fontFamily: fonts.uiMedium, fontSize: fp(12), color: colors.textSecondary },
   dueLate: { color: colors.error },
   verse: {

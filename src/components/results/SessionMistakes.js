@@ -72,7 +72,7 @@ const SessionMistakes = ({ navigation }) => {
           <View style={styles.diamond} />
           <Text style={styles.title}>أخطاء هذا الاختبار</Text>
         </View>
-        <Text style={styles.note}>أُضيفت إلى أخطائك</Text>
+        <Text style={styles.note} numberOfLines={1}>أُضيفت إلى أخطائك</Text>
       </View>
 
       {mistakes.map(m => (
@@ -119,11 +119,12 @@ const styles = StyleSheet.create({
     padding: wp(12),
     gap: wp(8),
   },
-  header: { flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between' },
-  titleRow: { flexDirection: 'row-reverse', alignItems: 'center', gap: wp(8) },
+  header: { flexDirection: 'row-reverse', alignItems: 'center', gap: wp(8) },
+  // Le titre garde toute sa largeur ; c'est la mention de gauche qui se raccourcit.
+  titleRow: { flexDirection: 'row-reverse', alignItems: 'center', gap: wp(8), flexShrink: 0 },
   diamond: { width: wp(7), height: wp(7), backgroundColor: colors.secondary, transform: [{ rotate: '45deg' }] },
   title: { fontFamily: fonts.uiBold, fontSize: fp(14), color: colors.textPrimary },
-  note: { fontFamily: fonts.ui, fontSize: fp(11), color: colors.slogan },
+  note: { flex: 1, textAlign: 'left', fontFamily: fonts.ui, fontSize: fp(11), color: colors.slogan },
 
   row: {
     backgroundColor: colors.bgLight,
@@ -134,17 +135,18 @@ const styles = StyleSheet.create({
   },
   rowHeader: { flexDirection: 'row-reverse', alignItems: 'center', gap: wp(8) },
   ref: { flex: 1, textAlign: 'right', fontFamily: fonts.uiBold, fontSize: fp(13), color: colors.textPrimary },
-  typeChip: { backgroundColor: '#FBE9E7', borderRadius: wp(8), paddingVertical: wp(3), paddingHorizontal: wp(10) },
-  typeText: { fontFamily: fonts.uiMedium, fontSize: fp(11), color: '#9C2F2F' },
+  // Étiquettes compactes : sans la marge interne de police d'Android.
+  typeChip: { backgroundColor: '#FBE9E7', borderRadius: wp(6), paddingVertical: wp(1), paddingHorizontal: wp(7) },
+  typeText: { fontFamily: fonts.uiMedium, fontSize: fp(10), lineHeight: fp(16), includeFontPadding: false, color: '#9C2F2F' },
   addChip: {
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderStyle: 'dashed',
     borderColor: colors.secondary,
-    borderRadius: wp(8),
-    paddingVertical: wp(2),
-    paddingHorizontal: wp(10),
+    borderRadius: wp(6),
+    paddingVertical: wp(0.5),
+    paddingHorizontal: wp(7),
   },
-  addText: { fontFamily: fonts.uiMedium, fontSize: fp(11), color: colors.slogan },
+  addText: { fontFamily: fonts.uiMedium, fontSize: fp(10), lineHeight: fp(16), includeFontPadding: false, color: colors.slogan },
   verse: {
     textAlign: 'right',
     writingDirection: 'rtl',
