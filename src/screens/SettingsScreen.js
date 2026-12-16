@@ -12,15 +12,17 @@ import {
 } from '../utils/riwayaManager';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { STORAGE_KEYS } from '../services/storage';
-import useStatistics from '../hooks/useStatistics';
 import useAskFaultType from '../hooks/useAskFaultType';
+import useReviewPace from '../hooks/useReviewPace';
+import SegmentedControl from '../components/shared/SegmentedControl';
+import { REVIEW_PACES, paceText } from '../utils/spacedRepetition';
+import useScope from '../hooks/useScope';
 import fonts from '../styles/typography';
 import FormHeader from '../components/shared/FormHeader';
 import FormCard from '../components/shared/FormCard';
 import SettingsSection from '../components/settings/SettingsSection';
 import RiwayaRow from '../components/settings/RiwayaRow';
 import FontSizeCard from '../components/settings/FontSizeCard';
-import StatsCard from '../components/settings/StatsCard';
 import RiwayaSheet from '../components/settings/RiwayaSheet';
 
 const PREVIEW_VERSE = 'وَلَقَدْ يَسَّرْنَا اَ۬لْقُرْءَانَ لِلذِّكْرِ فَهَلْ مِن مُّدَّكِرٖۖ ١٧';
@@ -37,8 +39,9 @@ const SettingsScreen = ({ navigation }) => {
   const { reloadRiwaya } = useQuran();
   const [fontStep, setFontStep] = useState(1);
   const [savedFontStep, setSavedFontStep] = useState(1);
-  const statistics = useStatistics();
   const [askFaultType, setAskFaultType] = useAskFaultType();
+  const [reviewPace, setReviewPace] = useReviewPace();
+  const scope = useScope();
 
   // ── Riwaya state ──
   const [activeTestRiwaya,   setActiveTestRiwayaState]   = useState('qaloon');
@@ -187,6 +190,37 @@ const SettingsScreen = ({ navigation }) => {
           contentContainerStyle={styles.content}
         >
 
+        {/* ══ TEST ══ */}
+        <SettingsSection title="الاختبار">
+          <FormCard style={styles.switchCard}>
+            <View style={styles.switchRow}>
+              <View style={styles.switchTexts}>
+                <Text style={styles.switchLabel}>اسألني عن نوع الخطأ أثناء الاختبار</Text>
+                <Text style={styles.switchHint}>عند الضغط على « أخطأت »</Text>
+              </View>
+              <Switch
+                value={askFaultType}
+                onValueChange={setAskFaultType}
+                trackColor={{ false: homeColors.borderLight, true: homeColors.primary }}
+                thumbColor={askFaultType ? homeColors.goldButton : homeColors.bgWhite}
+                // Sens RTL : le cercle passe à gauche quand l'option est activée.
+                style={styles.switchRtl}
+              />
+            </View>
+          </FormCard>
+          <FormCard style={styles.paceCard}>
+            <Text style={styles.switchLabel}>وتيرة المراجعة</Text>
+            <SegmentedControl
+              options={PACE_OPTIONS}
+              value={reviewPace}
+              onChange={setReviewPace}
+            />
+            <Text style={styles.switchHint}>
+              {`تصبح الآية متقنة بعد ${paceText(reviewPace)}`}
+            </Text>
+          </FormCard>
+        </SettingsSection>
+
         {/* ══ RIWAYA ══ */}
         <SettingsSection title="الرواية">
           <FormCard style={styles.rowsCard}>
@@ -221,6 +255,19 @@ const SettingsScreen = ({ navigation }) => {
           onClose={() => setModalVisible(false)}
         />
 
+        {/* ══ نطاق حفظي ══ */}
+        <SettingsSection title="حفظي">
+          <FormCard style={styles.rowsCard}>
+            <RiwayaRow
+              icon="layers"
+              label="نطاق حفظي"
+              value={scope.hizbs.length ? `${scope.hizbs.length} حزباً` : 'غير محدد'}
+              onPress={() => navigation.navigate('MemorizationScope')}
+              last
+            />
+          </FormCard>
+        </SettingsSection>
+
         {/* ══ AFFICHAGE ══ */}
         <SettingsSection title="العرض">
           <FontSizeCard
@@ -234,31 +281,6 @@ const SettingsScreen = ({ navigation }) => {
             }}
             previewText={PREVIEW_VERSE}
           />
-        </SettingsSection>
-
-        {/* ══ STATS ══ */}
-        <SettingsSection title="إحصائياتي">
-          <StatsCard
-            statistics={statistics}
-            onViewAll={() => navigation.navigate('Stats')}
-            onReview={() => navigation.navigate('Mistakes')}
-          />
-          <FormCard style={styles.switchCard}>
-            <View style={styles.switchRow}>
-              <View style={styles.switchTexts}>
-                <Text style={styles.switchLabel}>اسألني عن نوع الخطأ أثناء الاختبار</Text>
-                <Text style={styles.switchHint}>عند الضغط على « أخطأت »</Text>
-              </View>
-              <Switch
-                value={askFaultType}
-                onValueChange={setAskFaultType}
-                trackColor={{ false: homeColors.borderLight, true: homeColors.primary }}
-                thumbColor={askFaultType ? homeColors.goldButton : homeColors.bgWhite}
-                // Sens RTL : le cercle passe à gauche quand l'option est activée.
-                style={styles.switchRtl}
-              />
-            </View>
-          </FormCard>
         </SettingsSection>
 
         </ScrollView>
@@ -275,11 +297,15 @@ const styles = StyleSheet.create({
   content: { padding: wp(16), paddingBottom: wp(32), gap: wp(14) },
   rowsCard: { padding: 0, overflow: 'hidden' },
   switchCard: { paddingVertical: wp(8) },
+  paceCard: { paddingVertical: wp(10), gap: wp(8) },
   switchRow: { flexDirection: 'row-reverse', alignItems: 'center', gap: wp(10) },
   switchTexts: { flex: 1 },
   switchRtl: { transform: [{ scaleX: -1 }] },
   switchLabel: { textAlign: 'right', fontFamily: fonts.uiMedium, fontSize: fp(13), color: homeColors.textPrimary },
   switchHint: { textAlign: 'right', fontFamily: fonts.ui, fontSize: fp(11), color: homeColors.textSecondary },
 });
+
+// وتيرة المراجعة, de la plus rapide à la plus solide.
+const PACE_OPTIONS = Object.entries(REVIEW_PACES).map(([value, p]) => ({ value, label: p.label }));
 
 export default SettingsScreen;

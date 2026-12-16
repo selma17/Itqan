@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import colors from '../../styles/homeColors';
 import fonts from '../../styles/typography';
@@ -9,6 +9,10 @@ import { FAULT_LABELS } from '../../constants/faultTypes';
 import { setMistakeType } from '../../services/progressStore';
 import { getTestSession, setSessionMistakeType, subscribeTestSession } from '../../services/testSessionLog';
 import MistakeSheet from '../test/MistakeSheet';
+import { getMutashabihatIndex } from '../../hooks/useMutashabihat';
+import { confusionOptions } from '../../utils/mutashabihat';
+import { recordConfusion } from '../../services/similarStore';
+import { recordError } from '../../utils/errorReporting';
 
 const MistakeRow = ({ mistake, surahName, text, onTag }) => {
   const moved = mistake.promptSurahNumber !== mistake.surahNumber || mistake.promptVerseNumber !== mistake.verseNumber;
@@ -39,10 +43,10 @@ const MistakeRow = ({ mistake, surahName, text, onTag }) => {
 // « أخطاء هذا الاختبار » : fautes du test qui vient de se terminer, avec ajout du type
 // et un bouton pour les refaire tout de suite. Rien n'est affiché sans faute.
 const SessionMistakes = ({ navigation }) => {
-  const { quranData } = useQuran();
+  const { quranData, rawData, activeRiwaya } = useQuran();
   // L'écran reste lié au test qui vient de finir, même si un autre commence ensuite.
   const [session, setSession] = useState(getTestSession);
-  const [editing, setEditing] = useState(null); // { index, type }
+  const [editing, setEditing] = useState(null); // { index, type, similarWith }
 
   useEffect(() => {
     const id = session?.id;
@@ -50,12 +54,37 @@ const SessionMistakes = ({ navigation }) => {
   }, []);
 
   const mistakes = session?.mistakes ?? [];
+
+  // « مع أي آية خلطت؟ » pour la آية en cours de classement (même riwaya que les données chargées).
+  const editedKey = editing ? mistakes.find(m => m.index === editing.index)?.key : null;
+  const similar = useMemo(() => {
+    if (!editedKey || !quranData || session?.riwaya !== activeRiwaya) return null;
+    const textOf = (key) => {
+      const [s, a] = key.split(':').map(Number);
+      return quranData.getVerseText(s, a) ?? '';
+    };
+    const refOf = (key) => {
+      const [s, a] = key.split(':').map(Number);
+      return `${quranData.getSurahName(s)} ${a}`;
+    };
+    return confusionOptions(getMutashabihatIndex(activeRiwaya, rawData), editedKey, textOf, refOf);
+  }, [editedKey, quranData, rawData, activeRiwaya, session]);
+
   if (mistakes.length === 0) return null;
 
   const saveType = () => {
     const mistake = mistakes.find(m => m.index === editing.index);
     setEditing(null);
-    if (!mistake || mistake.type === editing.type) return;
+    if (!mistake) return;
+    if (editing.type === 'similar' && similar?.groupIds.length && (mistake.type !== 'similar' || editing.similarWith)) {
+      try {
+        const chosen = similar.options.find(o => o.key === editing.similarWith);
+        recordConfusion(session.riwaya, chosen ? [chosen.groupId] : similar.groupIds, { from: mistake.key, to: chosen?.key ?? null });
+      } catch (e) {
+        recordError(e, { source: 'recordConfusion' });
+      }
+    }
+    if (mistake.type === editing.type) return;
     setSessionMistakeType(mistake.index, editing.type);
     setMistakeType(session.riwaya, mistake.key, mistake.type, editing.type);
   };
@@ -81,7 +110,7 @@ const SessionMistakes = ({ navigation }) => {
           mistake={m}
           surahName={quranData?.getSurahName(m.surahNumber) ?? ''}
           text={quranData?.getVerseText(m.surahNumber, m.verseNumber)}
-          onTag={() => setEditing({ index: m.index, type: m.type })}
+          onTag={() => setEditing({ index: m.index, type: m.type, similarWith: null })}
         />
       ))}
 
@@ -100,6 +129,11 @@ const SessionMistakes = ({ navigation }) => {
         visible={!!editing}
         selectedType={editing?.type ?? null}
         onSelectType={(type) => setEditing(e => (e ? { ...e, type } : e))}
+        similar={similar?.options.length ? {
+          options: similar.options,
+          value: editing?.similarWith ?? null,
+          onSelect: (key) => setEditing(e => (e ? { ...e, similarWith: key } : e)),
+        } : null}
         primaryLabel="حفظ"
         onPrimary={saveType}
         secondaryLabel="إلغاء"
@@ -120,11 +154,12 @@ const styles = StyleSheet.create({
     gap: wp(8),
   },
   header: { flexDirection: 'row-reverse', alignItems: 'center', gap: wp(8) },
-  // Le titre garde toute sa largeur ; c'est la mention de gauche qui se raccourcit.
-  titleRow: { flexDirection: 'row-reverse', alignItems: 'center', gap: wp(8), flexShrink: 0 },
+  // Le titre prend toute la place restante (flex: 1) : Android mesure mal la largeur du
+  // gras de Readex Pro et coupait le dernier mot quand le titre gardait sa largeur propre.
+  titleRow: { flex: 1, flexDirection: 'row-reverse', alignItems: 'center', gap: wp(8) },
   diamond: { width: wp(7), height: wp(7), backgroundColor: colors.secondary, transform: [{ rotate: '45deg' }] },
-  title: { fontFamily: fonts.uiBold, fontSize: fp(14), color: colors.textPrimary },
-  note: { flex: 1, textAlign: 'left', fontFamily: fonts.ui, fontSize: fp(11), color: colors.slogan },
+  title: { flex: 1, textAlign: 'right', fontFamily: fonts.uiBold, fontSize: fp(14), color: colors.textPrimary },
+  note: { flexShrink: 0, textAlign: 'left', fontFamily: fonts.ui, fontSize: fp(11), color: colors.slogan },
 
   row: {
     backgroundColor: colors.bgLight,

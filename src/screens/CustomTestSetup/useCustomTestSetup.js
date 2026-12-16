@@ -123,7 +123,7 @@ const useCustomTestSetup = (navigation) => {
       return;
     }
 
-    navigation.navigate('Duaa', {
+    navigation.navigate('CustomTest', {
       sourceType,
       selectedSurahs,
       pageRanges: pageRanges.filter(hasBothBounds),

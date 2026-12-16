@@ -19,6 +19,9 @@ import useProgress from '../../hooks/useProgress';
 import { removeMistake } from '../../services/progressStore';
 import { splitMistakes } from '../../utils/progressStats';
 import { diffDays, toDayKey } from '../../utils/dates';
+import { paceText } from '../../utils/spacedRepetition';
+import { getReviewPace } from '../../services/reviewPace';
+import { getMutashabihatIndex } from '../../hooks/useMutashabihat';
 
 const ALL_SURAHS = 0;
 
@@ -38,7 +41,8 @@ const dueLabel = (m, today) => {
   return { text: `بعد ${d} أيام`, late: false };
 };
 
-const MistakeItem = ({ item, text, today, onLongPress, first }) => {
+// onSimilar : ouvre la comparaison quand la faute est « متشابه » et que la آية a un groupe.
+const MistakeItem = ({ item, text, today, onLongPress, first, onSimilar }) => {
   const due = dueLabel(item, today);
   return (
     <TouchableOpacity
@@ -49,7 +53,12 @@ const MistakeItem = ({ item, text, today, onLongPress, first }) => {
     >
       <View style={styles.itemHeader}>
         <Text style={styles.ayah}>آية {item.a}</Text>
-        {item.type ? (
+        {item.type && onSimilar ? (
+          <TouchableOpacity style={[styles.typeChip, styles.typeLink]} onPress={onSimilar} activeOpacity={0.7} hitSlop={8}>
+            <Text style={styles.typeText}>{FAULT_LABELS[item.type]}</Text>
+            <Icon name="chevron-left" size={wp(12)} color="#9C2F2F" />
+          </TouchableOpacity>
+        ) : item.type ? (
           <View style={styles.typeChip}><Text style={styles.typeText}>{FAULT_LABELS[item.type]}</Text></View>
         ) : null}
         <Text style={[styles.due, due.late && styles.dueLate]}>{due.text}</Text>
@@ -66,7 +75,7 @@ const MistakeItem = ({ item, text, today, onLongPress, first }) => {
 };
 
 // Une carte par sourate : la première آية visible, les autres en dépliant la carte.
-const SurahCard = ({ group, expanded, onToggle, today, getText, onLongPress }) => {
+const SurahCard = ({ group, expanded, onToggle, today, getText, onLongPress, similarOf }) => {
   const more = group.data.length - 1;
   const shown = expanded ? group.data : group.data.slice(0, 1);
   return (
@@ -93,6 +102,7 @@ const SurahCard = ({ group, expanded, onToggle, today, getText, onLongPress }) =
           today={today}
           text={getText(item)}
           onLongPress={() => onLongPress(item)}
+          onSimilar={similarOf(item)}
         />
       ))}
     </View>
@@ -105,7 +115,7 @@ const EmptyState = ({ tab, hasAny, onStart, filtered }) => {
     : tab === 'due'
       ? 'لا توجد آيات للمراجعة اليوم. أحسنت!'
       : tab === 'mastered'
-        ? 'لم تتقن أي آية بعد. كل آية تحتاج ٦ مراجعات صحيحة خلال أسبوعين.'
+        ? `لم تتقن أي آية بعد. كل آية تحتاج ${paceText(getReviewPace())}.`
         : 'لا توجد آيات.';
   const text = hasAny && filtered ? 'لا توجد آيات من هذه السورة هنا.' : message;
   return (
@@ -123,7 +133,7 @@ const EmptyState = ({ tab, hasAny, onStart, filtered }) => {
 
 // أخطاؤك : file de révision du jour, toutes les fautes, et les آيات أتقنت.
 const MistakesScreen = ({ navigation }) => {
-  const { quranData } = useQuran();
+  const { quranData, rawData } = useQuran();
   const { riwaya, progress } = useProgress();
   const [tab, setTab] = useState('due');
   const [removing, setRemoving] = useState(null);
@@ -232,6 +242,11 @@ const MistakesScreen = ({ navigation }) => {
               today={today}
               getText={m => quranData?.getVerseText(m.s, m.a)}
               onLongPress={setRemoving}
+              similarOf={(m) => {
+                if (m.type !== 'similar') return null;
+                const id = getMutashabihatIndex(riwaya, rawData)?.byVerse[m.key]?.[0];
+                return id ? () => navigation.navigate('SimilarCompare', { id }) : null;
+              }}
             />
           )}
           ItemSeparatorComponent={() => <View style={styles.separator} />}
@@ -331,6 +346,7 @@ const styles = StyleSheet.create({
   itemHeader: { flexDirection: 'row-reverse', alignItems: 'center', gap: wp(8) },
   ayah: { fontFamily: fonts.uiBold, fontSize: fp(14), color: colors.textPrimary },
   typeChip: { backgroundColor: '#FBE9E7', borderRadius: wp(6), paddingVertical: wp(1), paddingHorizontal: wp(7) },
+  typeLink: { flexDirection: 'row-reverse', alignItems: 'center', gap: wp(2) },
   typeText: { fontFamily: fonts.uiMedium, fontSize: fp(10), lineHeight: fp(16), includeFontPadding: false, color: '#9C2F2F' },
   due: { marginRight: 'auto', fontFamily: fonts.uiMedium, fontSize: fp(12), color: colors.textSecondary },
   dueLate: { color: colors.error },

@@ -31,6 +31,15 @@ export const TEST_CARDS = [
   },
 ];
 
+// Test des المتشابهات : réglage léger (نطاق حفظي, جزء ou بين السور), 10 groupes en rotation.
+export const SIMILAR_CARD = {
+  route: 'SimilarTestSetup',
+  icon: 'split',
+  title: 'اختبار المتشابهات',
+  short: 'اختبار المتشابهات',
+  description: 'أكمل الآية وميّزها عن الآيات المتشابهة',
+};
+
 export const CUSTOM_CARD = {
   route: 'CustomTestSetup',
   icon: 'sliders',

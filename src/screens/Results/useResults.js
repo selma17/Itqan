@@ -21,8 +21,8 @@ const useResults = (navigation, route) => {
     // popTo revient à l'écran déjà ouvert dans la pile au lieu d'en empiler un second.
     backToTests: () => navigation.popTo('Tests'),
     backToMain: () => navigation.popTo('Main'),
-    // Relance le même test via l'écran de du'a avec les mêmes paramètres.
-    restartTest: () => navigation.replace('Duaa', testParams),
+    // Relance le même test (le دعاء s'affiche en carte au début) avec les mêmes paramètres.
+    restartTest: () => navigation.replace('Test', testParams),
   };
 };
 

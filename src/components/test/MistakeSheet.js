@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import colors from '../../styles/homeColors';
 import fonts from '../../styles/typography';
 import { Icon } from '../../icones';
-import { wp, fp } from '../../utils/responsive';
+import { wp, fp, CONTENT_MAX_WIDTH } from '../../utils/responsive';
 import { FAULT_TYPES } from '../../constants/faultTypes';
 
 const GOLD_BORDER = '#E3D193';
@@ -38,6 +38,8 @@ const StepButton = ({ icon, onPress, disabled, label }) => (
 // Panneau « ما نوع الخطأ؟ » : type de faute (facultatif) et آية où l'on a trébuché.
 // location : { title, text, onPrevious, onNext, canPrevious, canNext } — absent pour un simple choix de type.
 // dontAsk : { value, onToggle } — case « ne plus demander pendant le test », facultative.
+// similar : { options: [{ key, ref, text }], value, onSelect } — quand le type « متشابه » est choisi
+//   et que la آية a des متشابهات connues : avec quelle آية on a confondu (facultatif, null = « لا أدري »).
 // Toucher en dehors du panneau ou le bouton retour annule (onClose) : la réponse n'est pas comptée.
 const MistakeSheet = ({
   visible,
@@ -46,6 +48,7 @@ const MistakeSheet = ({
   onSelectType,
   location,
   dontAsk,
+  similar,
   primaryLabel,
   onPrimary,
   secondaryLabel,
@@ -74,6 +77,31 @@ const MistakeSheet = ({
               />
             ))}
           </View>
+
+          {selectedType === 'similar' && similar?.options?.length ? (
+            <View style={styles.similar}>
+              <View style={styles.titleRow}>
+                <Text style={styles.similarTitle}>مع أي آية خلطت؟</Text>
+                <Text style={styles.optional}>اختياري</Text>
+              </View>
+              {[...similar.options, { key: null, ref: 'لا أدري', text: '' }].map(o => {
+                const on = similar.value === o.key;
+                return (
+                  <TouchableOpacity
+                    key={o.key ?? 'none'}
+                    style={[styles.similarRow, on && styles.similarRowOn]}
+                    onPress={() => similar.onSelect(o.key)}
+                    activeOpacity={0.8}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected: on }}
+                  >
+                    <Text style={styles.similarRef} numberOfLines={1}>{o.ref}</Text>
+                    {o.text ? <Text style={styles.similarText} numberOfLines={1}>{o.text}</Text> : null}
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          ) : null}
 
           {location ? (
             <View style={styles.location}>
@@ -122,6 +150,8 @@ const styles = StyleSheet.create({
   overlay: { flex: 1, backgroundColor: 'rgba(20, 40, 28, 0.45)', justifyContent: 'flex-end' },
   sheet: {
     backgroundColor: '#FFFDF6',
+    // Tablette : feuille centrée, pas plus large que la colonne de contenu.
+    width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center',
     borderTopLeftRadius: wp(24),
     borderTopRightRadius: wp(24),
     paddingTop: wp(10),
@@ -151,6 +181,30 @@ const styles = StyleSheet.create({
   chipLabelSelected: { color: colors.textLight },
   chipHint: { textAlign: 'right', fontFamily: fonts.ui, fontSize: fp(11), color: colors.textSecondary },
   chipHintSelected: { color: '#DDE9E1' },
+
+  similar: { backgroundColor: CREAM, borderRadius: wp(14), padding: wp(10), gap: wp(6) },
+  similarTitle: { fontFamily: fonts.uiBold, fontSize: fp(14), color: colors.textPrimary },
+  similarRow: {
+    flexDirection: 'row-reverse',
+    alignItems: 'center',
+    gap: wp(8),
+    minHeight: wp(44),
+    paddingHorizontal: wp(10),
+    borderRadius: wp(12),
+    borderWidth: 1,
+    borderColor: GOLD_BORDER,
+    backgroundColor: '#FFFDF6',
+  },
+  similarRowOn: { borderWidth: 2, borderColor: colors.primary, backgroundColor: colors.bgWhite },
+  similarRef: { fontFamily: fonts.uiBold, fontSize: fp(13), color: colors.textPrimary, minWidth: wp(80), textAlign: 'right' },
+  similarText: {
+    flex: 1,
+    textAlign: 'right',
+    writingDirection: 'rtl',
+    fontFamily: 'ScheherazadeNew_400Regular',
+    fontSize: fp(16),
+    color: '#000',
+  },
 
   location: {
     flexDirection: 'row-reverse',

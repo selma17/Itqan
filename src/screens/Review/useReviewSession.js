@@ -36,7 +36,7 @@ const useReviewSession = (navigation, route) => {
   const currentVerse = shown || prompt;
 
   const finish = (finalScore, finalErrors) =>
-    navigation.replace('Results', { score: finalScore, errors: finalErrors, review: true, reviewMode: mode });
+    navigation.replace('Results', { score: finalScore, errors: finalErrors, review: true, reviewMode: mode, nextSimilar: route.params?.nextSimilar });
 
   const answer = (isCorrect) => {
     const newScore = score + (isCorrect ? 1 : 0);

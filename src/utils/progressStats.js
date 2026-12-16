@@ -1,7 +1,7 @@
 // Calculs affichés par إحصائياتي, la carte des réglages et أخطاؤك,
 // à partir de la progression enregistrée (voir services/progressStore).
 import { addDays, lastDays, toDayKey } from './dates';
-import { isDue, REVIEW_STEPS } from './spacedRepetition';
+import { isDue } from './spacedRepetition';
 
 export const PERIODS = { week: 7, month: 30, all: null };
 
@@ -120,4 +120,3 @@ export const splitMistakes = (mistakes, today = toDayKey()) => {
 export const dueCount = (mistakes, today = toDayKey()) =>
   Object.values(mistakes).filter(m => isDue(m, today)).length;
 
-export { REVIEW_STEPS };

@@ -17,6 +17,9 @@ import { getVerseHizb } from '../utils/verseLookup';
 import { recordError } from '../utils/errorReporting';
 import { showMessage } from '../utils/notify';
 import useAskFaultType from './useAskFaultType';
+import { getMutashabihatIndex } from './useMutashabihat';
+import { confusionOptions } from '../utils/mutashabihat';
+import { recordConfusion } from '../services/similarStore';
 
 const useMistakeCapture = ({ questionKey, currentVerse, review = false }) => {
   const { activeRiwaya, rawData, quranData } = useQuran();
@@ -94,6 +97,7 @@ const useMistakeCapture = ({ questionKey, currentVerse, review = false }) => {
         type: null,
         stumble: { surahNumber: currentVerse.surahNumber, verseNumber: currentVerse.verseNumber },
         dontAsk: false,
+        similarWith: null,
         proceed,
       });
       return;
@@ -116,15 +120,43 @@ const useMistakeCapture = ({ questionKey, currentVerse, review = false }) => {
 
   const submitSheet = (withType) => {
     if (!sheet) return;
-    const { proceed, stumble, type, dontAsk } = sheet;
+    const { proceed, stumble, type, dontAsk, similarWith } = sheet;
     setSheet(null);
     if (dontAsk) {
       setAskType(false);
       showMessage('يمكنك إعادة تفعيل السؤال من الإعدادات');
     }
     record(false, { type: withType ? type : null, stumble });
+    // « متشابه » : le groupe de la آية entre dans متشابهاتي (المتشابهات), avec la آية confondue si connue.
+    if (withType && type === 'similar' && similar?.groupIds.length) {
+      try {
+        const chosen = similar.options.find(o => o.key === similarWith);
+        recordConfusion(activeRiwaya, chosen ? [chosen.groupId] : similar.groupIds, {
+          from: mistakeKey(stumble.surahNumber, stumble.verseNumber),
+          to: chosen ? chosen.key : null,
+        });
+      } catch (e) {
+        recordError(e, { source: 'recordConfusion' });
+      }
+    }
     proceed();
   };
+
+  // Autres آيات des groupes de la آية où l'on a trébuché (bloc « مع أي آية خلطت؟ »).
+  const stumbleKey = sheet ? mistakeKey(sheet.stumble.surahNumber, sheet.stumble.verseNumber) : null;
+  const similar = useMemo(() => {
+    if (!stumbleKey || !quranData) return null;
+    const index = getMutashabihatIndex(activeRiwaya, rawData);
+    const textOf = (key) => {
+      const [s, a] = key.split(':').map(Number);
+      return quranData.getVerseText(s, a) ?? '';
+    };
+    const refOf = (key) => {
+      const [s, a] = key.split(':').map(Number);
+      return `${quranData.getSurahName(s)} ${a}`;
+    };
+    return confusionOptions(index, stumbleKey, textOf, refOf);
+  }, [stumbleKey, quranData, rawData, activeRiwaya]);
 
   const versesCount = (surahNumber) => quranData?.versesDetailed?.[surahNumber]?.length ?? 0;
   const moveStumble = (delta) =>
@@ -132,7 +164,7 @@ const useMistakeCapture = ({ questionKey, currentVerse, review = false }) => {
       if (!s) return s;
       const verseNumber = s.stumble.verseNumber + delta;
       if (verseNumber < 1 || verseNumber > versesCount(s.stumble.surahNumber)) return s;
-      return { ...s, stumble: { ...s.stumble, verseNumber } };
+      return { ...s, stumble: { ...s.stumble, verseNumber }, similarWith: null };
     });
 
   const location = useMemo(() => {
@@ -153,6 +185,13 @@ const useMistakeCapture = ({ questionKey, currentVerse, review = false }) => {
     selectedType: sheet?.type ?? null,
     onSelectType: (type) => setSheet(s => (s ? { ...s, type } : s)),
     location,
+    similar: similar?.options.length
+      ? {
+        options: similar.options,
+        value: sheet?.similarWith ?? null,
+        onSelect: (key) => setSheet(s => (s ? { ...s, similarWith: key } : s)),
+      }
+      : null,
     dontAsk: { value: !!sheet?.dontAsk, onToggle: () => setSheet(s => (s ? { ...s, dontAsk: !s.dontAsk } : s)) },
     primaryLabel: 'سجّل وتابع',
     onPrimary: () => submitSheet(true),

@@ -15,14 +15,23 @@ const ResultsScreen = ({ navigation, route }) => {
   const review = !!route.params?.review;
   const backToMistakes = () => navigation.popTo('Mistakes');
   const close = !review ? backToTests : route.params?.reviewMode === 'retry' ? () => navigation.goBack() : backToMistakes;
+  // Lancée depuis « ابدأ مراجعة اليوم » : on enchaîne avec les متشابهات dues du jour.
+  const nextSimilar = review ? route.params?.nextSimilar || [] : [];
+  const next = nextSimilar.length
+    ? {
+      label: `تابع: ${nextSimilar.length === 1 ? 'مجموعة متشابهات' : `${nextSimilar.length} مجموعات متشابهات`}`,
+      icon: 'arrow-left',
+      onPress: () => navigation.replace('SimilarQuiz', { ids: nextSimilar, mode: 'due' }),
+    }
+    : null;
 
   return (
     <ResultsLayout
       title={review ? 'نتيجة المراجعة' : 'نتائج الاختبار'}
       onClose={close}
-      primary={review
+      primary={next || (review
         ? { label: 'عودة إلى أخطائك', icon: 'arrow-left', onPress: backToMistakes }
-        : { label: 'اختبار جديد', icon: 'arrow-left', onPress: backToTests }}
+        : { label: 'اختبار جديد', icon: 'arrow-left', onPress: backToTests })}
       secondary={{ icon: 'home', onPress: backToMain }}
       summary={
         <ScoreSummary

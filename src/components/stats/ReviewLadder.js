@@ -2,12 +2,12 @@ import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import colors from '../../styles/homeColors';
 import { wp } from '../../utils/responsive';
-import { REVIEW_STEPS } from '../../utils/spacedRepetition';
+import { reviewSteps } from '../../utils/spacedRepetition';
 
-// Échelle de révision : une barre dorée par révision réussie (6 au total).
+// Échelle de révision : une barre dorée par révision réussie (nombre selon la وتيرة).
 const ReviewLadder = ({ step, mastered }) => (
   <View style={styles.row}>
-    {Array.from({ length: REVIEW_STEPS }, (_, i) => (
+    {Array.from({ length: reviewSteps() }, (_, i) => (
       <View key={i} style={[styles.bar, (mastered || i < step) && styles.on]} />
     ))}
   </View>

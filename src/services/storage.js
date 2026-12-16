@@ -8,6 +8,10 @@ export const STORAGE_KEYS = {
   BOOKMARKS: '@itqan_mushaf_bookmarks',
   // 'false' : ne pas ouvrir le panneau « ما نوع الخطأ؟ » pendant les tests.
   ASK_FAULT_TYPE: 'ask_fault_type',
+  // وتيرة المراجعة : 'fast' | 'normal' | 'strong' (voir utils/spacedRepetition).
+  REVIEW_PACE: 'review_pace',
+  // نطاق حفظي : ahzab mémorisés, [1..60], communs à toutes les riwayat.
+  MEMORIZED_HIZBS: '@itqan_memorized_hizbs',
 };
 
 export const getItem = (key) => AsyncStorage.getItem(key);

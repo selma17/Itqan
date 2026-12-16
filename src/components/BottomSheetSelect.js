@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import Svg, { Defs, LinearGradient, Stop, Rect } from 'react-native-svg';
 import colors from '../styles/colors';
+import { CONTENT_MAX_WIDTH } from '../utils/responsive';
 
 
 /**
@@ -187,6 +188,8 @@ const styles = StyleSheet.create({
   },
   sheet: {
     backgroundColor: colors.bgWhite,
+    // Tablette : feuille centrée, pas plus large que la colonne de contenu.
+    width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center',
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     maxHeight: '65%',
