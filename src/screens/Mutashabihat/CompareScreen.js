@@ -1,0 +1,292 @@
+import React, { useState } from 'react';
+import { View, Text, TouchableOpacity, ScrollView, TextInput, StatusBar, Linking, StyleSheet } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import * as Clipboard from 'expo-clipboard';
+import colors from '../../styles/homeColors';
+import fonts from '../../styles/typography';
+import { Icon } from '../../icones';
+import { wp, fp, CONTENT_MAX_WIDTH } from '../../utils/responsive';
+import FormHeader from '../../components/shared/FormHeader';
+import LoadingView from '../../components/LoadingView';
+import VerseDiff from '../../components/mutashabihat/VerseDiff';
+import { verseColor, QURAN_FONT } from '../../components/mutashabihat/palette';
+import useMutashabihat from '../../hooks/useMutashabihat';
+import useVerseFontSize from '../../hooks/useVerseFontSize';
+import { keyWord, tailOf } from '../../utils/mutashabihat';
+import { setNote, toggleStar } from '../../services/similarStore';
+import { showMessage } from '../../utils/notify';
+import { toDayKey } from '../../utils/dates';
+import { groupRefs, dueLabel } from './helpers';
+
+// Formulaire de signalement d'erreur (le même que « الإبلاغ عن خطأ » de l'accueil).
+const REPORT_URL = 'https://forms.gle/SFbAtd3WfLc2gCJDA';
+
+// Carte de comparaison : آيات empilées, mots propres à chacune dans sa couleur,
+// آية précédente sur demande, ضابطي, et accès au quiz.
+const CompareScreen = ({ navigation, route }) => {
+  const sim = useMutashabihat();
+  const fontSize = useVerseFontSize();
+  const [showPrev, setShowPrev] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState('');
+  const id = route.params?.id;
+  const group = sim.index?.byId[id];
+
+  if (sim.loading) return <LoadingView message="جارٍ التحميل..." />;
+  if (!group) return <LoadingView spinner={false} message="هذه المجموعة غير موجودة في هذه الرواية" />;
+
+  // Le quiz n'est proposé que si au moins une آية du groupe donne une question.
+  const quizzable = sim.quizzable(group);
+  const entry = sim.data.groups[id] || null;
+  const note = sim.data.notes[id] || '';
+  const marked = sim.markedOf(group);
+  const due = dueLabel(entry, toDayKey());
+  const refOf = (key) => {
+    const [s, a] = key.split(':').map(Number);
+    return `${sim.surahName(s)} ${a}`;
+  };
+
+  const subtitle = entry?.wrongCount
+    ? (entry.wrongCount === 1 ? 'خلطت فيها مرة' : `خلطت فيها ${entry.wrongCount} مرات`) + (due ? ` · المراجعة: ${due.text}` : '')
+    : entry?.starred ? `في متشابهاتي${due ? ` · المراجعة: ${due.text}` : ''}` : 'أضفها إلى متشابهاتي بالنجمة';
+
+  // Confusions réelles enregistrées : « البقرة 48 ← الأعراف 141 ».
+  const pairs = Object.entries(entry?.pairs || {})
+    .map(([k, n]) => {
+      const [from, to] = k.split('>');
+      return { text: `${refOf(from)} ← ${refOf(to)}`, n };
+    })
+    .sort((a, b) => b.n - a.n);
+
+  const startEdit = () => { setDraft(note); setEditing(true); };
+  const saveNote = () => { setNote(sim.riwaya, id, draft); setEditing(false); };
+
+  const report = async () => {
+    try {
+      await Clipboard.setStringAsync(`المتشابهات (${sim.riwaya}): ${groupRefs(group, sim.surahName)}`);
+      showMessage('نُسخت مراجع الآيات، الصقها في النموذج', { long: true });
+    } catch {}
+    Linking.openURL(REPORT_URL).catch(() => {});
+  };
+
+  const star = (
+    <TouchableOpacity
+      style={styles.starButton}
+      onPress={() => toggleStar(sim.riwaya, id)}
+      activeOpacity={0.7}
+      accessibilityLabel={entry?.starred ? 'إزالة من متشابهاتي' : 'إضافة إلى متشابهاتي'}
+    >
+      <Icon name="star" size={wp(20)} color={entry?.starred ? colors.goldButton : colors.textLight} />
+    </TouchableOpacity>
+  );
+
+  return (
+    <SafeAreaView style={styles.container} edges={['left', 'right', 'bottom']}>
+      <StatusBar barStyle="light-content" backgroundColor={colors.primaryDark} />
+      <View style={styles.column}>
+        <FormHeader
+          title={`${group.verses.length} آيات متشابهة`}
+          subtitle={subtitle}
+          onBack={() => navigation.goBack()}
+          rightSlot={star}
+        />
+
+        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+          <TouchableOpacity
+            style={[styles.prevToggle, showPrev && styles.prevToggleOn]}
+            onPress={() => setShowPrev(p => !p)}
+            activeOpacity={0.8}
+          >
+            <Icon name={showPrev ? 'eye-off' : 'eye'} size={wp(16)} color={showPrev ? colors.textLight : colors.primary} />
+            <Text style={[styles.prevToggleText, showPrev && styles.prevToggleTextOn]}>
+              {showPrev ? 'إخفاء الآية السابقة' : 'أظهر الآية السابقة (من أين تدخل)'}
+            </Text>
+          </TouchableOpacity>
+
+          {group.verses.map((v, i) => {
+            const c = verseColor(i);
+            const m = marked[i];
+            const word = m ? keyWord(m) : null;
+            const prevText = v.a > 1 ? sim.textOf(`${v.s}:${v.a - 1}`) : '';
+            const prev = prevText ? tailOf(prevText, 12) : null;
+            return (
+              <View key={v.key} style={[styles.verseCard, { borderColor: c.bg }]}>
+                <View style={styles.verseHeader}>
+                  <View style={[styles.dot, { backgroundColor: c.fg }]} />
+                  <Text style={styles.verseRef}>{`${sim.surahName(v.s)} · آية ${v.a}`}</Text>
+                  <Text style={styles.verseWhere}>{`الحزب ${sim.hizbOf(v.key) ?? '-'}`}</Text>
+                  {word ? (
+                    <View style={[styles.keyPill, { backgroundColor: c.bg }]}>
+                      <Text style={[styles.keyText, { color: c.fg }]} numberOfLines={1}>{word}</Text>
+                    </View>
+                  ) : null}
+                </View>
+                {showPrev && prev ? (
+                  <Text style={styles.prev}>{prev.cut ? '… ' : ''}{prev.text}</Text>
+                ) : null}
+                {m ? <VerseDiff words={m.words} color={c} fontSize={fontSize} /> : null}
+              </View>
+            );
+          })}
+
+          <View style={styles.noteCard}>
+            <View style={styles.noteHeader}>
+              <Text style={styles.noteTitle}>ضابطي</Text>
+              {!editing ? (
+                <TouchableOpacity onPress={startEdit} hitSlop={10} accessibilityLabel="تعديل الضابط">
+                  <Text style={styles.noteEdit}>{note ? 'تعديل' : 'أضف'}</Text>
+                </TouchableOpacity>
+              ) : null}
+            </View>
+            {editing ? (
+              <>
+                <TextInput
+                  style={styles.noteInput}
+                  value={draft}
+                  onChangeText={setDraft}
+                  placeholder="مثال: البقرة بلا واو، إبراهيم بالواو"
+                  placeholderTextColor="#A89F86"
+                  multiline
+                  maxLength={300}
+                  autoFocus
+                  textAlign="right"
+                />
+                <View style={styles.noteButtons}>
+                  <TouchableOpacity style={styles.noteSave} onPress={saveNote} activeOpacity={0.85}>
+                    <Text style={styles.noteSaveText}>حفظ</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity style={styles.noteCancel} onPress={() => setEditing(false)} activeOpacity={0.8}>
+                    <Text style={styles.noteCancelText}>إلغاء</Text>
+                  </TouchableOpacity>
+                </View>
+              </>
+            ) : (
+              <Text style={note ? styles.noteText : styles.notePlaceholder}>
+                {note || 'اكتب قاعدتك الخاصة للتمييز بين هذه الآيات، تظهر لك عند كل خطأ فيها.'}
+              </Text>
+            )}
+          </View>
+
+          {pairs.length ? (
+            <View style={styles.pairsCard}>
+              <Text style={styles.pairsTitle}>خلطت بين</Text>
+              {pairs.map(p => (
+                <Text key={p.text} style={styles.pairsText}>{p.text}{p.n > 1 ? `  (${p.n})` : ''}</Text>
+              ))}
+            </View>
+          ) : null}
+
+          <View style={styles.actions}>
+            {quizzable ? (
+              <TouchableOpacity
+                style={styles.primary}
+                onPress={() => navigation.navigate('SimilarQuiz', { ids: [id], mode: 'group' })}
+                activeOpacity={0.85}
+              >
+                <Text style={styles.primaryText}>اختبرني فيها</Text>
+              </TouchableOpacity>
+            ) : null}
+            <TouchableOpacity style={styles.secondary} onPress={report} activeOpacity={0.8}>
+              <Text style={styles.secondaryText}>أبلغ عن خطأ</Text>
+            </TouchableOpacity>
+          </View>
+        </ScrollView>
+      </View>
+    </SafeAreaView>
+  );
+};
+
+const GOLD_BORDER = '#E3D193';
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.bgLight },
+  column: { flex: 1, width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center' },
+  content: { padding: wp(16), paddingBottom: wp(32), gap: wp(10) },
+  starButton: {
+    width: wp(36),
+    height: wp(36),
+    borderRadius: wp(12),
+    backgroundColor: 'rgba(255,255,255,0.14)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  prevToggle: {
+    flexDirection: 'row-reverse',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: wp(8),
+    minHeight: wp(44),
+    borderRadius: wp(12),
+    borderWidth: 1,
+    borderColor: GOLD_BORDER,
+    backgroundColor: colors.bgWhite,
+  },
+  prevToggleOn: { backgroundColor: colors.primary, borderColor: colors.primary },
+  prevToggleText: { fontFamily: fonts.uiMedium, fontSize: fp(13), color: colors.primary },
+  prevToggleTextOn: { color: colors.textLight },
+
+  verseCard: {
+    backgroundColor: colors.bgWhite,
+    borderRadius: wp(16),
+    borderWidth: 1.5,
+    paddingVertical: wp(8),
+    paddingHorizontal: wp(12),
+    gap: wp(4),
+  },
+  verseHeader: { flexDirection: 'row-reverse', alignItems: 'center', gap: wp(8) },
+  dot: { width: wp(10), height: wp(10), borderRadius: wp(5) },
+  verseRef: { fontFamily: fonts.uiBold, fontSize: fp(14), color: colors.textPrimary },
+  verseWhere: { fontFamily: fonts.ui, fontSize: fp(11), color: colors.textSecondary },
+  keyPill: { marginRight: 'auto', borderRadius: wp(8), paddingHorizontal: wp(8), maxWidth: '45%' },
+  keyText: { fontFamily: QURAN_FONT, fontSize: fp(16) },
+  prev: {
+    fontFamily: QURAN_FONT,
+    fontSize: fp(16),
+    lineHeight: fp(28),
+    color: colors.textSecondary,
+    textAlign: 'right',
+    writingDirection: 'rtl',
+    borderBottomWidth: 1,
+    borderBottomColor: GOLD_BORDER,
+    borderStyle: 'dashed',
+    paddingBottom: wp(4),
+  },
+
+  noteCard: { backgroundColor: '#FFF8E1', borderRadius: wp(14), borderWidth: 1, borderColor: GOLD_BORDER, padding: wp(12), gap: wp(6) },
+  noteHeader: { flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between' },
+  noteTitle: { fontFamily: fonts.uiBold, fontSize: fp(13), color: colors.slogan },
+  noteEdit: { fontFamily: fonts.uiMedium, fontSize: fp(13), color: colors.primary },
+  noteText: { textAlign: 'right', fontFamily: fonts.ui, fontSize: fp(14), lineHeight: fp(24), color: colors.textPrimary },
+  notePlaceholder: { textAlign: 'right', fontFamily: fonts.ui, fontSize: fp(12), lineHeight: fp(20), color: colors.textSecondary },
+  noteInput: {
+    minHeight: wp(70),
+    borderRadius: wp(10),
+    borderWidth: 1,
+    borderColor: GOLD_BORDER,
+    backgroundColor: colors.bgWhite,
+    padding: wp(10),
+    fontFamily: fonts.ui,
+    fontSize: fp(14),
+    color: colors.textPrimary,
+    textAlignVertical: 'top',
+    writingDirection: 'rtl',
+  },
+  noteButtons: { flexDirection: 'row-reverse', gap: wp(8) },
+  noteSave: { flex: 1, minHeight: wp(44), borderRadius: wp(12), backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
+  noteSaveText: { fontFamily: fonts.uiBold, fontSize: fp(14), color: colors.textLight },
+  noteCancel: { flex: 1, minHeight: wp(44), borderRadius: wp(12), borderWidth: 1, borderColor: GOLD_BORDER, backgroundColor: colors.bgWhite, alignItems: 'center', justifyContent: 'center' },
+  noteCancelText: { fontFamily: fonts.uiMedium, fontSize: fp(14), color: colors.textSecondary },
+
+  pairsCard: { backgroundColor: '#FBE9E7', borderRadius: wp(14), padding: wp(12), gap: wp(4) },
+  pairsTitle: { textAlign: 'right', fontFamily: fonts.uiBold, fontSize: fp(13), color: '#9C2F2F' },
+  pairsText: { textAlign: 'right', fontFamily: fonts.uiMedium, fontSize: fp(13), color: colors.textPrimary },
+
+  actions: { flexDirection: 'row-reverse', gap: wp(10), marginTop: wp(4) },
+  primary: { flex: 1.6, minHeight: wp(50), borderRadius: wp(14), backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
+  primaryText: { fontFamily: fonts.uiBold, fontSize: fp(15), color: colors.textLight },
+  secondary: { flex: 1, minHeight: wp(50), borderRadius: wp(14), borderWidth: 1, borderColor: GOLD_BORDER, backgroundColor: colors.bgWhite, alignItems: 'center', justifyContent: 'center' },
+  secondaryText: { fontFamily: fonts.uiMedium, fontSize: fp(13), color: colors.textSecondary },
+});
+
+export default CompareScreen;

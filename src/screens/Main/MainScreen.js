@@ -14,12 +14,22 @@ import UpdateModal from '../../components/home/UpdateModal';
 import useMainScreen, { APP_VERSION } from './useMainScreen';
 import useProgress from '../../hooks/useProgress';
 import { dueCount } from '../../utils/progressStats';
+import useMutashabihat from '../../hooks/useMutashabihat';
+import { isGroupDue } from '../../services/similarStore';
 
 const MainScreen = ({ navigation }) => {
   const main = useMainScreen(navigation);
   // آيات de أخطاؤك à réviser aujourd'hui (pastille sur la ligne).
   const { progress } = useProgress();
   const due = progress ? dueCount(progress.mistakes) : 0;
+  // Groupes de المتشابهات à réviser aujourd'hui.
+  const sim = useMutashabihat();
+  const similarDue = sim.data
+    ? Object.entries(sim.data.groups).filter(([id, e]) => {
+      const group = sim.index.byId[id];
+      return group && isGroupDue(e) && sim.quizzable(group);
+    }).length
+    : 0;
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
@@ -53,9 +63,9 @@ const MainScreen = ({ navigation }) => {
             <HomeSectionRow
               icon="copy"
               title="المتشابهات"
-              description="الآيات المتشابهة في اللفظ"
-              soon
-              onPress={main.notifySoon}
+              description="ميّز بين الآيات المتشابهة في اللفظ"
+              count={similarDue}
+              onPress={() => navigation.navigate('Mutashabihat')}
             />
             <HomeSectionRow
               icon="target"

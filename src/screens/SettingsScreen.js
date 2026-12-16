@@ -14,6 +14,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { STORAGE_KEYS } from '../services/storage';
 import useStatistics from '../hooks/useStatistics';
 import useAskFaultType from '../hooks/useAskFaultType';
+import useScope from '../hooks/useScope';
 import fonts from '../styles/typography';
 import FormHeader from '../components/shared/FormHeader';
 import FormCard from '../components/shared/FormCard';
@@ -39,6 +40,7 @@ const SettingsScreen = ({ navigation }) => {
   const [savedFontStep, setSavedFontStep] = useState(1);
   const statistics = useStatistics();
   const [askFaultType, setAskFaultType] = useAskFaultType();
+  const scope = useScope();
 
   // ── Riwaya state ──
   const [activeTestRiwaya,   setActiveTestRiwayaState]   = useState('qaloon');
@@ -220,6 +222,19 @@ const SettingsScreen = ({ navigation }) => {
           onDelete={handleDelete}
           onClose={() => setModalVisible(false)}
         />
+
+        {/* ══ نطاق حفظي ══ */}
+        <SettingsSection title="حفظي">
+          <FormCard style={styles.rowsCard}>
+            <RiwayaRow
+              icon="layers"
+              label="نطاق حفظي"
+              value={scope.hizbs.length ? `${scope.hizbs.length} حزباً` : 'غير محدد'}
+              onPress={() => navigation.navigate('MemorizationScope')}
+              last
+            />
+          </FormCard>
+        </SettingsSection>
 
         {/* ══ AFFICHAGE ══ */}
         <SettingsSection title="العرض">

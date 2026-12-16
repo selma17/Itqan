@@ -1,0 +1,254 @@
+import React, { useMemo, useState } from 'react';
+import { View, Text, TouchableOpacity, FlatList, StatusBar, StyleSheet } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import colors from '../../styles/homeColors';
+import fonts from '../../styles/typography';
+import { Icon } from '../../icones';
+import { wp, fp, CONTENT_MAX_WIDTH } from '../../utils/responsive';
+import FormHeader from '../../components/shared/FormHeader';
+import SegmentedControl from '../../components/shared/SegmentedControl';
+import BottomSheetSelect from '../../components/BottomSheetSelect';
+import selectStyles from '../../components/shared/selectStyles';
+import LoadingView from '../../components/LoadingView';
+import GroupCard from '../../components/mutashabihat/GroupCard';
+import { RIWAYAT } from '../../data/riwayat';
+import useMutashabihat from '../../hooks/useMutashabihat';
+import useScope from '../../hooks/useScope';
+import { toDayKey } from '../../utils/dates';
+import { groupRefs, dueLabel, groupStatus, splitGroups, pickScopeGroups } from './helpers';
+
+// Groupes révisés au plus par jour, pour ne pas décourager.
+const DAILY_LIMIT = 10;
+const ALL_HIZBS = 0;
+
+const scopeLabel = (hizbs) => {
+  if (!hizbs.length) return 'لم تحدّده بعد';
+  if (hizbs.length === 60) return 'القرآن كله';
+  const contiguous = hizbs[hizbs.length - 1] - hizbs[0] + 1 === hizbs.length;
+  if (contiguous) return hizbs.length === 1 ? `الحزب ${hizbs[0]}` : `من الحزب ${hizbs[0]} إلى ${hizbs[hizbs.length - 1]}`;
+  return `${hizbs.length} حزباً`;
+};
+
+const EmptyState = ({ tab, hasScope, onScope }) => {
+  const text = tab === 'mine'
+    ? 'لا توجد متشابهات في قائمتك بعد. تُضاف هنا عند اختيار « متشابه » بعد « أخطأت » في الاختبار، أو عند الخطأ في اختبار المتشابهات، أو بالنجمة في بطاقة المقارنة.'
+    : !hasScope
+      ? 'حدّد الأحزاب التي تحفظها لترى المتشابهات بين ما تحفظه.'
+      : 'لا توجد متشابهات بين الأحزاب التي اخترتها.';
+  return (
+    <View style={styles.empty}>
+      <Icon name="copy" size={wp(28)} color={colors.primary} />
+      <Text style={styles.emptyText}>{text}</Text>
+      {tab === 'scope' && !hasScope ? (
+        <TouchableOpacity style={styles.emptyButton} onPress={onScope} activeOpacity={0.85}>
+          <Text style={styles.emptyButtonText}>حدّد نطاق حفظك</Text>
+        </TouchableOpacity>
+      ) : null}
+    </View>
+  );
+};
+
+// المتشابهات : révision du jour, نطاق حفظي, et trois listes (متشابهاتي, في حفظي, الكل).
+const MutashabihatScreen = ({ navigation }) => {
+  const sim = useMutashabihat();
+  const scope = useScope();
+  const [tab, setTab] = useState('mine');
+  const [hizbFilter, setHizbFilter] = useState(ALL_HIZBS);
+  const today = toDayKey();
+
+  const lists = useMemo(() => {
+    if (!sim.index || !sim.data) return null;
+    return splitGroups({ index: sim.index, data: sim.data, scope: scope.set, hizbOf: sim.hizbOf, today, quizzable: sim.quizzable });
+  }, [sim.index, sim.data, scope.set, today]);
+
+  const hizbOptions = useMemo(() => [
+    { value: ALL_HIZBS, label: 'كل الأحزاب' },
+    ...Array.from({ length: 60 }, (_, i) => ({ value: i + 1, label: `الحزب ${i + 1}` })),
+  ], []);
+
+  if (sim.loading || scope.loading || !lists) return <LoadingView message="جارٍ التحميل..." />;
+
+  const tracked = sim.data.groups;
+  const shown = tab === 'all' && hizbFilter !== ALL_HIZBS
+    ? lists.all.filter(g => g.verses.some(v => sim.hizbOf(v.key) === hizbFilter))
+    : lists[tab];
+
+  const tabs = [
+    { value: 'mine', label: `متشابهاتي ${lists.mine.length}` },
+    { value: 'scope', label: `في حفظي ${lists.scope.length}` },
+    { value: 'all', label: `الكل ${lists.all.length}` },
+  ];
+
+  const dueIds = lists.due.slice(0, DAILY_LIMIT).map(g => g.id);
+  const startDue = () => navigation.navigate('SimilarQuiz', { ids: dueIds, mode: 'due' });
+  const startScope = () => navigation.navigate('SimilarQuiz', { ids: pickScopeGroups(lists.scope, tracked, sim.quizzable), mode: 'scope' });
+  const openScope = () => navigation.navigate('MemorizationScope');
+
+  const caption = tab === 'mine'
+    ? 'من أخطائك ومما أضفته، الأقرب موعداً أولاً'
+    : tab === 'scope'
+      ? 'مجموعات فيها آيتان على الأقل من الأحزاب التي تحفظها'
+      : 'كل المتشابهات المعروفة في هذه الرواية';
+
+  return (
+    <SafeAreaView style={styles.container} edges={['left', 'right']}>
+      <StatusBar barStyle="light-content" backgroundColor={colors.primaryDark} />
+      <View style={styles.column}>
+        <FormHeader
+          title="المتشابهات"
+          subtitle={`رواية ${RIWAYAT[sim.riwaya]?.nameAr ?? ''}`}
+          onBack={() => navigation.goBack()}
+        />
+
+        <FlatList
+          data={shown}
+          keyExtractor={g => g.id}
+          contentContainerStyle={styles.content}
+          showsVerticalScrollIndicator={false}
+          initialNumToRender={8}
+          windowSize={7}
+          ListHeaderComponent={
+            <View style={styles.top}>
+              <View style={styles.hero}>
+                <View style={styles.heroTexts}>
+                  <Text style={styles.heroLabel}>مراجعة اليوم</Text>
+                  <Text style={styles.heroValue}>
+                    {dueIds.length > 0 ? `${dueIds.length} ${dueIds.length === 1 ? 'مجموعة' : 'مجموعات'}` : 'لا شيء اليوم'}
+                  </Text>
+                  {lists.due.length > DAILY_LIMIT ? (
+                    <Text style={styles.heroSub}>والباقي ({lists.due.length - DAILY_LIMIT}) في الأيام القادمة</Text>
+                  ) : null}
+                </View>
+                {dueIds.length > 0 ? (
+                  <TouchableOpacity style={styles.heroButton} onPress={startDue} activeOpacity={0.85}>
+                    <Text style={styles.heroButtonText}>ابدأ</Text>
+                  </TouchableOpacity>
+                ) : null}
+              </View>
+
+              <TouchableOpacity style={styles.scopeRow} onPress={openScope} activeOpacity={0.8}>
+                <Icon name="layers" size={wp(18)} color={colors.secondary} />
+                <View style={styles.scopeTexts}>
+                  <Text style={styles.scopeLabel}>نطاق حفظي</Text>
+                  <Text style={styles.scopeValue} numberOfLines={1}>{scopeLabel(scope.hizbs)}</Text>
+                </View>
+                <Text style={styles.scopeAction}>تغيير</Text>
+              </TouchableOpacity>
+
+              <SegmentedControl options={tabs} value={tab} onChange={setTab} />
+
+              {tab === 'all' ? (
+                <BottomSheetSelect
+                  title="عرض حزب"
+                  options={hizbOptions}
+                  value={hizbFilter}
+                  onChange={setHizbFilter}
+                  triggerStyle={selectStyles.trigger}
+                  textStyle={selectStyles.text}
+                />
+              ) : null}
+
+              {tab === 'scope' && lists.scope.length > 0 ? (
+                <TouchableOpacity style={styles.scopeTest} onPress={startScope} activeOpacity={0.85}>
+                  <Icon name="target" size={wp(18)} color={colors.textLight} />
+                  <Text style={styles.scopeTestText}>اختبرني في متشابهات حفظي</Text>
+                </TouchableOpacity>
+              ) : null}
+
+              {shown.length > 0 ? <Text style={styles.caption}>{caption}</Text> : null}
+            </View>
+          }
+          renderItem={({ item: group }) => {
+            const entry = tracked[group.id] || null;
+            return (
+              <GroupCard
+                refs={groupRefs(group, sim.surahName)}
+                marked={sim.markedOf(group)}
+                status={groupStatus(entry)}
+                entry={entry}
+                due={dueLabel(entry, today)}
+                onPress={() => navigation.navigate('SimilarCompare', { id: group.id })}
+              />
+            );
+          }}
+          ItemSeparatorComponent={() => <View style={styles.separator} />}
+          ListEmptyComponent={<EmptyState tab={tab} hasScope={scope.hizbs.length > 0} onScope={openScope} />}
+        />
+      </View>
+    </SafeAreaView>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.bgLight },
+  column: { flex: 1, width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center' },
+  content: { padding: wp(16), paddingBottom: wp(32) },
+  top: { gap: wp(10), marginBottom: wp(10) },
+
+  hero: {
+    flexDirection: 'row-reverse',
+    alignItems: 'center',
+    gap: wp(12),
+    backgroundColor: colors.primary,
+    borderRadius: wp(18),
+    padding: wp(14),
+  },
+  heroTexts: { flex: 1 },
+  heroLabel: { textAlign: 'right', fontFamily: fonts.uiMedium, fontSize: fp(13), color: colors.goldButton },
+  heroValue: { textAlign: 'right', fontFamily: fonts.uiBold, fontSize: fp(22), color: colors.textLight },
+  heroSub: { textAlign: 'right', fontFamily: fonts.ui, fontSize: fp(11), color: '#DDE9E1' },
+  heroButton: {
+    minHeight: wp(48),
+    paddingHorizontal: wp(20),
+    borderRadius: wp(14),
+    backgroundColor: colors.goldButton,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  heroButtonText: { fontFamily: fonts.uiBold, fontSize: fp(16), color: colors.textPrimary },
+
+  scopeRow: {
+    flexDirection: 'row-reverse',
+    alignItems: 'center',
+    gap: wp(10),
+    backgroundColor: colors.bgWhite,
+    borderRadius: wp(14),
+    borderWidth: 1,
+    borderColor: colors.borderLight,
+    paddingVertical: wp(8),
+    paddingHorizontal: wp(12),
+    minHeight: wp(52),
+  },
+  scopeTexts: { flex: 1 },
+  scopeLabel: { textAlign: 'right', fontFamily: fonts.ui, fontSize: fp(11), color: colors.textSecondary },
+  scopeValue: { textAlign: 'right', fontFamily: fonts.uiBold, fontSize: fp(14), color: colors.textPrimary },
+  scopeAction: { fontFamily: fonts.uiMedium, fontSize: fp(12), color: colors.primary },
+
+  scopeTest: {
+    flexDirection: 'row-reverse',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: wp(8),
+    minHeight: wp(48),
+    borderRadius: wp(14),
+    backgroundColor: colors.primary,
+  },
+  scopeTestText: { fontFamily: fonts.uiBold, fontSize: fp(14), color: colors.textLight },
+
+  caption: { textAlign: 'right', fontFamily: fonts.ui, fontSize: fp(11), color: colors.textSecondary },
+  separator: { height: wp(10) },
+
+  empty: { alignItems: 'center', gap: wp(10), paddingVertical: wp(32), paddingHorizontal: wp(16) },
+  emptyText: { textAlign: 'center', fontFamily: fonts.uiMedium, fontSize: fp(14), lineHeight: fp(24), color: colors.textSecondary },
+  emptyButton: {
+    minHeight: wp(48),
+    paddingHorizontal: wp(24),
+    borderRadius: wp(14),
+    backgroundColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  emptyButtonText: { fontFamily: fonts.uiBold, fontSize: fp(15), color: colors.textLight },
+});
+
+export default MutashabihatScreen;

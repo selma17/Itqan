@@ -20,6 +20,10 @@ import InstructionsScreen from '../screens/InstructionsScreen';
 import MistakesScreen from '../screens/Mistakes';
 import ReviewScreen from '../screens/Review';
 import StatsScreen from '../screens/Stats';
+import MutashabihatScreen from '../screens/Mutashabihat';
+import CompareScreen from '../screens/Mutashabihat/CompareScreen';
+import SimilarQuizScreen from '../screens/Mutashabihat/SimilarQuizScreen';
+import MemorizationScopeScreen from '../screens/MemorizationScope';
 const Stack = createNativeStackNavigator();
 
 const AppNavigator = () => {
@@ -121,6 +125,10 @@ const AppNavigator = () => {
       <Stack.Screen name="Mistakes" component={MistakesScreen} options={{ title: 'أخطاؤك' }} />
       <Stack.Screen name="Review" component={ReviewScreen} options={{ title: 'مراجعة الأخطاء' }} />
       <Stack.Screen name="Stats" component={StatsScreen} options={{ title: 'إحصائياتي' }} />
+      <Stack.Screen name="Mutashabihat" component={MutashabihatScreen} options={{ title: 'المتشابهات' }} />
+      <Stack.Screen name="SimilarCompare" component={CompareScreen} options={{ title: 'المقارنة' }} />
+      <Stack.Screen name="SimilarQuiz" component={SimilarQuizScreen} options={{ title: 'اختبار المتشابهات' }} />
+      <Stack.Screen name="MemorizationScope" component={MemorizationScopeScreen} options={{ title: 'نطاق حفظي' }} />
         
       </Stack.Navigator>
     </NavigationContainer>
