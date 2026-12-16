@@ -12,7 +12,6 @@ import {
 } from '../utils/riwayaManager';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { STORAGE_KEYS } from '../services/storage';
-import useStatistics from '../hooks/useStatistics';
 import useAskFaultType from '../hooks/useAskFaultType';
 import useScope from '../hooks/useScope';
 import fonts from '../styles/typography';
@@ -21,7 +20,6 @@ import FormCard from '../components/shared/FormCard';
 import SettingsSection from '../components/settings/SettingsSection';
 import RiwayaRow from '../components/settings/RiwayaRow';
 import FontSizeCard from '../components/settings/FontSizeCard';
-import StatsCard from '../components/settings/StatsCard';
 import RiwayaSheet from '../components/settings/RiwayaSheet';
 
 const PREVIEW_VERSE = 'وَلَقَدْ يَسَّرْنَا اَ۬لْقُرْءَانَ لِلذِّكْرِ فَهَلْ مِن مُّدَّكِرٖۖ ١٧';
@@ -38,7 +36,6 @@ const SettingsScreen = ({ navigation }) => {
   const { reloadRiwaya } = useQuran();
   const [fontStep, setFontStep] = useState(1);
   const [savedFontStep, setSavedFontStep] = useState(1);
-  const statistics = useStatistics();
   const [askFaultType, setAskFaultType] = useAskFaultType();
   const scope = useScope();
 
@@ -189,6 +186,26 @@ const SettingsScreen = ({ navigation }) => {
           contentContainerStyle={styles.content}
         >
 
+        {/* ══ TEST ══ */}
+        <SettingsSection title="الاختبار">
+          <FormCard style={styles.switchCard}>
+            <View style={styles.switchRow}>
+              <View style={styles.switchTexts}>
+                <Text style={styles.switchLabel}>اسألني عن نوع الخطأ أثناء الاختبار</Text>
+                <Text style={styles.switchHint}>عند الضغط على « أخطأت »</Text>
+              </View>
+              <Switch
+                value={askFaultType}
+                onValueChange={setAskFaultType}
+                trackColor={{ false: homeColors.borderLight, true: homeColors.primary }}
+                thumbColor={askFaultType ? homeColors.goldButton : homeColors.bgWhite}
+                // Sens RTL : le cercle passe à gauche quand l'option est activée.
+                style={styles.switchRtl}
+              />
+            </View>
+          </FormCard>
+        </SettingsSection>
+
         {/* ══ RIWAYA ══ */}
         <SettingsSection title="الرواية">
           <FormCard style={styles.rowsCard}>
@@ -249,31 +266,6 @@ const SettingsScreen = ({ navigation }) => {
             }}
             previewText={PREVIEW_VERSE}
           />
-        </SettingsSection>
-
-        {/* ══ STATS ══ */}
-        <SettingsSection title="إحصائياتي">
-          <StatsCard
-            statistics={statistics}
-            onViewAll={() => navigation.navigate('Stats')}
-            onReview={() => navigation.navigate('Mistakes')}
-          />
-          <FormCard style={styles.switchCard}>
-            <View style={styles.switchRow}>
-              <View style={styles.switchTexts}>
-                <Text style={styles.switchLabel}>اسألني عن نوع الخطأ أثناء الاختبار</Text>
-                <Text style={styles.switchHint}>عند الضغط على « أخطأت »</Text>
-              </View>
-              <Switch
-                value={askFaultType}
-                onValueChange={setAskFaultType}
-                trackColor={{ false: homeColors.borderLight, true: homeColors.primary }}
-                thumbColor={askFaultType ? homeColors.goldButton : homeColors.bgWhite}
-                // Sens RTL : le cercle passe à gauche quand l'option est activée.
-                style={styles.switchRtl}
-              />
-            </View>
-          </FormCard>
         </SettingsSection>
 
         </ScrollView>

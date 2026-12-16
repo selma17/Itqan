@@ -15,13 +15,18 @@ import { RIWAYAT } from '../../data/riwayat';
 import useMutashabihat from '../../hooks/useMutashabihat';
 import useScope from '../../hooks/useScope';
 import { toDayKey } from '../../utils/dates';
+import { showMessage } from '../../utils/notify';
 import { groupRefs, dueLabel, groupStatus, splitGroups, pickScopeGroups } from './helpers';
 import { PARTS, CATEGORY_LABELS } from '../GeneralPartsSelection/partsConfig';
 
 // Groupes révisés au plus par jour, pour ne pas décourager.
 const DAILY_LIMIT = 10;
 const ALL = 'all';
-const NO_SURAH = 0;
+const MAX_SURAHS = 4;
+const FILTER_MODES = [
+  { value: 'place', label: 'حسب الموضع' },
+  { value: 'surahs', label: 'بين السور' },
+];
 
 // Filtre « الموضع » de l'onglet الكل : tout le Coran, une partie (ربع، نصف…) ou un حزب.
 const PLACE_OPTIONS = [
@@ -70,9 +75,10 @@ const MutashabihatScreen = ({ navigation }) => {
   const sim = useMutashabihat();
   const scope = useScope();
   const [tab, setTab] = useState('mine');
+  // Filtre de l'onglet الكل : soit un موضع (partie ou حزب), soit 2 à 4 سور à croiser, jamais les deux.
+  const [filterMode, setFilterMode] = useState('place');
   const [place, setPlace] = useState(ALL);
-  const [surah, setSurah] = useState(NO_SURAH);
-  const [withSurah, setWithSurah] = useState(NO_SURAH);
+  const [surahs, setSurahs] = useState([]);
   const today = toDayKey();
 
   const lists = useMemo(() => {
@@ -80,13 +86,9 @@ const MutashabihatScreen = ({ navigation }) => {
     return splitGroups({ index: sim.index, data: sim.data, scope: scope.set, hizbOf: sim.hizbOf, today, quizzable: sim.quizzable });
   }, [sim.index, sim.data, scope.set, today]);
 
-  const surahOptions = useMemo(() => [
-    { value: NO_SURAH, label: 'كل السور' },
-    ...Array.from({ length: 114 }, (_, i) => ({ value: i + 1, label: sim.surahName(i + 1) })),
-  ], [sim.riwaya, sim.loading]);
-  const withOptions = useMemo(
-    () => [{ value: NO_SURAH, label: 'مع أي سورة' }, ...surahOptions.slice(1)],
-    [surahOptions],
+  const surahOptions = useMemo(
+    () => Array.from({ length: 114 }, (_, i) => ({ value: i + 1, label: sim.surahName(i + 1) })),
+    [sim.riwaya, sim.loading],
   );
 
   if (sim.loading || scope.loading || !lists) return <LoadingView message="جارٍ التحميل..." />;
@@ -95,15 +97,20 @@ const MutashabihatScreen = ({ navigation }) => {
   // Onglet الكل : partie du Coran, puis سورة, et éventuellement une deuxième سورة
   // (les متشابهات entre deux سور). La même سورة deux fois = متشابهات à l'intérieur d'elle.
   const filterAll = (groups) => {
-    const range = placeRange(place);
-    return groups.filter(g => {
-      if (range && !g.verses.some(v => { const h = sim.hizbOf(v.key); return h >= range[0] && h <= range[1]; })) return false;
-      if (surah === NO_SURAH) return true;
-      const inA = g.verses.filter(v => v.s === surah).length;
-      if (!inA) return false;
-      if (withSurah === NO_SURAH) return true;
-      return withSurah === surah ? inA >= 2 : g.verses.some(v => v.s === withSurah);
-    });
+    if (filterMode === 'place') {
+      const range = placeRange(place);
+      if (!range) return groups;
+      return groups.filter(g => g.verses.some(v => { const h = sim.hizbOf(v.key); return h >= range[0] && h <= range[1]; }));
+    }
+    if (surahs.length < 2) return groups;
+    // Groupes qui relient au moins deux des سور choisies.
+    return groups.filter(g => new Set(g.verses.filter(v => surahs.includes(v.s)).map(v => v.s)).size >= 2);
+  };
+  const filtered = filterMode === 'place' ? place !== ALL : surahs.length > 0;
+  const resetFilter = () => { setPlace(ALL); setSurahs([]); };
+  const pickSurahs = (list) => {
+    if (list.length > MAX_SURAHS) { showMessage('أربع سور على الأكثر'); return; }
+    setSurahs([...list].sort((x, y) => x - y));
   };
   const shown = tab === 'all' ? filterAll(lists.all) : lists[tab];
 
@@ -174,8 +181,18 @@ const MutashabihatScreen = ({ navigation }) => {
               <SegmentedControl options={tabs} value={tab} onChange={setTab} />
 
               {tab === 'all' ? (
-                <View style={styles.filters}>
-                  <View style={styles.filter}>
+                <View style={styles.filterBox}>
+                  <View style={styles.filterHead}>
+                    <View style={styles.filter}>
+                      <SegmentedControl options={FILTER_MODES} value={filterMode} onChange={(m) => { setFilterMode(m); resetFilter(); }} />
+                    </View>
+                    {filtered ? (
+                      <TouchableOpacity style={styles.reset} onPress={resetFilter} accessibilityLabel="إلغاء التصفية" hitSlop={6}>
+                        <Icon name="close" size={wp(18)} color={colors.primary} />
+                      </TouchableOpacity>
+                    ) : null}
+                  </View>
+                  {filterMode === 'place' ? (
                     <BottomSheetSelect
                       title="الموضع"
                       options={PLACE_OPTIONS}
@@ -184,28 +201,20 @@ const MutashabihatScreen = ({ navigation }) => {
                       triggerStyle={selectStyles.trigger}
                       textStyle={selectStyles.text}
                     />
-                  </View>
-                  <View style={styles.filter}>
+                  ) : (
                     <BottomSheetSelect
-                      title="السورة"
+                      title="اختر من سورتين إلى أربع"
                       options={surahOptions}
-                      value={surah}
-                      onChange={(v) => { setSurah(v); if (v === NO_SURAH) setWithSurah(NO_SURAH); }}
-                      triggerStyle={selectStyles.trigger}
+                      value={surahs}
+                      onChange={pickSurahs}
+                      multiple
+                      displayText={surahs.length ? surahs.map(sim.surahName).join('، ') : 'اختر من سورتين إلى أربع'}
+                      triggerStyle={selectStyles.addTrigger}
                       textStyle={selectStyles.text}
                     />
-                  </View>
-                  {surah !== NO_SURAH ? (
-                    <View style={styles.filter}>
-                      <BottomSheetSelect
-                        title="متشابهات مع سورة"
-                        options={withOptions}
-                        value={withSurah}
-                        onChange={setWithSurah}
-                        triggerStyle={selectStyles.trigger}
-                        textStyle={selectStyles.text}
-                      />
-                    </View>
+                  )}
+                  {filterMode === 'surahs' && surahs.length === 1 ? (
+                    <Text style={styles.caption}>اختر سورة أخرى على الأقل لعرض المتشابهات بينهما</Text>
                   ) : null}
                 </View>
               ) : null}
@@ -308,8 +317,19 @@ const styles = StyleSheet.create({
   },
   scopeTestText: { fontFamily: fonts.uiBold, fontSize: fp(14), color: colors.textLight },
 
-  filters: { flexDirection: 'row-reverse', gap: wp(8) },
+  filterBox: { gap: wp(6) },
+  filterHead: { flexDirection: 'row-reverse', alignItems: 'center', gap: wp(8) },
   filter: { flex: 1 },
+  reset: {
+    width: wp(40),
+    height: wp(40),
+    borderRadius: wp(12),
+    borderWidth: 1,
+    borderColor: colors.borderLight,
+    backgroundColor: colors.bgWhite,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   caption: { textAlign: 'right', fontFamily: fonts.ui, fontSize: fp(11), color: colors.textSecondary },
   separator: { height: wp(10) },
 

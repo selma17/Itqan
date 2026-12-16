@@ -16,6 +16,16 @@ import { RIWAYAT } from '../../data/riwayat';
 
 const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
+// Dégradé des cases, du حزب 1 (vert) au حزب 60 (or foncé), en passant par un vert d'eau.
+// Toutes les teintes restent assez sombres pour un chiffre blanc.
+const STOPS = [[0x24, 0x5A, 0x3A], [0x2B, 0x6B, 0x6A], [0x8A, 0x6A, 0x12]];
+const hex = (n) => Math.round(n).toString(16).padStart(2, '0');
+const hizbColor = (h) => {
+  const t = (h - 1) / (HIZB_COUNT - 1);
+  const [a, b, k] = t < 0.5 ? [STOPS[0], STOPS[1], t * 2] : [STOPS[1], STOPS[2], (t - 0.5) * 2];
+  return `#${a.map((v, i) => hex(v + (b[i] - v) * k)).join('')}`;
+};
+
 // Raccourcis : au Maghreb, on mémorise souvent à partir de la fin (حزب سبّح, puis عمّ…).
 const PRESETS = [
   { label: 'عمّ وسبّح', hizbs: range(59, 60) },
@@ -97,23 +107,29 @@ const MemorizationScopeScreen = ({ navigation }) => {
             })}
           </View>
 
+          {/* 10 rangées de 6 (pas de flexWrap : Android réservait une hauteur en trop sous la grille). */}
           <View style={styles.grid}>
-            {range(1, HIZB_COUNT).map(h => {
-              const on = !!selected?.has(h);
-              return (
-                <TouchableOpacity
-                  key={h}
-                  style={[styles.cell, on && styles.cellOn]}
-                  onPress={() => toggle(h)}
-                  activeOpacity={0.8}
-                  accessibilityRole="checkbox"
-                  accessibilityState={{ checked: on }}
-                  accessibilityLabel={`الحزب ${h}`}
-                >
-                  <Text style={[styles.cellText, on && styles.cellTextOn]}>{h}</Text>
-                </TouchableOpacity>
-              );
-            })}
+            {range(0, HIZB_COUNT / 6 - 1).map(r => (
+              <View key={r} style={styles.gridRow}>
+                {range(r * 6 + 1, r * 6 + 6).map(h => {
+                  const on = !!selected?.has(h);
+                  const c = hizbColor(h);
+                  return (
+                    <TouchableOpacity
+                      key={h}
+                      style={[styles.cell, on ? { backgroundColor: c, borderColor: c } : { borderColor: `${c}55` }]}
+                      onPress={() => toggle(h)}
+                      activeOpacity={0.8}
+                      accessibilityRole="checkbox"
+                      accessibilityState={{ checked: on }}
+                      accessibilityLabel={`الحزب ${h}`}
+                    >
+                      <Text style={[styles.cellText, { color: on ? colors.textLight : c }]}>{h}</Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            ))}
           </View>
 
           <Text style={styles.hint}>
@@ -154,20 +170,18 @@ const styles = StyleSheet.create({
   presetTextOn: { color: colors.textLight },
   part: { flexGrow: 1, alignItems: 'center', paddingVertical: wp(4), borderRadius: wp(12) },
   partSub: { fontFamily: fonts.ui, fontSize: fp(10), color: colors.textSecondary },
-  grid: { flexDirection: 'row-reverse', flexWrap: 'wrap', gap: wp(6) },
+  grid: { gap: wp(6) },
+  gridRow: { flexDirection: 'row-reverse', gap: wp(6) },
   cell: {
-    width: '14.9%',
-    aspectRatio: 1.15,
+    flex: 1,
+    height: wp(46),
     borderRadius: wp(10),
     borderWidth: 1.5,
-    borderColor: colors.borderLight,
     backgroundColor: colors.bgWhite,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  cellOn: { backgroundColor: colors.primary, borderColor: colors.primary },
-  cellText: { fontFamily: fonts.uiBold, fontSize: fp(14), color: colors.textSecondary },
-  cellTextOn: { color: colors.textLight },
+  cellText: { fontFamily: fonts.uiBold, fontSize: fp(15) },
   hint: { textAlign: 'right', fontFamily: fonts.ui, fontSize: fp(11), lineHeight: fp(19), color: colors.textSecondary },
   footer: {
     flexDirection: 'row-reverse',
