@@ -4,7 +4,6 @@ import useScope from '../../hooks/useScope';
 import { buildQuestion, shuffleWithSeed, tailOf, inScope } from '../../utils/mutashabihat';
 import { pickScopeGroups } from './helpers';
 import { recordGroupResult } from '../../services/similarStore';
-import { toDayKey } from '../../utils/dates';
 import { recordError } from '../../utils/errorReporting';
 
 // Questions par groupe : au plus 2, en priorité les آيات déjà confondues, puis celles du نطاق.
@@ -35,7 +34,6 @@ const useSimilarQuiz = (route) => {
   const { ids: givenIds = NO_IDS, mode = 'group', auto = false } = route.params || {};
   const sim = useMutashabihat();
   const scope = useScope();
-  const today = toDayKey();
   // Ordre des choix tiré à chaque séance (et non plus fixe pour la journée).
   const sessionSeed = useRef(String(Date.now())).current;
 
