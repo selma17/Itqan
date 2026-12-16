@@ -1,5 +1,5 @@
 import React, { memo } from 'react';
-import { StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import Svg, { Defs, LinearGradient, RadialGradient, Stop, Rect, Circle, Path, G } from 'react-native-svg';
 
 // Fond de « مراجعة اليوم » : ciel selon l'heure + silhouette de mosquée, dessiné ici
@@ -78,7 +78,10 @@ const Mosque = ({ color }) => (
 const TodaySky = ({ kind = 'night' }) => {
   const s = SKIES[kind] || SKIES.night;
   return (
-    <Svg style={StyleSheet.absoluteFill} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice">
+    // Svg en 100 % dans une vue plein cadre : sans largeur/hauteur explicites, il garde
+    // la taille du viewBox et laisse une bande non peinte à droite et en bas.
+    <View style={StyleSheet.absoluteFill} pointerEvents="none">
+    <Svg width="100%" height="100%" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice">
       <Defs>
         <LinearGradient id="tsSky" x1="0" y1="0" x2="0" y2="1">
           <Stop offset="0" stopColor={s.stops[0]} />
@@ -106,6 +109,7 @@ const TodaySky = ({ kind = 'night' }) => {
       <Mosque color={s.sil} />
       <Rect width={W} height={H} fill="url(#tsVeil)" />
     </Svg>
+    </View>
   );
 };
 

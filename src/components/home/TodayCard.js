@@ -45,7 +45,7 @@ const TodayCard = ({ mistakesDue, similarDue, streak, onMistakes, onSimilar, onS
         <Text style={styles.done}>لا شيء للمراجعة اليوم، أحسنت</Text>
       )}
 
-      <View style={styles.bar}>
+      <View style={[styles.bar, total === 0 && styles.barCompact]}>
         {total > 0 ? (
           <TouchableOpacity style={styles.button} onPress={onStart} activeOpacity={0.85}>
             <Text style={styles.buttonText} numberOfLines={1}>ابدأ مراجعة اليوم</Text>
@@ -99,6 +99,8 @@ const styles = StyleSheet.create({
     padding: wp(6),
     minHeight: wp(56),
   },
+  // Rien à réviser : seule la série reste, en pastille plutôt qu'en grande barre vide.
+  barCompact: { minHeight: 0, alignSelf: 'flex-start', paddingHorizontal: wp(14) },
   button: {
     flexBasis: '58%',
     minHeight: wp(44),
@@ -109,7 +111,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: wp(6),
   },
   buttonText: { fontFamily: fonts.uiBold, fontSize: fp(16), color: colors.textPrimary },
-  streak: { flex: 1, flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'center', gap: wp(4) },
+  streak: { flexGrow: 1, flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'center', gap: wp(4) },
   streakText: { fontFamily: fonts.ui, fontSize: fp(13), color: colors.textLight },
 });
 
