@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, ScrollView, TextInput, StatusBar, Linking, StyleSheet } from 'react-native';
+import React, { useRef, useState } from 'react';
+import { View, Text, TouchableOpacity, ScrollView, TextInput, StatusBar, Linking, StyleSheet, KeyboardAvoidingView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as Clipboard from 'expo-clipboard';
 import colors from '../../styles/homeColors';
@@ -29,6 +29,7 @@ const CompareScreen = ({ navigation, route }) => {
   const [showPrev, setShowPrev] = useState(false);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState('');
+  const scrollRef = useRef(null);
   const id = route.params?.id;
   const group = sim.index?.byId[id];
 
@@ -76,7 +77,7 @@ const CompareScreen = ({ navigation, route }) => {
       activeOpacity={0.7}
       accessibilityLabel={entry?.starred ? 'إزالة من متشابهاتي' : 'إضافة إلى متشابهاتي'}
     >
-      <Icon name="star" size={wp(20)} color={entry?.starred ? colors.goldButton : colors.textLight} />
+      <Icon name="star" size={wp(20)} color={entry?.starred ? colors.goldButton : colors.textLight} fill={entry?.starred ? colors.goldButton : 'none'} />
     </TouchableOpacity>
   );
 
@@ -91,7 +92,16 @@ const CompareScreen = ({ navigation, route }) => {
           rightSlot={star}
         />
 
-        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+        {/* edge-to-edge : la fenêtre ne se redimensionne pas, on laisse la place du clavier
+            et on fait défiler jusqu'à la zone ضابطي quand il s'ouvre. */}
+        <KeyboardAvoidingView style={styles.flex} behavior="padding">
+        <ScrollView
+          ref={scrollRef}
+          contentContainerStyle={styles.content}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          onContentSizeChange={() => { if (editing) scrollRef.current?.scrollToEnd({ animated: true }); }}
+        >
           <TouchableOpacity
             style={[styles.prevToggle, showPrev && styles.prevToggleOn]}
             onPress={() => setShowPrev(p => !p)}
@@ -150,6 +160,7 @@ const CompareScreen = ({ navigation, route }) => {
                   maxLength={300}
                   autoFocus
                   textAlign="right"
+                  onFocus={() => setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 300)}
                 />
                 <View style={styles.noteButtons}>
                   <TouchableOpacity style={styles.noteSave} onPress={saveNote} activeOpacity={0.85}>
@@ -177,10 +188,11 @@ const CompareScreen = ({ navigation, route }) => {
           ) : null}
 
           <View style={styles.actions}>
-            {quizzable ? (
+            {/* Ouverte depuis un quiz (« قارن ») : pas de nouveau quiz, on y retourne. */}
+            {quizzable && !route.params?.fromQuiz ? (
               <TouchableOpacity
                 style={styles.primary}
-                onPress={() => navigation.navigate('SimilarQuiz', { ids: [id], mode: 'group' })}
+                onPress={() => navigation.navigate('SimilarQuiz', { ids: [id], mode: 'group', from: 'compare' })}
                 activeOpacity={0.85}
               >
                 <Text style={styles.primaryText}>اختبرني فيها</Text>
@@ -191,6 +203,7 @@ const CompareScreen = ({ navigation, route }) => {
             </TouchableOpacity>
           </View>
         </ScrollView>
+        </KeyboardAvoidingView>
       </View>
     </SafeAreaView>
   );
@@ -201,7 +214,8 @@ const GOLD_BORDER = '#E3D193';
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bgLight },
   column: { flex: 1, width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center' },
-  content: { padding: wp(16), paddingBottom: wp(32), gap: wp(10) },
+  flex: { flex: 1 },
+  content: { padding: wp(12), paddingBottom: wp(28), gap: wp(8) },
   starButton: {
     width: wp(36),
     height: wp(36),
@@ -216,7 +230,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: wp(8),
-    minHeight: wp(44),
+    minHeight: wp(36),
     borderRadius: wp(12),
     borderWidth: 1,
     borderColor: GOLD_BORDER,
@@ -228,18 +242,18 @@ const styles = StyleSheet.create({
 
   verseCard: {
     backgroundColor: colors.bgWhite,
-    borderRadius: wp(16),
+    borderRadius: wp(14),
     borderWidth: 1.5,
-    paddingVertical: wp(8),
-    paddingHorizontal: wp(12),
-    gap: wp(4),
+    paddingVertical: wp(6),
+    paddingHorizontal: wp(10),
+    gap: wp(2),
   },
   verseHeader: { flexDirection: 'row-reverse', alignItems: 'center', gap: wp(8) },
   dot: { width: wp(10), height: wp(10), borderRadius: wp(5) },
-  verseRef: { fontFamily: fonts.uiBold, fontSize: fp(14), color: colors.textPrimary },
+  verseRef: { fontFamily: fonts.uiBold, fontSize: fp(13), color: colors.textPrimary },
   verseWhere: { fontFamily: fonts.ui, fontSize: fp(11), color: colors.textSecondary },
   keyPill: { marginRight: 'auto', borderRadius: wp(8), paddingHorizontal: wp(8), maxWidth: '45%' },
-  keyText: { fontFamily: QURAN_FONT, fontSize: fp(16) },
+  keyText: { fontFamily: QURAN_FONT, fontSize: fp(14), lineHeight: fp(24) },
   prev: {
     fontFamily: QURAN_FONT,
     fontSize: fp(16),
@@ -253,7 +267,7 @@ const styles = StyleSheet.create({
     paddingBottom: wp(4),
   },
 
-  noteCard: { backgroundColor: '#FFF8E1', borderRadius: wp(14), borderWidth: 1, borderColor: GOLD_BORDER, padding: wp(12), gap: wp(6) },
+  noteCard: { backgroundColor: '#FFF8E1', borderRadius: wp(14), borderWidth: 1, borderColor: GOLD_BORDER, padding: wp(10), gap: wp(4) },
   noteHeader: { flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between' },
   noteTitle: { fontFamily: fonts.uiBold, fontSize: fp(13), color: colors.slogan },
   noteEdit: { fontFamily: fonts.uiMedium, fontSize: fp(13), color: colors.primary },
@@ -283,9 +297,9 @@ const styles = StyleSheet.create({
   pairsText: { textAlign: 'right', fontFamily: fonts.uiMedium, fontSize: fp(13), color: colors.textPrimary },
 
   actions: { flexDirection: 'row-reverse', gap: wp(10), marginTop: wp(4) },
-  primary: { flex: 1.6, minHeight: wp(50), borderRadius: wp(14), backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
+  primary: { flex: 1.6, minHeight: wp(46), borderRadius: wp(14), backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   primaryText: { fontFamily: fonts.uiBold, fontSize: fp(15), color: colors.textLight },
-  secondary: { flex: 1, minHeight: wp(50), borderRadius: wp(14), borderWidth: 1, borderColor: GOLD_BORDER, backgroundColor: colors.bgWhite, alignItems: 'center', justifyContent: 'center' },
+  secondary: { flex: 1, minHeight: wp(46), borderRadius: wp(14), borderWidth: 1, borderColor: GOLD_BORDER, backgroundColor: colors.bgWhite, alignItems: 'center', justifyContent: 'center' },
   secondaryText: { fontFamily: fonts.uiMedium, fontSize: fp(13), color: colors.textSecondary },
 });
 

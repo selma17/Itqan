@@ -79,12 +79,15 @@ export const markDifferences = (verses) => {
   const toks = verses.map(v => tokenize(v.text));
   const norms = toks.map(ws => ws.map(w => w.n));
   return verses.map((v, x) => {
-    const common = new Set();
+    // Un mot est commun s'il se retrouve, aligné, dans TOUTES les autres آيات du groupe :
+    // un mot partagé avec une seule autre (أبى dans البقرة et طه) reste un repère.
+    const hits = new Array(toks[x].length).fill(0);
     norms.forEach((other, y) => {
       if (y === x) return;
-      alignWords(norms[x], other).forEach(([i]) => common.add(i));
+      alignWords(norms[x], other).forEach(([i]) => { hits[i] += 1; });
     });
-    return { key: v.key, words: toks[x].map((w, i) => ({ t: w.t, diff: !!w.n && !common.has(i) })) };
+    const others = verses.length - 1;
+    return { key: v.key, words: toks[x].map((w, i) => ({ t: w.t, diff: !!w.n && hits[i] < others })) };
   });
 };
 

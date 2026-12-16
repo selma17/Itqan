@@ -16,10 +16,25 @@ import useMutashabihat from '../../hooks/useMutashabihat';
 import useScope from '../../hooks/useScope';
 import { toDayKey } from '../../utils/dates';
 import { groupRefs, dueLabel, groupStatus, splitGroups, pickScopeGroups } from './helpers';
+import { PARTS, CATEGORY_LABELS } from '../GeneralPartsSelection/partsConfig';
 
 // Groupes révisés au plus par jour, pour ne pas décourager.
 const DAILY_LIMIT = 10;
-const ALL_HIZBS = 0;
+const ALL = 'all';
+const NO_SURAH = 0;
+
+// Filtre « الموضع » de l'onglet الكل : tout le Coran, une partie (ربع، نصف…) ou un حزب.
+const PLACE_OPTIONS = [
+  { value: ALL, label: 'كل القرآن' },
+  ...Object.keys(PARTS).flatMap(cat => PARTS[cat].map(p => ({
+    value: `${cat}:${p.id}`,
+    label: p.label,
+    sub: `${CATEGORY_LABELS[cat]} · الأحزاب ${p.hizbFrom}–${p.hizbTo}`,
+    range: [p.hizbFrom, p.hizbTo],
+  }))),
+  ...Array.from({ length: 60 }, (_, i) => ({ value: `h:${i + 1}`, label: `الحزب ${i + 1}`, range: [i + 1, i + 1] })),
+];
+const placeRange = (value) => PLACE_OPTIONS.find(o => o.value === value)?.range ?? null;
 
 const scopeLabel = (hizbs) => {
   if (!hizbs.length) return 'لم تحدّده بعد';
@@ -30,14 +45,16 @@ const scopeLabel = (hizbs) => {
 };
 
 const EmptyState = ({ tab, hasScope, onScope }) => {
-  const text = tab === 'mine'
+  const text = tab === 'all'
+    ? 'لا توجد متشابهات تطابق هذا الاختيار.'
+    : tab === 'mine'
     ? 'لا توجد متشابهات في قائمتك بعد. تُضاف هنا عند اختيار « متشابه » بعد « أخطأت » في الاختبار، أو عند الخطأ في اختبار المتشابهات، أو بالنجمة في بطاقة المقارنة.'
     : !hasScope
       ? 'حدّد الأحزاب التي تحفظها لترى المتشابهات بين ما تحفظه.'
       : 'لا توجد متشابهات بين الأحزاب التي اخترتها.';
   return (
     <View style={styles.empty}>
-      <Icon name="copy" size={wp(28)} color={colors.primary} />
+      <Icon name="split" size={wp(28)} color={colors.primary} />
       <Text style={styles.emptyText}>{text}</Text>
       {tab === 'scope' && !hasScope ? (
         <TouchableOpacity style={styles.emptyButton} onPress={onScope} activeOpacity={0.85}>
@@ -53,7 +70,9 @@ const MutashabihatScreen = ({ navigation }) => {
   const sim = useMutashabihat();
   const scope = useScope();
   const [tab, setTab] = useState('mine');
-  const [hizbFilter, setHizbFilter] = useState(ALL_HIZBS);
+  const [place, setPlace] = useState(ALL);
+  const [surah, setSurah] = useState(NO_SURAH);
+  const [withSurah, setWithSurah] = useState(NO_SURAH);
   const today = toDayKey();
 
   const lists = useMemo(() => {
@@ -61,17 +80,32 @@ const MutashabihatScreen = ({ navigation }) => {
     return splitGroups({ index: sim.index, data: sim.data, scope: scope.set, hizbOf: sim.hizbOf, today, quizzable: sim.quizzable });
   }, [sim.index, sim.data, scope.set, today]);
 
-  const hizbOptions = useMemo(() => [
-    { value: ALL_HIZBS, label: 'كل الأحزاب' },
-    ...Array.from({ length: 60 }, (_, i) => ({ value: i + 1, label: `الحزب ${i + 1}` })),
-  ], []);
+  const surahOptions = useMemo(() => [
+    { value: NO_SURAH, label: 'كل السور' },
+    ...Array.from({ length: 114 }, (_, i) => ({ value: i + 1, label: sim.surahName(i + 1) })),
+  ], [sim.riwaya, sim.loading]);
+  const withOptions = useMemo(
+    () => [{ value: NO_SURAH, label: 'مع أي سورة' }, ...surahOptions.slice(1)],
+    [surahOptions],
+  );
 
   if (sim.loading || scope.loading || !lists) return <LoadingView message="جارٍ التحميل..." />;
 
   const tracked = sim.data.groups;
-  const shown = tab === 'all' && hizbFilter !== ALL_HIZBS
-    ? lists.all.filter(g => g.verses.some(v => sim.hizbOf(v.key) === hizbFilter))
-    : lists[tab];
+  // Onglet الكل : partie du Coran, puis سورة, et éventuellement une deuxième سورة
+  // (les متشابهات entre deux سور). La même سورة deux fois = متشابهات à l'intérieur d'elle.
+  const filterAll = (groups) => {
+    const range = placeRange(place);
+    return groups.filter(g => {
+      if (range && !g.verses.some(v => { const h = sim.hizbOf(v.key); return h >= range[0] && h <= range[1]; })) return false;
+      if (surah === NO_SURAH) return true;
+      const inA = g.verses.filter(v => v.s === surah).length;
+      if (!inA) return false;
+      if (withSurah === NO_SURAH) return true;
+      return withSurah === surah ? inA >= 2 : g.verses.some(v => v.s === withSurah);
+    });
+  };
+  const shown = tab === 'all' ? filterAll(lists.all) : lists[tab];
 
   const tabs = [
     { value: 'mine', label: `متشابهاتي ${lists.mine.length}` },
@@ -88,7 +122,9 @@ const MutashabihatScreen = ({ navigation }) => {
     ? 'من أخطائك ومما أضفته، الأقرب موعداً أولاً'
     : tab === 'scope'
       ? 'مجموعات فيها آيتان على الأقل من الأحزاب التي تحفظها'
-      : 'كل المتشابهات المعروفة في هذه الرواية';
+      : shown.length !== lists.all.length
+        ? `${shown.length} ${shown.length === 1 ? 'مجموعة' : 'مجموعات'} تطابق اختيارك`
+        : 'كل المتشابهات المعروفة في هذه الرواية';
 
   return (
     <SafeAreaView style={styles.container} edges={['left', 'right']}>
@@ -138,20 +174,57 @@ const MutashabihatScreen = ({ navigation }) => {
               <SegmentedControl options={tabs} value={tab} onChange={setTab} />
 
               {tab === 'all' ? (
-                <BottomSheetSelect
-                  title="عرض حزب"
-                  options={hizbOptions}
-                  value={hizbFilter}
-                  onChange={setHizbFilter}
-                  triggerStyle={selectStyles.trigger}
-                  textStyle={selectStyles.text}
-                />
+                <View style={styles.filters}>
+                  <View style={styles.filter}>
+                    <BottomSheetSelect
+                      title="الموضع"
+                      options={PLACE_OPTIONS}
+                      value={place}
+                      onChange={setPlace}
+                      triggerStyle={selectStyles.trigger}
+                      textStyle={selectStyles.text}
+                    />
+                  </View>
+                  <View style={styles.filter}>
+                    <BottomSheetSelect
+                      title="السورة"
+                      options={surahOptions}
+                      value={surah}
+                      onChange={(v) => { setSurah(v); if (v === NO_SURAH) setWithSurah(NO_SURAH); }}
+                      triggerStyle={selectStyles.trigger}
+                      textStyle={selectStyles.text}
+                    />
+                  </View>
+                  {surah !== NO_SURAH ? (
+                    <View style={styles.filter}>
+                      <BottomSheetSelect
+                        title="متشابهات مع سورة"
+                        options={withOptions}
+                        value={withSurah}
+                        onChange={setWithSurah}
+                        triggerStyle={selectStyles.trigger}
+                        textStyle={selectStyles.text}
+                      />
+                    </View>
+                  ) : null}
+                </View>
               ) : null}
 
               {tab === 'scope' && lists.scope.length > 0 ? (
                 <TouchableOpacity style={styles.scopeTest} onPress={startScope} activeOpacity={0.85}>
-                  <Icon name="target" size={wp(18)} color={colors.textLight} />
+                  <Icon name="list-checks" size={wp(19)} color={colors.goldButton} />
                   <Text style={styles.scopeTestText}>اختبرني في متشابهات حفظي</Text>
+                </TouchableOpacity>
+              ) : null}
+
+              {tab === 'all' && shown.length > 0 && shown.length < lists.all.length ? (
+                <TouchableOpacity
+                  style={styles.scopeTest}
+                  onPress={() => navigation.navigate('SimilarQuiz', { ids: pickScopeGroups(shown, tracked, sim.quizzable), mode: 'group' })}
+                  activeOpacity={0.85}
+                >
+                  <Icon name="list-checks" size={wp(19)} color={colors.goldButton} />
+                  <Text style={styles.scopeTestText}>اختبرني في هذه المتشابهات</Text>
                 </TouchableOpacity>
               ) : null}
 
@@ -235,6 +308,8 @@ const styles = StyleSheet.create({
   },
   scopeTestText: { fontFamily: fonts.uiBold, fontSize: fp(14), color: colors.textLight },
 
+  filters: { flexDirection: 'row-reverse', gap: wp(8) },
+  filter: { flex: 1 },
   caption: { textAlign: 'right', fontFamily: fonts.ui, fontSize: fp(11), color: colors.textSecondary },
   separator: { height: wp(10) },
 

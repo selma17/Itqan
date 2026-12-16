@@ -10,14 +10,15 @@ import useMutashabihat from '../../hooks/useMutashabihat';
 import { HIZB_COUNT, saveScope } from '../../services/scopeStore';
 import { inScope } from '../../utils/mutashabihat';
 import { showMessage } from '../../utils/notify';
+import SegmentedControl from '../../components/shared/SegmentedControl';
+import { PARTS, CATEGORY_OPTIONS } from '../GeneralPartsSelection/partsConfig';
+import { RIWAYAT } from '../../data/riwayat';
 
 const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
 // Raccourcis : au Maghreb, on mémorise souvent à partir de la fin (حزب سبّح, puis عمّ…).
 const PRESETS = [
   { label: 'عمّ وسبّح', hizbs: range(59, 60) },
-  { label: 'آخر ١٠ أحزاب', hizbs: range(51, 60) },
-  { label: 'النصف الثاني', hizbs: range(31, 60) },
   { label: 'القرآن كله', hizbs: range(1, 60) },
   { label: 'مسح الكل', hizbs: [] },
 ];
@@ -27,6 +28,7 @@ const MemorizationScopeScreen = ({ navigation }) => {
   const scope = useScope();
   const sim = useMutashabihat();
   const [selected, setSelected] = useState(null);
+  const [category, setCategory] = useState('quarters');
 
   useEffect(() => {
     if (!scope.loading && selected === null) setSelected(new Set(scope.hizbs));
@@ -37,6 +39,15 @@ const MemorizationScopeScreen = ({ navigation }) => {
     return sim.index.groups.filter(g => inScope(g, selected, sim.hizbOf)).length;
   }, [selected, sim.index]);
 
+  // Une partie (ربع، نصف…) : cochée si tous ses ahzab le sont ; la toucher l'ajoute ou la retire.
+  const partOn = (p) => !!selected && range(p.hizbFrom, p.hizbTo).every(h => selected.has(h));
+  const togglePart = (p) => setSelected(prev => {
+    const next = new Set(prev);
+    const hs = range(p.hizbFrom, p.hizbTo);
+    if (hs.every(h => next.has(h))) hs.forEach(h => next.delete(h)); else hs.forEach(h => next.add(h));
+    return next;
+  });
+
   const toggle = (h) => setSelected(prev => {
     const next = new Set(prev);
     if (next.has(h)) next.delete(h); else next.add(h);
@@ -44,7 +55,7 @@ const MemorizationScopeScreen = ({ navigation }) => {
   });
 
   const save = async () => {
-    await saveScope([...selected]);
+    await saveScope(scope.riwaya, [...selected]);
     showMessage('تم حفظ نطاق حفظك');
     navigation.goBack();
   };
@@ -55,7 +66,7 @@ const MemorizationScopeScreen = ({ navigation }) => {
     <SafeAreaView style={styles.container} edges={['left', 'right', 'bottom']}>
       <StatusBar barStyle="light-content" backgroundColor={colors.primaryDark} />
       <View style={styles.column}>
-        <FormHeader title="نطاق حفظي" subtitle="اختر الأحزاب التي تحفظها" onBack={() => navigation.goBack()} />
+        <FormHeader title="نطاق حفظي" subtitle={`رواية ${RIWAYAT[scope.riwaya]?.nameAr ?? ''} · اختر ما تحفظه`} onBack={() => navigation.goBack()} />
 
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           <View style={styles.presets}>
@@ -64,6 +75,26 @@ const MemorizationScopeScreen = ({ navigation }) => {
                 <Text style={styles.presetText}>{p.label}</Text>
               </TouchableOpacity>
             ))}
+          </View>
+
+          <SegmentedControl options={CATEGORY_OPTIONS} value={category} onChange={setCategory} />
+          <View style={styles.presets}>
+            {PARTS[category].map(p => {
+              const on = partOn(p);
+              return (
+                <TouchableOpacity
+                  key={p.id}
+                  style={[styles.preset, styles.part, on && styles.presetOn]}
+                  onPress={() => togglePart(p)}
+                  activeOpacity={0.8}
+                  accessibilityRole="checkbox"
+                  accessibilityState={{ checked: on }}
+                >
+                  <Text style={[styles.presetText, on && styles.presetTextOn]}>{p.label}</Text>
+                  <Text style={[styles.partSub, on && styles.presetTextOn]}>{`${p.hizbFrom} – ${p.hizbTo}`}</Text>
+                </TouchableOpacity>
+              );
+            })}
           </View>
 
           <View style={styles.grid}>
@@ -86,7 +117,7 @@ const MemorizationScopeScreen = ({ navigation }) => {
           </View>
 
           <Text style={styles.hint}>
-            يُستعمل هذا النطاق في المتشابهات لعرض الآيات المتشابهة بين ما تحفظه فقط، وهو مشترك بين كل الروايات.
+            يُستعمل هذا النطاق في المتشابهات لعرض الآيات المتشابهة بين ما تحفظه فقط، وهو خاص بهذه الرواية.
           </Text>
         </ScrollView>
 
@@ -119,6 +150,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   presetText: { fontFamily: fonts.uiMedium, fontSize: fp(12), color: colors.textPrimary },
+  presetOn: { backgroundColor: colors.primary, borderColor: colors.primary },
+  presetTextOn: { color: colors.textLight },
+  part: { flexGrow: 1, alignItems: 'center', paddingVertical: wp(4), borderRadius: wp(12) },
+  partSub: { fontFamily: fonts.ui, fontSize: fp(10), color: colors.textSecondary },
   grid: { flexDirection: 'row-reverse', flexWrap: 'wrap', gap: wp(6) },
   cell: {
     width: '14.9%',

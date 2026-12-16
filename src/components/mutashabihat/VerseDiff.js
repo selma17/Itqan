@@ -6,7 +6,7 @@ import { QURAN_FONT } from './palette';
 // words : [{ t, diff }] ; color : { fg, bg }
 const VerseDiff = ({ words, color, fontSize, numberOfLines }) => (
   <Text
-    style={[styles.text, { fontSize, lineHeight: Math.round(fontSize * 1.75) }]}
+    style={[styles.text, { fontSize, lineHeight: Math.round(fontSize * 1.6) }]}
     numberOfLines={numberOfLines}
   >
     {words.map((w, i) => (

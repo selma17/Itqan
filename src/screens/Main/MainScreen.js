@@ -61,14 +61,14 @@ const MainScreen = ({ navigation }) => {
               onPress={main.notifySoon}
             />
             <HomeSectionRow
-              icon="copy"
+              icon="split"
               title="المتشابهات"
               description="ميّز بين الآيات المتشابهة في اللفظ"
               count={similarDue}
               onPress={() => navigation.navigate('Mutashabihat')}
             />
             <HomeSectionRow
-              icon="target"
+              icon="history"
               title="أخطاؤك"
               description="راجع الآيات التي أخطأت فيها في وقتها"
               count={due}

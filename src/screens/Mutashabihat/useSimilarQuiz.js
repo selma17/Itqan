@@ -10,6 +10,23 @@ import { recordError } from '../../utils/errorReporting';
 const MAX_PER_GROUP = 2;
 const NO_IDS = [];
 
+// Écarte les questions d'un même groupe : sinon, après la première, la seconde se
+// devine par élimination. Tour à tour : la 1re question de chaque groupe, puis la 2e…
+// (avec un seul groupe, l'ordre ne change rien).
+const spreadGroups = (qs) => {
+  const byGroup = new Map();
+  qs.forEach(q => {
+    if (!byGroup.has(q.groupId)) byGroup.set(q.groupId, []);
+    byGroup.get(q.groupId).push(q);
+  });
+  const lists = [...byGroup.values()];
+  const out = [];
+  for (let round = 0; out.length < qs.length; round++) {
+    lists.forEach(l => { if (l[round]) out.push(l[round]); });
+  }
+  return out;
+};
+
 // Séance « ما التتمة؟ » sur une liste de groupes (révision du jour, نطاق, ou un seul groupe).
 // Un groupe compte comme réussi si toutes ses questions le sont ; le résultat est
 // enregistré dès la dernière question du groupe (quitter en cours garde les groupes finis).
@@ -46,7 +63,7 @@ const useSimilarQuiz = (route) => {
         });
       });
     });
-    return out;
+    return spreadGroups(out);
   }, [sim.loading, scope.loading, ids]);
 
   const [index, setIndex] = useState(0);
@@ -66,13 +83,24 @@ const useSimilarQuiz = (route) => {
     if (!choice.correct && !g.wrong) g.wrong = { from: question.key, to: choice.key };
     groupState.current[question.groupId] = g;
     const lastOfGroup = !questions.slice(index + 1).some(q => q.groupId === question.groupId);
-    if (lastOfGroup) {
-      try {
-        recordGroupResult(sim.riwaya, question.groupId, { correct: !g.wrong, ...(g.wrong || {}) });
-      } catch (e) {
-        recordError(e, { source: 'recordGroupResult' });
-      }
+    if (lastOfGroup) save(question.groupId);
+  };
+
+  const save = (groupId) => {
+    const g = groupState.current[groupId];
+    if (!g || g.saved) return;
+    g.saved = true;
+    try {
+      recordGroupResult(sim.riwaya, groupId, { correct: !g.wrong, ...(g.wrong || {}) });
+    } catch (e) {
+      recordError(e, { source: 'recordGroupResult' });
     }
+  };
+
+  // En quittant : un groupe déjà raté est enregistré (l'erreur est acquise),
+  // un groupe commencé sans erreur ne l'est pas (il lui manquait des questions).
+  const quit = () => {
+    Object.entries(groupState.current).forEach(([id, g]) => { if (g.wrong) save(id); });
   };
 
   const next = () => {
@@ -92,6 +120,8 @@ const useSimilarQuiz = (route) => {
     picked,
     pick,
     next,
+    quit,
+    started: index > 0 || !!picked,
     done,
     score,
     total: questions?.length ?? 0,

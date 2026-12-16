@@ -154,11 +154,12 @@ const styles = StyleSheet.create({
     gap: wp(8),
   },
   header: { flexDirection: 'row-reverse', alignItems: 'center', gap: wp(8) },
-  // Le titre garde toute sa largeur ; c'est la mention de gauche qui se raccourcit.
-  titleRow: { flexDirection: 'row-reverse', alignItems: 'center', gap: wp(8), flexShrink: 0 },
+  // Le titre prend toute la place restante (flex: 1) : Android mesure mal la largeur du
+  // gras de Readex Pro et coupait le dernier mot quand le titre gardait sa largeur propre.
+  titleRow: { flex: 1, flexDirection: 'row-reverse', alignItems: 'center', gap: wp(8) },
   diamond: { width: wp(7), height: wp(7), backgroundColor: colors.secondary, transform: [{ rotate: '45deg' }] },
-  title: { fontFamily: fonts.uiBold, fontSize: fp(14), color: colors.textPrimary },
-  note: { flex: 1, textAlign: 'left', fontFamily: fonts.ui, fontSize: fp(11), color: colors.slogan },
+  title: { flex: 1, textAlign: 'right', fontFamily: fonts.uiBold, fontSize: fp(14), color: colors.textPrimary },
+  note: { flexShrink: 0, textAlign: 'left', fontFamily: fonts.ui, fontSize: fp(11), color: colors.slogan },
 
   row: {
     backgroundColor: colors.bgLight,
