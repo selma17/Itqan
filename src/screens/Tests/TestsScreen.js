@@ -5,7 +5,7 @@ import colors from '../../styles/homeColors';
 import { Icon } from '../../icones';
 import { wp } from '../../utils/responsive';
 import useTests from './useTests';
-import { TEST_CARDS, CUSTOM_CARD } from './testCards';
+import { TEST_CARDS, CUSTOM_CARD, SIMILAR_CARD } from './testCards';
 import styles, { SELECTED_ICON_COLOR } from './styles';
 
 const Radio = ({ selected }) => (
@@ -52,7 +52,7 @@ const CustomCard = ({ card, selected, onPress }) => (
 
 const TestsScreen = ({ navigation }) => {
   const { riwayaName, selectedRoute, selectRoute, continueToTest, backToMain } = useTests(navigation);
-  const selected = [...TEST_CARDS, CUSTOM_CARD].find(c => c.route === selectedRoute);
+  const selected = [...TEST_CARDS, SIMILAR_CARD, CUSTOM_CARD].find(c => c.route === selectedRoute);
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right', 'bottom']}>
@@ -82,6 +82,11 @@ const TestsScreen = ({ navigation }) => {
                 onPress={() => selectRoute(card.route)}
               />
             ))}
+            <CustomCard
+              card={SIMILAR_CARD}
+              selected={SIMILAR_CARD.route === selectedRoute}
+              onPress={() => selectRoute(SIMILAR_CARD.route)}
+            />
             <CustomCard
               card={CUSTOM_CARD}
               selected={CUSTOM_CARD.route === selectedRoute}

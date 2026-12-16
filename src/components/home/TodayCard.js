@@ -3,6 +3,9 @@ import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import colors from '../../styles/homeColors';
 import fonts from '../../styles/typography';
 import { wp, fp } from '../../utils/responsive';
+import { Icon } from '../../icones';
+
+const FLAME = '#F0A04B';
 
 const Counter = ({ value, label, onPress }) => (
   <TouchableOpacity style={styles.counter} onPress={onPress} activeOpacity={0.8}>
@@ -21,6 +24,7 @@ const TodayCard = ({ mistakesDue, similarDue, streak, onMistakes, onSimilar, onS
         <Text style={styles.label}>مراجعة اليوم</Text>
         {streak > 0 ? (
           <View style={styles.pill}>
+            <Icon name="flame" size={wp(14)} color={FLAME} fill={FLAME} strokeWidth={1.5} />
             <Text style={styles.pillText}>{streak === 1 ? 'يوم واحد' : `${streak} أيام متتالية`}</Text>
           </View>
         ) : null}
@@ -44,7 +48,7 @@ const styles = StyleSheet.create({
   card: { backgroundColor: colors.primary, borderRadius: wp(20), padding: wp(14), gap: wp(10) },
   header: { flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between' },
   label: { fontFamily: fonts.uiMedium, fontSize: fp(15), color: colors.goldButton },
-  pill: { backgroundColor: 'rgba(255,255,255,0.14)', borderRadius: wp(10), paddingHorizontal: wp(10), paddingVertical: wp(2) },
+  pill: { flexDirection: 'row-reverse', alignItems: 'center', gap: wp(4), backgroundColor: 'rgba(255,255,255,0.14)', borderRadius: wp(10), paddingHorizontal: wp(10), paddingVertical: wp(2) },
   pillText: { fontFamily: fonts.ui, fontSize: fp(12), color: colors.textLight },
   counters: { flexDirection: 'row-reverse', gap: wp(8) },
   counter: { flex: 1, backgroundColor: 'rgba(255,255,255,0.10)', borderRadius: wp(14), padding: wp(12) },

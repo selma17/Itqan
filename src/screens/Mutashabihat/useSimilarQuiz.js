@@ -1,7 +1,8 @@
 import { useMemo, useRef, useState } from 'react';
 import useMutashabihat from '../../hooks/useMutashabihat';
 import useScope from '../../hooks/useScope';
-import { buildQuestion, shuffleWithSeed, tailOf } from '../../utils/mutashabihat';
+import { buildQuestion, shuffleWithSeed, tailOf, inScope } from '../../utils/mutashabihat';
+import { pickScopeGroups } from './helpers';
 import { recordGroupResult } from '../../services/similarStore';
 import { toDayKey } from '../../utils/dates';
 import { recordError } from '../../utils/errorReporting';
@@ -31,7 +32,7 @@ const spreadGroups = (qs) => {
 // Un groupe compte comme réussi si toutes ses questions le sont ; le résultat est
 // enregistré dès la dernière question du groupe (quitter en cours garde les groupes finis).
 const useSimilarQuiz = (route) => {
-  const { ids = NO_IDS, mode = 'group' } = route.params || {};
+  const { ids: givenIds = NO_IDS, mode = 'group', auto = false } = route.params || {};
   const sim = useMutashabihat();
   const scope = useScope();
   const today = toDayKey();
@@ -39,6 +40,10 @@ const useSimilarQuiz = (route) => {
   const questions = useMemo(() => {
     if (sim.loading || scope.loading) return null;
     const out = [];
+    // Depuis l'écran des tests : 10 groupes de نطاق حفظي tirés au sort.
+    const ids = auto
+      ? pickScopeGroups(sim.index.groups.filter(g => inScope(g, scope.set, sim.hizbOf)), sim.data.groups, sim.quizzable)
+      : givenIds;
     ids.forEach(id => {
       const group = sim.index.byId[id];
       if (!group) return;
@@ -64,7 +69,7 @@ const useSimilarQuiz = (route) => {
       });
     });
     return spreadGroups(out);
-  }, [sim.loading, scope.loading, ids]);
+  }, [sim.loading, scope.loading, givenIds]);
 
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState(null);

@@ -88,19 +88,19 @@ const MemorizationScopeScreen = ({ navigation }) => {
           </View>
 
           <SegmentedControl options={CATEGORY_OPTIONS} value={category} onChange={setCategory} />
-          <View style={styles.presets}>
+          <View style={styles.parts}>
             {PARTS[category].map(p => {
               const on = partOn(p);
               return (
                 <TouchableOpacity
                   key={p.id}
-                  style={[styles.preset, styles.part, on && styles.presetOn]}
+                  style={[styles.preset, styles.part, { flexBasis: PARTS[category].length > 4 ? '31%' : 0 }, on && styles.presetOn]}
                   onPress={() => togglePart(p)}
                   activeOpacity={0.8}
                   accessibilityRole="checkbox"
                   accessibilityState={{ checked: on }}
                 >
-                  <Text style={[styles.presetText, on && styles.presetTextOn]}>{p.label}</Text>
+                  <Text style={[styles.presetText, on && styles.presetTextOn]} numberOfLines={1} adjustsFontSizeToFit>{p.label}</Text>
                   <Text style={[styles.partSub, on && styles.presetTextOn]}>{`${p.hizbFrom} – ${p.hizbTo}`}</Text>
                 </TouchableOpacity>
               );
@@ -168,7 +168,8 @@ const styles = StyleSheet.create({
   presetText: { fontFamily: fonts.uiMedium, fontSize: fp(12), color: colors.textPrimary },
   presetOn: { backgroundColor: colors.primary, borderColor: colors.primary },
   presetTextOn: { color: colors.textLight },
-  part: { flexGrow: 1, alignItems: 'center', paddingVertical: wp(4), borderRadius: wp(12) },
+  parts: { flexDirection: 'row-reverse', flexWrap: 'wrap', gap: wp(6) },
+  part: { flexGrow: 1, minWidth: 0, paddingHorizontal: wp(6), alignItems: 'center', paddingVertical: wp(4), borderRadius: wp(12) },
   partSub: { fontFamily: fonts.ui, fontSize: fp(10), color: colors.textSecondary },
   grid: { gap: wp(6) },
   gridRow: { flexDirection: 'row-reverse', gap: wp(6) },

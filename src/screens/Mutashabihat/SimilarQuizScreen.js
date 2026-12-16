@@ -31,7 +31,7 @@ const SimilarQuizScreen = ({ navigation, route }) => {
   };
   const quit = () => { setConfirmQuit(false); quiz.quit(); navigation.goBack(); };
   useHardwareBack(onBack);
-  const backLabel = route.params?.from === 'compare' ? 'رجوع إلى المقارنة' : 'رجوع إلى المتشابهات';
+  const backLabel = route.params?.from === 'compare' ? 'رجوع إلى المقارنة' : route.params?.auto ? 'رجوع إلى الاختبارات' : 'رجوع إلى المتشابهات';
 
   if (!quiz.ready) return <LoadingView message="جارٍ التحميل..." />;
   if (quiz.empty) return <LoadingView spinner={false} message="لا توجد أسئلة لهذه المجموعات" />;
