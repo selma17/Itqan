@@ -11,6 +11,8 @@
 //     pairs: { 'آية:récitée>آية:confondue': nombre }  → confusions réelles
 //   } },
 //   notes: { [groupId]: 'ضابطي' },
+//   seen: { groups: { [groupId]: ms }, verses: { 'آية': ms } }  → dernier passage dans le test
+//     des متشابهات (rotation : on pose d'abord ce qui n'a jamais été posé, puis le plus ancien)
 // }
 // Un groupe est « suivi » (dans متشابهاتي) dès qu'il a une entrée.
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -22,13 +24,16 @@ const VERSION = 1;
 const keyFor = (riwaya) => `@itqan_similar_${riwaya}`;
 const NOTE_MAX = 300;
 
-const empty = () => ({ v: VERSION, groups: {}, notes: {} });
+const empty = () => ({ v: VERSION, groups: {}, notes: {}, seen: { groups: {}, verses: {} } });
 
 const sanitize = (data) => {
   const base = empty();
   if (!data || typeof data !== 'object') return base;
   if (data.groups && typeof data.groups === 'object') base.groups = data.groups;
   if (data.notes && typeof data.notes === 'object') base.notes = data.notes;
+  if (data.seen && typeof data.seen === 'object') {
+    base.seen = { groups: data.seen.groups || {}, verses: data.seen.verses || {} };
+  }
   return base;
 };
 
@@ -152,6 +157,17 @@ export const setNote = (riwaya, groupId, text) =>
     if ((d.notes[groupId] || '') === value) return null;
     if (value) d.notes[groupId] = value;
     else delete d.notes[groupId];
+    return d;
+  });
+
+// Test des متشابهات : groupes et آيات posés, dans l'ordre de la séance.
+export const markSeen = (riwaya, items) =>
+  mutate(riwaya, (d) => {
+    const now = Date.now();
+    items.forEach(({ groupId, key }, i) => {
+      d.seen.groups[groupId] = now + i;
+      d.seen.verses[key] = now + i;
+    });
     return d;
   });
 

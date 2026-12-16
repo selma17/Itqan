@@ -16,30 +16,16 @@ import useMutashabihat from '../../hooks/useMutashabihat';
 import useScope from '../../hooks/useScope';
 import { toDayKey } from '../../utils/dates';
 import { showMessage } from '../../utils/notify';
-import { groupRefs, dueLabel, groupStatus, splitGroups, pickScopeGroups } from './helpers';
-import { PARTS, CATEGORY_LABELS } from '../GeneralPartsSelection/partsConfig';
+import { groupRefs, dueLabel, groupStatus, splitGroups, pickScopeGroups, PLACE_OPTIONS, placeRange, ALL } from './helpers';
 
 // Groupes révisés au plus par jour, pour ne pas décourager.
 const DAILY_LIMIT = 10;
-const ALL = 'all';
 const MAX_SURAHS = 4;
 const FILTER_MODES = [
   { value: 'place', label: 'حسب الموضع' },
   { value: 'surahs', label: 'بين السور' },
 ];
 
-// Filtre « الموضع » de l'onglet الكل : tout le Coran, une partie (ربع، نصف…) ou un حزب.
-const PLACE_OPTIONS = [
-  { value: ALL, label: 'كل القرآن' },
-  ...Object.keys(PARTS).flatMap(cat => PARTS[cat].map(p => ({
-    value: `${cat}:${p.id}`,
-    label: p.label,
-    sub: `${CATEGORY_LABELS[cat]} · الأحزاب ${p.hizbFrom}–${p.hizbTo}`,
-    range: [p.hizbFrom, p.hizbTo],
-  }))),
-  ...Array.from({ length: 60 }, (_, i) => ({ value: `h:${i + 1}`, label: `الحزب ${i + 1}`, range: [i + 1, i + 1] })),
-];
-const placeRange = (value) => PLACE_OPTIONS.find(o => o.value === value)?.range ?? null;
 
 const scopeLabel = (hizbs) => {
   if (!hizbs.length) return 'لم تحدّده بعد';

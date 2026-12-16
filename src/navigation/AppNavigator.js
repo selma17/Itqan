@@ -22,6 +22,7 @@ import StatsScreen from '../screens/Stats';
 import MutashabihatScreen from '../screens/Mutashabihat';
 import CompareScreen from '../screens/Mutashabihat/CompareScreen';
 import SimilarQuizScreen from '../screens/Mutashabihat/SimilarQuizScreen';
+import { SimilarTestSetupScreen, SimilarTestScreen } from '../screens/SimilarTest';
 import MemorizationScopeScreen from '../screens/MemorizationScope';
 const Stack = createNativeStackNavigator();
 
@@ -122,6 +123,8 @@ const AppNavigator = () => {
       <Stack.Screen name="Mutashabihat" component={MutashabihatScreen} options={{ title: 'المتشابهات' }} />
       <Stack.Screen name="SimilarCompare" component={CompareScreen} options={{ title: 'المقارنة' }} />
       <Stack.Screen name="SimilarQuiz" component={SimilarQuizScreen} options={{ title: 'اختبار المتشابهات' }} />
+      <Stack.Screen name="SimilarTestSetup" component={SimilarTestSetupScreen} options={{ title: 'اختبار المتشابهات' }} />
+      <Stack.Screen name="SimilarTest" component={SimilarTestScreen} options={{ title: 'اختبار المتشابهات' }} />
       <Stack.Screen name="MemorizationScope" component={MemorizationScopeScreen} options={{ title: 'نطاق حفظي' }} />
         
       </Stack.Navigator>

@@ -36,6 +36,8 @@ const useSimilarQuiz = (route) => {
   const sim = useMutashabihat();
   const scope = useScope();
   const today = toDayKey();
+  // Ordre des choix tiré à chaque séance (et non plus fixe pour la journée).
+  const sessionSeed = useRef(String(Date.now())).current;
 
   const questions = useMemo(() => {
     if (sim.loading || scope.loading) return null;
@@ -64,7 +66,7 @@ const useSimilarQuiz = (route) => {
           s: t.s,
           a: t.a,
           prev: q.mode === 'next' && prevText ? tailOf(prevText, 8) : null,
-          choices: shuffleWithSeed(q.choices, `${today}|${q.key}`),
+          choices: shuffleWithSeed(q.choices, `${sessionSeed}|${q.key}`),
         });
       });
     });

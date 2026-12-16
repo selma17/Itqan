@@ -1,3 +1,4 @@
+import { PARTS, CATEGORY_LABELS } from '../GeneralPartsSelection/partsConfig';
 import { diffDays } from '../../utils/dates';
 import { isGroupDue } from '../../services/similarStore';
 import { inScope } from '../../utils/mutashabihat';
@@ -55,3 +56,26 @@ export const pickScopeGroups = (groups, tracked, quizzable, n = 10) => {
   }
   return copy.slice(0, n).map(g => g.id);
 };
+
+export const ALL = 'all';
+
+// Filtre « الموضع » de l'onglet الكل : tout le Coran, une partie (ربع، نصف…) ou un حزب.
+export const PLACE_OPTIONS = [
+  { value: ALL, label: 'كل القرآن' },
+  ...Object.keys(PARTS).flatMap(cat => PARTS[cat].map(p => ({
+    value: `${cat}:${p.id}`,
+    label: p.label,
+    sub: `${CATEGORY_LABELS[cat]} · الأحزاب ${p.hizbFrom}–${p.hizbTo}`,
+    range: [p.hizbFrom, p.hizbTo],
+  }))),
+  ...Array.from({ length: 60 }, (_, i) => ({ value: `h:${i + 1}`, label: `الحزب ${i + 1}`, range: [i + 1, i + 1] })),
+];
+export const placeRange = (value) => PLACE_OPTIONS.find(o => o.value === value)?.range ?? null;
+
+// Groupes qui relient au moins deux des سور choisies.
+export const linksSurahs = (group, surahs) =>
+  new Set(group.verses.filter(v => surahs.includes(v.s)).map(v => v.s)).size >= 2;
+
+// Groupes ayant au moins une آية dans les أحزاب [from, to].
+export const inRange = (group, range, hizbOf) =>
+  group.verses.some(v => { const h = hizbOf(v.key); return h >= range[0] && h <= range[1]; });
