@@ -75,13 +75,14 @@ const Mosque = ({ color }) => (
   </>
 );
 
-const TodaySky = ({ kind = 'night' }) => {
+// compact : carte basse (rien à réviser) → on garde le milieu du dessin (coupole, minarets).
+const TodaySky = ({ kind = 'night', compact = false }) => {
   const s = SKIES[kind] || SKIES.night;
   return (
     // Svg en 100 % dans une vue plein cadre : sans largeur/hauteur explicites, il garde
     // la taille du viewBox et laisse une bande non peinte à droite et en bas.
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
-    <Svg width="100%" height="100%" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice">
+    <Svg width="100%" height="100%" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio={compact ? 'xMidYMid slice' : 'xMidYMax slice'}>
       <Defs>
         <LinearGradient id="tsSky" x1="0" y1="0" x2="0" y2="1">
           <Stop offset="0" stopColor={s.stops[0]} />
