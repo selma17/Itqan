@@ -6,9 +6,12 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import colors from '../styles/colors';
+import { CONTENT_MAX_WIDTH } from '../utils/responsive';
 
 const { width } = Dimensions.get('window');
-const SCREEN_W = width - 32;
+// Colonne plafonnée et centrée : sur tablette, les captures restent à taille de téléphone.
+const SCREEN_W = Math.min(width, CONTENT_MAX_WIDTH) - 32;
+const SHOT_W = Math.min(SCREEN_W - 28, 380);
 
 // ─── Données des sections ──────────────────────────────────────────
 const SECTIONS = [
@@ -431,7 +434,7 @@ const styles = StyleSheet.create({
   },
 
   scroll: { flex: 1 },
-  scrollContent: { padding: 16, paddingBottom: 40 },
+  scrollContent: { padding: 16, paddingBottom: 40, width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center' },
 
   welcomeCard: {
     backgroundColor: colors.secondaryLight, borderRadius: 18,
@@ -501,13 +504,15 @@ const styles = StyleSheet.create({
 
   screenshotWrap: {
     position: 'relative', alignItems: 'center',
+    // Largeur de la capture : les repères (en %) restent alignés sur l'image.
+    width: SHOT_W + 2, alignSelf: 'center',
     borderRadius: 14, overflow: 'hidden',
     borderWidth: 1, borderColor: colors.secondary,
     backgroundColor: colors.bgWhite, marginBottom: 12,
   },
   screenshot: {
-    width: SCREEN_W - 28,
-    height: (SCREEN_W - 28) * 1.8,
+    width: SHOT_W,
+    height: SHOT_W * 1.8,
   },
 
   annotationDot: {

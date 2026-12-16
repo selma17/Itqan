@@ -1,7 +1,7 @@
 import React, { useState, useRef, useCallback, useMemo, useEffect } from 'react';
 import {
   View, Text, StyleSheet, TouchableOpacity,
-  FlatList, Modal, TextInput, Dimensions,
+  FlatList, Modal, TextInput, useWindowDimensions,
   StatusBar, Animated, TouchableWithoutFeedback,
   Image, ScrollView,
 } from 'react-native';
@@ -12,7 +12,6 @@ import navIndex from '../data/quranIndex.json';
 import { useQuran } from '../context/QuranContext';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const { width: SCREEN_W, height: SCREEN_H } = Dimensions.get('window');
 
 const C = {
   bg:          colors.bgLight,
@@ -53,7 +52,8 @@ const getFirstVerseOfJuz = (juzNum, data) => {
 };
 
 // ── Page du Mushaf ──
-const MushafPage = React.memo(({ pageNum, onTap, bookmarks, fontsLoaded }) => {
+// size : { width, height } de la fenêtre, lue en direct (rotation, tablette, écran partagé).
+const MushafPage = React.memo(({ pageNum, onTap, bookmarks, fontsLoaded, size }) => {
   const image      = useMemo(() => quranImages[pageNum] || quranImages[String(pageNum)] || null, [pageNum]);
   const surahName  = useMemo(() => getSurahName(pageNum), [pageNum]);
   const hizbNum    = useMemo(() => getHizbNum(pageNum),   [pageNum]);
@@ -63,11 +63,11 @@ const MushafPage = React.memo(({ pageNum, onTap, bookmarks, fontsLoaded }) => {
 
   return (
     <TouchableWithoutFeedback onPress={onTap}>
-      <View style={styles.pageContainer}>
+      <View style={[styles.pageContainer, size]}>
         {image ? (
           <Image
             source={image}
-            style={[styles.pageImage, isSpecial && styles.pageImageSpecial]}
+            style={[size, isSpecial && { marginTop: size.height * 0.12, height: size.height * 0.88 }]}
             resizeMode="contain"
             // Android : l'image est décodée à la taille de l'écran et non en
             // 1024x819 RGBA complet, ce qui réduit fortement la mémoire en feuilletant.
@@ -333,6 +333,8 @@ const QuranReadingScreen = ({ navigation }) => {
   // Les polices sont chargées une seule fois dans App.js.
   const fontsLoaded = true;
 
+  const { width: winW, height: winH }   = useWindowDimensions();
+  const pageSize                        = useMemo(() => ({ width: winW, height: winH }), [winW, winH]);
   const flatListRef                     = useRef(null);
   const [currentPage, setCurrentPage]   = useState(1);
   const [navVisible, setNavVisible]     = useState(false);
@@ -464,13 +466,24 @@ const QuranReadingScreen = ({ navigation }) => {
       onTap={toggleUI}
       bookmarks={bookmarks}
       fontsLoaded={fontsLoaded}
+      size={pageSize}
     />
-  ), [toggleUI, bookmarks, fontsLoaded]);
+  ), [toggleUI, bookmarks, fontsLoaded, pageSize]);
 
   const keyExtractor  = useCallback((item) => String(item), []);
   const getItemLayout = useCallback((_, index) => ({
-    length: SCREEN_W, offset: SCREEN_W * index, index,
-  }), []);
+    length: winW, offset: winW * index, index,
+  }), [winW]);
+
+  // Taille de fenêtre changée (rotation, écran partagé) : rester sur la même page.
+  const pageRef = useRef(currentPage);
+  pageRef.current = currentPage;
+  const lastW = useRef(winW);
+  useEffect(() => {
+    if (lastW.current === winW) return;
+    lastW.current = winW;
+    flatListRef.current?.scrollToIndex({ index: pageRef.current - 1, animated: false });
+  }, [winW]);
 
   return (
     <View style={styles.screen}>
@@ -572,19 +585,9 @@ const styles = StyleSheet.create({
 
   // ── Page ──
   pageContainer: {
-    width: SCREEN_W,
-    height: SCREEN_H,
     backgroundColor: '#f5f0e8',
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  pageImage: {
-    width: SCREEN_W,
-    height: SCREEN_H,
-  },
-  pageImageSpecial: {
-    marginTop: SCREEN_H * 0.12,
-    height: SCREEN_H * 0.88,
   },
 
   // ── Page non disponible ──
@@ -737,7 +740,7 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 20,
     borderTopWidth: 2,
     borderTopColor: C.gold,
-    height: SCREEN_H * 0.75,
+    height: '75%',
     paddingBottom: 20,
   },
   panelHandle: {
@@ -766,8 +769,8 @@ const styles = StyleSheet.create({
   panelTabActive:     { borderBottomColor: C.primary },
   panelTabText:       { fontFamily: FONT_UI, fontSize: 15, color: C.textMuted },
   panelTabTextActive: { color: C.primary, fontWeight: '700' },
-  panelContent: { 
-    height: SCREEN_H * 0.5, 
+  panelContent: {
+    flex: 1,
     paddingHorizontal: 12 
   },
 

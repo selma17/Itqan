@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import colors from '../../styles/homeColors';
 import fonts from '../../styles/typography';
 import { Icon } from '../../icones';
-import { wp, fp } from '../../utils/responsive';
+import { wp, fp, CONTENT_MAX_WIDTH } from '../../utils/responsive';
 import { FAULT_TYPES } from '../../constants/faultTypes';
 
 const GOLD_BORDER = '#E3D193';
@@ -150,6 +150,8 @@ const styles = StyleSheet.create({
   overlay: { flex: 1, backgroundColor: 'rgba(20, 40, 28, 0.45)', justifyContent: 'flex-end' },
   sheet: {
     backgroundColor: '#FFFDF6',
+    // Tablette : feuille centrée, pas plus large que la colonne de contenu.
+    width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center',
     borderTopLeftRadius: wp(24),
     borderTopRightRadius: wp(24),
     paddingTop: wp(10),

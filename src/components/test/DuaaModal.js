@@ -46,6 +46,7 @@ const styles = StyleSheet.create({
   overlay: { flex: 1, backgroundColor: 'rgba(20, 40, 28, 0.55)', justifyContent: 'center', paddingHorizontal: wp(24) },
   card: {
     backgroundColor: '#FFFDF7',
+    width: '100%', maxWidth: 520, alignSelf: 'center',
     borderRadius: wp(26),
     borderWidth: 1.2,
     borderColor: '#D9BE6A',
