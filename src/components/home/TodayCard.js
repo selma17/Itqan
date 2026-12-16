@@ -76,7 +76,8 @@ const styles = StyleSheet.create({
   totalRow: { flexDirection: 'row-reverse', alignItems: 'baseline', gap: wp(8), marginTop: wp(2) },
   total: { fontFamily: fonts.uiBold, fontSize: fp(44), lineHeight: fp(56), color: colors.textLight },
   totalLabel: { fontFamily: fonts.uiMedium, fontSize: fp(16), color: colors.textLight },
-  details: { flexDirection: 'row-reverse', flexWrap: 'wrap', gap: wp(6), maxWidth: '62%' },
+  // maxWidth laisse la mosquée visible ; alignSelf colle le bloc à droite (sinon il part à gauche).
+  details: { flexDirection: 'row-reverse', flexWrap: 'wrap', gap: wp(6), maxWidth: '62%', alignSelf: 'flex-end' },
   detail: { fontFamily: fonts.ui, fontSize: fp(13), lineHeight: fp(22), color: '#E4EEE7' },
   done: {
     textAlign: 'right',
@@ -86,6 +87,7 @@ const styles = StyleSheet.create({
     color: colors.textLight,
     marginTop: wp(10),
     maxWidth: '62%',
+    alignSelf: 'flex-end',
   },
   bar: {
     marginTop: 'auto',
