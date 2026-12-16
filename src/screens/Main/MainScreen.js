@@ -41,7 +41,7 @@ const MainScreen = ({ navigation }) => {
 
   // Un seul bouton : d'abord les fautes, puis les متشابهات au retour.
   const startToday = () => {
-    if (due > 0) navigation.navigate('Review', { keys: dueMistakes.map(m => m.key), mode: 'due' });
+    if (due > 0) navigation.navigate('Review', { keys: dueMistakes.map(m => m.key), mode: 'due', nextSimilar: similarDueIds.slice(0, 10) });
     else if (similarDue > 0) navigation.navigate('SimilarQuiz', { ids: similarDueIds.slice(0, 10), mode: 'due' });
   };
 
