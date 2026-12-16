@@ -6,7 +6,6 @@ import MainScreen from '../screens/Main';
 import SurahSelectionScreen from '../screens/SurahSelection';
 import PageSelectionScreen from '../screens/PageSelection';
 import HizbSelectionScreen from '../screens/HizbSelection';
-import DuaaScreen from '../screens/DuaaScreen';
 import TestScreen from '../screens/Test';
 import ResultsScreen from '../screens/Results';
 import CustomResultsScreen from '../screens/CustomResults';
@@ -61,12 +60,7 @@ const AppNavigator = () => {
           options={{ title: 'اختيار السورة' }}
         />
         
-        <Stack.Screen 
-          name="Duaa" 
-          component={DuaaScreen}
-          options={{ title: 'دعاء' }}
-        />
-        
+                
         <Stack.Screen 
           name="Test" 
           component={TestScreen}

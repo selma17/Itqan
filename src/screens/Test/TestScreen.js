@@ -1,12 +1,17 @@
-import React from 'react';
+import React, { useState } from 'react';
 import TestScreenLayout from '../../components/test/TestScreenLayout';
 import ChoiceModal from '../../components/test/ChoiceModal';
 import LoadingView from '../../components/LoadingView';
 import MistakeSheet from '../../components/test/MistakeSheet';
 import useMistakeCapture from '../../hooks/useMistakeCapture';
 import useTestSession from './useTestSession';
+import DuaaModal from '../../components/test/DuaaModal';
+import { testScopeText, testFormatText } from '../../utils/testSummary';
+import { useQuran } from '../../context/QuranContext';
 
 const TestScreen = ({ navigation, route }) => {
+  const [started, setStarted] = useState(false);
+  const { quranData } = useQuran();
   const session = useTestSession(navigation, route);
   const { currentVerse } = session;
   // Enregistrement des réponses (statistiques, أخطاؤك) autour des actions du test.
@@ -76,6 +81,13 @@ const TestScreen = ({ navigation, route }) => {
         onQuit: session.openQuit,
       }}
     >
+      <DuaaModal
+        visible={!started}
+        scopeText={testScopeText(route.params, quranData)}
+        formatText={testFormatText(route.params)}
+        onStart={() => setStarted(true)}
+        onCancel={() => navigation.goBack()}
+      />
       <ChoiceModal {...quitModalProps} />
       <ChoiceModal {...session.noticeProps} />
       <MistakeSheet {...capture.sheetProps} />

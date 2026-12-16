@@ -7,7 +7,8 @@ import useNoticeModal from '../../hooks/useNoticeModal';
 import { buildCustomQuestions } from '../../utils/questionGenerator';
 import { getCustomTestVerses } from '../../utils/verses';
 
-const useCustomTestSession = (navigation, route) => {
+// started : faux tant que la carte du دعاء est affichée (le chronomètre attend).
+const useCustomTestSession = (navigation, route, started = true) => {
   const { quranData } = useQuran();
   const params = route.params;
   const {
@@ -15,7 +16,7 @@ const useCustomTestSession = (navigation, route) => {
     questionCount, mode, versesToRead, showSurahName = true,
   } = params;
 
-  const { elapsed, stop: stopTimer } = useElapsedTimer();
+  const { elapsed, stop: stopTimer } = useElapsedTimer(started);
   const verseFontSize = useVerseFontSize();
   const { notice, confirm, modalProps: noticeProps } = useNoticeModal();
 

@@ -39,7 +39,7 @@ const usePageSelection = (navigation) => {
     }
     if (!form.validateQuestionCount()) return;
 
-    navigation.navigate('Duaa', {
+    navigation.navigate('Test', {
       testType: 'pages',
       pageFrom: from,
       pageTo: to,

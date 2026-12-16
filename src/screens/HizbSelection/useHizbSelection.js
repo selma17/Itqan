@@ -35,7 +35,7 @@ const useHizbSelection = (navigation) => {
     }
     if (!form.validateQuestionCount()) return;
 
-    navigation.navigate('Duaa', {
+    navigation.navigate('Test', {
       testType: 'Hizb',
       hizbNumber: selectedHizb,
       ...form.getCommonParams(),

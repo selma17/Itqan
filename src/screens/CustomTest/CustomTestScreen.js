@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import colors from '../../styles/homeColors';
 import fonts from '../../styles/typography';
@@ -10,6 +10,9 @@ import { formatTimer } from '../../utils/format';
 import MistakeSheet from '../../components/test/MistakeSheet';
 import useMistakeCapture from '../../hooks/useMistakeCapture';
 import useCustomTestSession from './useCustomTestSession';
+import DuaaModal from '../../components/test/DuaaModal';
+import { testScopeText, testFormatText } from '../../utils/testSummary';
+import { useQuran } from '../../context/QuranContext';
 
 const TimerChip = ({ seconds }) => (
   <View style={styles.timer}>
@@ -18,7 +21,9 @@ const TimerChip = ({ seconds }) => (
 );
 
 const CustomTestScreen = ({ navigation, route }) => {
-  const session = useCustomTestSession(navigation, route);
+  const [started, setStarted] = useState(false);
+  const { quranData } = useQuran();
+  const session = useCustomTestSession(navigation, route, started);
   const { currentVerse, isCompleted } = session;
   // Enregistrement des réponses (statistiques, أخطاؤك) autour des actions du test.
   // Le panneau du type de faute remplace la confirmation « هل نسيت هذا الموضع ؟ » ;
@@ -71,6 +76,13 @@ const CustomTestScreen = ({ navigation, route }) => {
           { label: 'متابعة', variant: 'primary', onPress: () => session.setShowQuitModal(false) },
           { label: 'إنهاء', variant: 'secondary', onPress: session.quit },
         ]}
+      />
+      <DuaaModal
+        visible={!started}
+        scopeText={testScopeText(route.params, quranData)}
+        formatText={testFormatText(route.params)}
+        onStart={() => setStarted(true)}
+        onCancel={() => navigation.goBack()}
       />
       <ChoiceModal {...session.noticeProps} />
       <ChoiceModal {...capture.confirmProps} />

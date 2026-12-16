@@ -44,7 +44,7 @@ const useGeneralPartsSelection = (navigation) => {
     }
     if (!form.validateQuestionCount()) return;
 
-    navigation.navigate('Duaa', {
+    navigation.navigate('Test', {
       testType: 'GeneralPart',
       partLabel: selectedPart.label,
       hizbFrom: selectedPart.hizbFrom,
