@@ -19,6 +19,8 @@ import useProgress from '../../hooks/useProgress';
 import { removeMistake } from '../../services/progressStore';
 import { splitMistakes } from '../../utils/progressStats';
 import { diffDays, toDayKey } from '../../utils/dates';
+import { paceText } from '../../utils/spacedRepetition';
+import { getReviewPace } from '../../services/reviewPace';
 import { getMutashabihatIndex } from '../../hooks/useMutashabihat';
 
 const ALL_SURAHS = 0;
@@ -113,7 +115,7 @@ const EmptyState = ({ tab, hasAny, onStart, filtered }) => {
     : tab === 'due'
       ? 'لا توجد آيات للمراجعة اليوم. أحسنت!'
       : tab === 'mastered'
-        ? 'لم تتقن أي آية بعد. كل آية تحتاج ٦ مراجعات صحيحة خلال أسبوعين.'
+        ? `لم تتقن أي آية بعد. كل آية تحتاج ${paceText(getReviewPace())}.`
         : 'لا توجد آيات.';
   const text = hasAny && filtered ? 'لا توجد آيات من هذه السورة هنا.' : message;
   return (

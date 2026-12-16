@@ -17,7 +17,8 @@
 // Un groupe est « suivi » (dans متشابهاتي) dès qu'il a une entrée.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { addDays, toDayKey } from '../utils/dates';
-import { applyCorrect, isDue, REVIEW_INTERVALS } from '../utils/spacedRepetition';
+import { applyCorrect, isDue, reviewIntervals } from '../utils/spacedRepetition';
+import { loadReviewPace } from './reviewPace';
 import { recordError } from '../utils/errorReporting';
 
 const VERSION = 1;
@@ -47,6 +48,7 @@ export const subscribeSimilar = (fn) => {
 };
 
 export const loadSimilar = async (riwaya) => {
+  await loadReviewPace();
   if (cache[riwaya]) return cache[riwaya];
   let data = null;
   try {
@@ -88,7 +90,7 @@ const applyConfusion = (entry, today, from, to) => {
   return {
     ...(entry || {}),
     step: 0,
-    due: addDays(today, REVIEW_INTERVALS[0]),
+    due: addDays(today, reviewIntervals()[0]),
     mastered: false,
     wrongCount: (entry?.wrongCount ?? 0) + 1,
     firstAt: entry?.firstAt ?? today,

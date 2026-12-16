@@ -13,6 +13,9 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { STORAGE_KEYS } from '../services/storage';
 import useAskFaultType from '../hooks/useAskFaultType';
+import useReviewPace from '../hooks/useReviewPace';
+import SegmentedControl from '../components/shared/SegmentedControl';
+import { REVIEW_PACES, paceText } from '../utils/spacedRepetition';
 import useScope from '../hooks/useScope';
 import fonts from '../styles/typography';
 import FormHeader from '../components/shared/FormHeader';
@@ -37,6 +40,7 @@ const SettingsScreen = ({ navigation }) => {
   const [fontStep, setFontStep] = useState(1);
   const [savedFontStep, setSavedFontStep] = useState(1);
   const [askFaultType, setAskFaultType] = useAskFaultType();
+  const [reviewPace, setReviewPace] = useReviewPace();
   const scope = useScope();
 
   // ── Riwaya state ──
@@ -204,6 +208,17 @@ const SettingsScreen = ({ navigation }) => {
               />
             </View>
           </FormCard>
+          <FormCard style={styles.paceCard}>
+            <Text style={styles.switchLabel}>وتيرة المراجعة</Text>
+            <SegmentedControl
+              options={PACE_OPTIONS}
+              value={reviewPace}
+              onChange={setReviewPace}
+            />
+            <Text style={styles.switchHint}>
+              {`تصبح الآية متقنة بعد ${paceText(reviewPace)}`}
+            </Text>
+          </FormCard>
         </SettingsSection>
 
         {/* ══ RIWAYA ══ */}
@@ -282,11 +297,15 @@ const styles = StyleSheet.create({
   content: { padding: wp(16), paddingBottom: wp(32), gap: wp(14) },
   rowsCard: { padding: 0, overflow: 'hidden' },
   switchCard: { paddingVertical: wp(8) },
+  paceCard: { paddingVertical: wp(10), gap: wp(8) },
   switchRow: { flexDirection: 'row-reverse', alignItems: 'center', gap: wp(10) },
   switchTexts: { flex: 1 },
   switchRtl: { transform: [{ scaleX: -1 }] },
   switchLabel: { textAlign: 'right', fontFamily: fonts.uiMedium, fontSize: fp(13), color: homeColors.textPrimary },
   switchHint: { textAlign: 'right', fontFamily: fonts.ui, fontSize: fp(11), color: homeColors.textSecondary },
 });
+
+// وتيرة المراجعة, de la plus rapide à la plus solide.
+const PACE_OPTIONS = Object.entries(REVIEW_PACES).map(([value, p]) => ({ value, label: p.label }));
 
 export default SettingsScreen;

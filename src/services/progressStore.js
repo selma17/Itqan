@@ -20,6 +20,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { toDayKey } from '../utils/dates';
 import { applyCorrect, applyWrong } from '../utils/spacedRepetition';
 import { recordError } from '../utils/errorReporting';
+import { loadReviewPace } from './reviewPace';
 
 const VERSION = 1;
 const keyFor = (riwaya) => `@itqan_progress_${riwaya}`;
@@ -48,6 +49,7 @@ export const subscribeProgress = (fn) => {
 };
 
 export const loadProgress = async (riwaya) => {
+  await loadReviewPace();
   if (cache[riwaya]) return cache[riwaya];
   let data = null;
   try {
