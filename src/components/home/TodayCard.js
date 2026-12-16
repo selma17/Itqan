@@ -48,7 +48,6 @@ const TodayCard = ({ mistakesDue, similarDue, streak, onMistakes, onSimilar, onS
             <Text style={styles.detail}>{`${mistakesDue} من أخطائك`}</Text>
           </TouchableOpacity>
         ) : null}
-        {mistakesDue > 0 && similarDue > 0 ? <Text style={styles.detail}>·</Text> : null}
         {similarDue > 0 ? (
           <TouchableOpacity onPress={onSimilar} hitSlop={8} activeOpacity={0.7}>
             <Text style={styles.detail}>
@@ -90,8 +89,9 @@ const styles = StyleSheet.create({
   total: { fontFamily: fonts.uiBold, fontSize: fp(44), lineHeight: fp(56), color: colors.textLight },
   totalLabel: { fontFamily: fonts.uiMedium, fontSize: fp(16), color: colors.textLight },
   // maxWidth laisse la mosquée visible ; alignSelf colle le bloc à droite (sinon il part à gauche).
-  details: { flexDirection: 'row-reverse', flexWrap: 'wrap', gap: wp(6), maxWidth: '62%', alignSelf: 'flex-end' },
-  detail: { fontFamily: fonts.ui, fontSize: fp(13), lineHeight: fp(22), color: '#E4EEE7' },
+  // Une ligne par type, serrées l'une contre l'autre.
+  details: { alignItems: 'flex-end', maxWidth: '62%', alignSelf: 'flex-end' },
+  detail: { textAlign: 'right', fontFamily: fonts.ui, fontSize: fp(13), lineHeight: fp(19), color: '#E4EEE7' },
   done: {
     textAlign: 'right',
     fontFamily: fonts.uiMedium,
