@@ -9,6 +9,7 @@ import ScoreBar from './ScoreBar';
 import QuestionCard from './QuestionCard';
 import TestActions from './TestActions';
 import useHardwareBack from '../../hooks/useHardwareBack';
+import WideBackdrop from '../shared/WideBackdrop';
 
 // Barre de progression dorée du header : progress = { current, total }.
 const HeaderProgress = ({ current, total }) => (
@@ -38,6 +39,7 @@ const TestScreenLayout = ({
   useHardwareBack(onBack);
   return (
     <SafeAreaView style={styles.container} edges={['left', 'right']}>
+      <WideBackdrop />
       <StatusBar barStyle="light-content" backgroundColor={colors.primaryDark} />
       <View style={styles.column}>
         <FormHeader title={title} onBack={onBack} rightSlot={headerRight}>

@@ -18,6 +18,7 @@ import { splitMistakes } from '../../utils/progressStats';
 import useStatistics from '../../hooks/useStatistics';
 import useMutashabihat from '../../hooks/useMutashabihat';
 import { isGroupDue } from '../../services/similarStore';
+import WideBackdrop from '../../components/shared/WideBackdrop';
 
 const MainScreen = ({ navigation }) => {
   const main = useMainScreen(navigation);
@@ -47,6 +48,7 @@ const MainScreen = ({ navigation }) => {
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
+      <WideBackdrop />
       <StatusBar barStyle="dark-content" backgroundColor={colors.bgLight} />
 
       <ScrollView

@@ -17,6 +17,7 @@ import { showMessage } from '../../utils/notify';
 import { PLACE_OPTIONS } from '../Mutashabihat/helpers';
 import { testGroups } from './testFilter';
 import { TEST_SIZE } from './pickTest';
+import WideBackdrop from '../../components/shared/WideBackdrop';
 
 const KINDS = [
   { value: 'scope', label: 'نطاق حفظي' },
@@ -57,6 +58,7 @@ const SimilarTestSetupScreen = ({ navigation }) => {
 
   return (
     <SafeAreaView style={styles.container} edges={['left', 'right', 'bottom']}>
+      <WideBackdrop />
       <StatusBar barStyle="light-content" backgroundColor={colors.primaryDark} />
       <View style={styles.column}>
         <FormHeader

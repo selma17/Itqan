@@ -22,6 +22,7 @@ import { diffDays, toDayKey } from '../../utils/dates';
 import { paceText } from '../../utils/spacedRepetition';
 import { getReviewPace } from '../../services/reviewPace';
 import { getMutashabihatIndex } from '../../hooks/useMutashabihat';
+import WideBackdrop from '../../components/shared/WideBackdrop';
 
 const ALL_SURAHS = 0;
 
@@ -189,6 +190,7 @@ const MistakesScreen = ({ navigation }) => {
 
   return (
     <SafeAreaView style={styles.container} edges={['left', 'right']}>
+      <WideBackdrop />
       <StatusBar barStyle="light-content" backgroundColor={colors.primaryDark} />
       <View style={styles.column}>
         <FormHeader

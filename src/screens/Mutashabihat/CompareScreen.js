@@ -17,6 +17,7 @@ import { setNote, toggleStar } from '../../services/similarStore';
 import { showMessage } from '../../utils/notify';
 import { toDayKey } from '../../utils/dates';
 import { groupRefs, dueLabel } from './helpers';
+import WideBackdrop from '../../components/shared/WideBackdrop';
 
 // Formulaire de signalement d'erreur (le même que « الإبلاغ عن خطأ » de l'accueil).
 const REPORT_URL = 'https://forms.gle/SFbAtd3WfLc2gCJDA';
@@ -83,6 +84,7 @@ const CompareScreen = ({ navigation, route }) => {
 
   return (
     <SafeAreaView style={styles.container} edges={['left', 'right', 'bottom']}>
+      <WideBackdrop />
       <StatusBar barStyle="light-content" backgroundColor={colors.primaryDark} />
       <View style={styles.column}>
         <FormHeader

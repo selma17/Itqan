@@ -7,7 +7,8 @@ const useReviewPace = () => {
 
   useEffect(() => {
     let alive = true;
-    loadReviewPace().then(v => { if (alive) setPace(v); });
+    // Lire la valeur courante, pas celle du premier chargement (sinon on revoit l'ancienne après un changement).
+    loadReviewPace().then(() => { if (alive) setPace(getReviewPace()); });
     return () => { alive = false; };
   }, []);
 

@@ -32,7 +32,7 @@ const DuaaCard = ({ duaa, copied, onNext, onCopy, onShare }) => (
       </View>
       <TouchableOpacity style={styles.nextButton} onPress={onNext} activeOpacity={0.7}>
         <Icon name="rotate-cw" size={wp(14)} color={colors.textSecondary} />
-        <Text style={styles.nextText}>دعاء آخر</Text>
+        <Text style={styles.nextText}>دعاء جديد</Text>
       </TouchableOpacity>
     </View>
 
