@@ -113,7 +113,7 @@ const SimilarTestScreen = ({ navigation, route }) => {
               </View>
             ))}
             <TouchableOpacity style={styles.primary} onPress={() => navigation.replace('SimilarTest', params)} activeOpacity={0.85}>
-              <Text style={styles.primaryText}>اختبار آخر</Text>
+              <Text style={styles.primaryText}>اختبار جديد</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.secondary} onPress={() => navigation.goBack()} activeOpacity={0.8}>
               <Text style={styles.secondaryText}>رجوع</Text>
