@@ -13,6 +13,7 @@ import { showMessage } from '../../utils/notify';
 import SegmentedControl from '../../components/shared/SegmentedControl';
 import { PARTS, CATEGORY_OPTIONS } from '../GeneralPartsSelection/partsConfig';
 import { RIWAYAT } from '../../data/riwayat';
+import WideBackdrop from '../../components/shared/WideBackdrop';
 
 const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
@@ -74,6 +75,7 @@ const MemorizationScopeScreen = ({ navigation }) => {
 
   return (
     <SafeAreaView style={styles.container} edges={['left', 'right', 'bottom']}>
+      <WideBackdrop />
       <StatusBar barStyle="light-content" backgroundColor={colors.primaryDark} />
       <View style={styles.column}>
         <FormHeader title="نطاق حفظي" subtitle={`رواية ${RIWAYAT[scope.riwaya]?.nameAr ?? ''} · اختر ما تحفظه`} onBack={() => navigation.goBack()} />

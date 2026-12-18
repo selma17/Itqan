@@ -17,6 +17,7 @@ import { recordAnswer } from '../../services/progressStore';
 import { recordError } from '../../utils/errorReporting';
 import { testGroups } from './testFilter';
 import { pickTest } from './pickTest';
+import WideBackdrop from '../../components/shared/WideBackdrop';
 
 const GOLD_BORDER = '#E3D193';
 
@@ -91,6 +92,7 @@ const SimilarTestScreen = ({ navigation, route }) => {
   if (done) {
     return (
       <SafeAreaView style={styles.container} edges={['left', 'right', 'bottom']}>
+        <WideBackdrop />
         <StatusBar barStyle="light-content" backgroundColor={colors.primaryDark} />
         <View style={styles.column}>
           <FormHeader title="نتيجة الاختبار" onBack={() => navigation.goBack()} />
@@ -131,6 +133,7 @@ const SimilarTestScreen = ({ navigation, route }) => {
 
   return (
     <SafeAreaView style={styles.container} edges={['left', 'right', 'bottom']}>
+      <WideBackdrop />
       <StatusBar barStyle="light-content" backgroundColor={colors.primaryDark} />
       <View style={styles.column}>
         <FormHeader title="اختبار المتشابهات" subtitle={`السؤال ${index + 1} من ${questions.length}`} onBack={onBack}>

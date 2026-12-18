@@ -17,6 +17,7 @@ import useScope from '../../hooks/useScope';
 import { toDayKey } from '../../utils/dates';
 import { showMessage } from '../../utils/notify';
 import { groupRefs, dueLabel, groupStatus, splitGroups, pickScopeGroups, PLACE_OPTIONS, placeRange, ALL } from './helpers';
+import WideBackdrop from '../../components/shared/WideBackdrop';
 
 // Groupes révisés au plus par jour, pour ne pas décourager.
 const DAILY_LIMIT = 10;
@@ -121,6 +122,7 @@ const MutashabihatScreen = ({ navigation }) => {
 
   return (
     <SafeAreaView style={styles.container} edges={['left', 'right']}>
+      <WideBackdrop />
       <StatusBar barStyle="light-content" backgroundColor={colors.primaryDark} />
       <View style={styles.column}>
         <FormHeader

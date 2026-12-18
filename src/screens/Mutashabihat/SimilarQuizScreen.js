@@ -10,6 +10,7 @@ import { QURAN_FONT } from '../../components/mutashabihat/palette';
 import useSimilarQuiz from './useSimilarQuiz';
 import ChoiceModal from '../../components/test/ChoiceModal';
 import useHardwareBack from '../../hooks/useHardwareBack';
+import WideBackdrop from '../../components/shared/WideBackdrop';
 
 const TITLES = { due: 'مراجعة المتشابهات', scope: 'اختبار متشابهات حفظي', group: 'اختبار المتشابهات' };
 const GOLD_BORDER = '#E3D193';
@@ -45,6 +46,7 @@ const SimilarQuizScreen = ({ navigation, route }) => {
     const right = quiz.groupsTotal - quiz.groupsWrong;
     return (
       <SafeAreaView style={styles.container} edges={['left', 'right', 'bottom']}>
+        <WideBackdrop />
         <StatusBar barStyle="light-content" backgroundColor={colors.primaryDark} />
         <View style={styles.column}>
           <FormHeader title={TITLES[quiz.mode]} onBack={() => navigation.goBack()} />
@@ -72,6 +74,7 @@ const SimilarQuizScreen = ({ navigation, route }) => {
 
   return (
     <SafeAreaView style={styles.container} edges={['left', 'right', 'bottom']}>
+      <WideBackdrop />
       <StatusBar barStyle="light-content" backgroundColor={colors.primaryDark} />
       <View style={styles.column}>
         <FormHeader title={TITLES[quiz.mode]} subtitle={`السؤال ${quiz.position} من ${quiz.total}`} onBack={onBack}>

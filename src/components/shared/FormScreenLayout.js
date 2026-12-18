@@ -5,11 +5,13 @@ import colors from '../../styles/homeColors';
 import { wp, CONTENT_MAX_WIDTH } from '../../utils/responsive';
 import FormHeader from './FormHeader';
 import FormFooter from './FormFooter';
+import WideBackdrop from './WideBackdrop';
 
 // overlap : la première carte déborde de ce nombre de pixels sur le header (qui s'étend en conséquence).
 // Squelette redessiné des écrans de configuration : header, contenu scrollable, bouton fixé en bas.
 const FormScreenLayout = ({ title, subtitle, onBack, onStart, disabled, disabledLabel, startLabel, overlap = 0, headerChildren, keyboardShouldPersistTaps, children }) => (
   <SafeAreaView style={styles.container} edges={['left', 'right']}>
+    <WideBackdrop />
     <StatusBar barStyle="light-content" backgroundColor={colors.primaryDark} />
     <View style={styles.column}>
       <FormHeader

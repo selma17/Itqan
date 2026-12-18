@@ -7,6 +7,7 @@ import { wp } from '../../utils/responsive';
 import useTests from './useTests';
 import { TEST_CARDS, CUSTOM_CARD, SIMILAR_CARD } from './testCards';
 import styles, { SELECTED_ICON_COLOR } from './styles';
+import WideBackdrop from '../../components/shared/WideBackdrop';
 
 const Radio = ({ selected }) => (
   <View style={[styles.radio, selected && styles.radioSelected]} />
@@ -56,6 +57,7 @@ const TestsScreen = ({ navigation }) => {
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right', 'bottom']}>
+      <WideBackdrop />
       <StatusBar barStyle="dark-content" backgroundColor={colors.bgLight} />
 
       <View style={styles.column}>

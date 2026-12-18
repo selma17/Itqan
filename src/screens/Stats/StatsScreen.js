@@ -18,6 +18,7 @@ import {
   computeBestStreak, computeStreak, dailyBars, dueCount, faultBreakdown,
   hizbMap, periodSummary, weakestSurahs,
 } from '../../utils/progressStats';
+import WideBackdrop from '../../components/shared/WideBackdrop';
 
 const PERIOD_OPTIONS = [
   { value: 'week', label: 'أسبوع' },
@@ -81,6 +82,7 @@ const StatsScreen = ({ navigation }) => {
 
   return (
     <SafeAreaView style={styles.container} edges={['left', 'right']}>
+      <WideBackdrop />
       <StatusBar barStyle="light-content" backgroundColor={colors.primaryDark} />
       <View style={styles.column}>
         <FormHeader

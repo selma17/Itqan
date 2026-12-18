@@ -7,6 +7,7 @@ import { Icon } from '../../icones';
 import { wp, fp, CONTENT_MAX_WIDTH } from '../../utils/responsive';
 import FormHeader from '../shared/FormHeader';
 import useHardwareBack from '../../hooks/useHardwareBack';
+import WideBackdrop from '../shared/WideBackdrop';
 
 const OVERLAP = wp(70);
 
@@ -45,6 +46,7 @@ const ResultsLayout = ({ title, subtitle, onClose, summary, primary, secondary, 
   useHardwareBack(onClose);
   return (
     <SafeAreaView style={styles.container} edges={['left', 'right']}>
+      <WideBackdrop />
       <StatusBar barStyle="light-content" backgroundColor={colors.primaryDark} />
       <View style={styles.column}>
         <FormHeader

@@ -24,6 +24,7 @@ import SettingsSection from '../components/settings/SettingsSection';
 import RiwayaRow from '../components/settings/RiwayaRow';
 import FontSizeCard from '../components/settings/FontSizeCard';
 import RiwayaSheet from '../components/settings/RiwayaSheet';
+import WideBackdrop from '../components/shared/WideBackdrop';
 
 const PREVIEW_VERSE = 'وَلَقَدْ يَسَّرْنَا اَ۬لْقُرْءَانَ لِلذِّكْرِ فَهَلْ مِن مُّدَّكِرٖۖ ١٧';
 
@@ -180,6 +181,7 @@ const SettingsScreen = ({ navigation }) => {
   const activeRiwaya = modalMode === 'test' ? activeTestRiwaya : activeMushafRiwaya;
   return (
     <SafeAreaView style={styles.container} edges={['left', 'right']}>
+      <WideBackdrop />
       <StatusBar barStyle="light-content" backgroundColor={homeColors.primaryDark} />
 
       <View style={styles.column}>
