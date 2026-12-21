@@ -113,7 +113,7 @@ const styles = StyleSheet.create({
     paddingVertical: wp(8),
   },
   bismillah: {
-    fontFamily: fonts.quran,
+    fontFamily: fonts.quran, paddingHorizontal: wp(4),
     fontSize: fp(13),
     color: colors.slogan,
     textAlign: 'center',

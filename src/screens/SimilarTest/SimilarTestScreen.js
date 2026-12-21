@@ -208,7 +208,7 @@ const styles = StyleSheet.create({
   cardTitle: { textAlign: 'right', fontFamily: fonts.uiBold, fontSize: fp(15), color: colors.textPrimary },
   cardSub: { textAlign: 'right', fontFamily: fonts.ui, fontSize: fp(12), color: colors.textSecondary },
   stemBox: { marginTop: wp(6), backgroundColor: '#FFFDF6', borderRadius: wp(12), borderWidth: 1, borderColor: GOLD_BORDER, paddingVertical: wp(10), paddingHorizontal: wp(10) },
-  stem: { fontFamily: QURAN_FONT, fontSize: fp(23), lineHeight: fp(46), color: '#000', textAlign: 'center', writingDirection: 'rtl' },
+  stem: { fontFamily: QURAN_FONT, paddingHorizontal: wp(4), fontSize: fp(23), lineHeight: fp(46), color: '#000', textAlign: 'center', writingDirection: 'rtl' },
   gap: { color: '#1E5E47', backgroundColor: '#DCEFE5' },
 
   others: { backgroundColor: colors.bgWhite, borderRadius: wp(14), borderWidth: 1, borderColor: colors.borderLight, padding: wp(12), gap: wp(6) },
@@ -229,7 +229,7 @@ const styles = StyleSheet.create({
   wrongRow: { flexDirection: 'row-reverse', alignItems: 'center', gap: wp(10), backgroundColor: '#FBE9E7', borderRadius: wp(14), padding: wp(10) },
   wrongTexts: { flex: 1 },
   wrongRef: { textAlign: 'right', fontFamily: fonts.uiBold, fontSize: fp(13), color: '#9C2F2F' },
-  wrongStem: { textAlign: 'right', fontFamily: QURAN_FONT, fontSize: fp(16), lineHeight: fp(30), color: colors.textPrimary },
+  wrongStem: { textAlign: 'right', fontFamily: QURAN_FONT, paddingHorizontal: wp(4), fontSize: fp(16), lineHeight: fp(30), color: colors.textPrimary },
   compare: { minHeight: wp(40), paddingHorizontal: wp(16), borderRadius: wp(12), borderWidth: 1, borderColor: GOLD_BORDER, backgroundColor: colors.bgWhite, alignItems: 'center', justifyContent: 'center' },
   compareText: { fontFamily: fonts.uiBold, fontSize: fp(13), color: colors.primary },
   primary: { minHeight: wp(50), borderRadius: wp(14), backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
