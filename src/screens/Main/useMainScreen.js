@@ -1,10 +1,11 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
-import { Linking, Share } from 'react-native';
+import { Linking, Share, AppState } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Application from 'expo-application';
 import duaaData from '../../data/duaa.json';
 import { showMessage } from '../../utils/notify';
+import { checkPlayUpdate, startPlayUpdate, openStorePage, STORE_URL } from '../../utils/appUpdate';
 
 // Version lue depuis l'app installée (versionName Android) : plus besoin de la changer à la main.
 export const APP_VERSION = Application.nativeApplicationVersion || '';
@@ -12,11 +13,14 @@ export const APP_VERSION = Application.nativeApplicationVersion || '';
 const VERSION_URL = 'https://raw.githubusercontent.com/selma17/quran-data/main/version.json';
 const BUG_URL = 'https://forms.gle/SFbAtd3WfLc2gCJDA';
 const UPDATE_URL = 'https://forms.gle/R7pZgFxbzTXsUaSY8';
-const STORE_URL = 'https://play.google.com/store/apps/details?id=com.selma.itqan';
 // Adresse de contact du bouton « راسلنا » : à renseigner.
 const CONTACT_EMAIL = '';
-const SNOOZE_KEY = 'update_snooze_until';
+// { until, version } : « لاحقاً » ne vaut que pour la version proposée, une nouvelle version s'affiche tout de suite.
+const SNOOZE_KEY = 'update_snooze';
 const ONE_DAY = 24 * 60 * 60 * 1000;
+// Nouvelle vérification au retour dans l'app, au plus toutes les 6 h.
+const CHECK_INTERVAL = 6 * 60 * 60 * 1000;
+const GENERIC_UPDATE_TEXT = 'نسخة جديدة من إتقان متوفرة على Google Play. حدّث التطبيق للاستفادة من آخر الميزات والتحسينات.';
 
 // Compare deux versions « x.y.z » : > 0 si a est plus récente que b.
 const compareVersions = (a, b) => {
@@ -75,38 +79,70 @@ const useMainScreen = (navigation) => {
     } catch {}
   };
 
+  const lastCheck = useRef(0);
+
   useEffect(() => {
     const checkForUpdate = async () => {
+      if (Date.now() - lastCheck.current < CHECK_INTERVAL) return;
+      lastCheck.current = Date.now();
       try {
-        const snoozeUntil = await AsyncStorage.getItem(SNOOZE_KEY);
-        if (snoozeUntil && Date.now() < parseInt(snoozeUntil, 10)) return;
-
-        const res = await fetch(VERSION_URL);
-        if (!res.ok) return;
-        const data = await res.json();
-        // Fenêtre seulement si version.json annonce une version valide et plus récente
-        // (avant : un champ absent ou une version plus ancienne affichait une alerte vide).
-        if (APP_VERSION && typeof data?.version === 'string' && compareVersions(data.version, APP_VERSION) > 0) {
-          setUpdateInfo(data);
-          setUpdateVisible(true);
+        const [play, remote] = await Promise.all([
+          checkPlayUpdate(),
+          fetch(`${VERSION_URL}?t=${Date.now()}`)
+            .then(res => (res.ok ? res.json() : null))
+            .catch(() => null),
+        ]);
+        // Hors ligne : on réessaiera au prochain retour dans l'app.
+        if (!play && !remote) {
+          lastCheck.current = 0;
+          return;
         }
+        const remoteNewer = !!APP_VERSION && typeof remote?.version === 'string'
+          && compareVersions(remote.version, APP_VERSION) > 0;
+
+        // Google Play fait foi quand il répond ; sinon (app hors Play Store…) on se rabat sur version.json.
+        const available = play ? play.available : remoteNewer;
+        if (!available) return;
+
+        const version = play ? `play-${play.versionCode}` : remote.version;
+        const snooze = JSON.parse((await AsyncStorage.getItem(SNOOZE_KEY)) || 'null');
+        if (snooze?.version === version && Date.now() < snooze.until) return;
+
+        setUpdateInfo({
+          version: remoteNewer ? remote.version : null,
+          description: remoteNewer && remote.description ? remote.description : GENERIC_UPDATE_TEXT,
+          url: remote?.url,
+          viaPlay: !!play,
+          snoozeVersion: version,
+        });
+        setUpdateVisible(true);
       } catch (e) {
         console.warn('checkForUpdate error:', e);
       }
     };
     checkForUpdate();
+    // Vérifie aussi au retour dans l'app (elle peut rester ouverte en arrière-plan pendant des jours).
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') checkForUpdate();
+    });
+    return () => sub.remove();
   }, []);
 
   const snoozeUpdate = async () => {
     setUpdateVisible(false);
     try {
-      await AsyncStorage.setItem(SNOOZE_KEY, String(Date.now() + ONE_DAY));
+      await AsyncStorage.setItem(SNOOZE_KEY, JSON.stringify({
+        version: updateInfo?.snoozeVersion,
+        until: Date.now() + ONE_DAY,
+      }));
     } catch {}
   };
 
+  // Écran de mise à jour Google Play dans l'app ; à défaut, la fiche Play Store.
   const confirmUpdate = async () => {
     setUpdateVisible(false);
-    await openURL(updateInfo?.url || STORE_URL);
+    if (updateInfo?.viaPlay && (await startPlayUpdate())) return;
+    await openStorePage(updateInfo?.url || STORE_URL);
   };
 
   // Actions des boutons de la fenêtre « عن إتقان » : elles ouvrent une app externe, la fenêtre reste ouverte.
