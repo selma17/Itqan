@@ -7,6 +7,7 @@ import { wp, fp, CONTENT_MAX_WIDTH } from '../../utils/responsive';
 import FormHeader from '../../components/shared/FormHeader';
 import LoadingView from '../../components/LoadingView';
 import { QURAN_FONT } from '../../components/mutashabihat/palette';
+import { questionPrompt } from '../../components/mutashabihat/kinds';
 import useSimilarQuiz from './useSimilarQuiz';
 import ChoiceModal from '../../components/test/ChoiceModal';
 import useHardwareBack from '../../hooks/useHardwareBack';
@@ -89,7 +90,7 @@ const SimilarQuizScreen = ({ navigation, route }) => {
               <View style={styles.cardTitles}>
                 <Text style={styles.cardTitle}>{`سورة ${sim.surahName(q.s)} · آية ${q.a}`}</Text>
                 <Text style={styles.cardSub}>
-                  {`الحزب ${sim.hizbOf(q.key) ?? '-'} · ${q.mode === 'next' ? 'ما التتمة في هذه السورة؟' : 'كيف تبدأ الآية في هذه السورة؟'}`}
+                  {`الحزب ${sim.hizbOf(q.key) ?? '-'} · ${questionPrompt(sim.index.byId[q.groupId]?.kind, q.mode)}`}
                 </Text>
               </View>
             </View>

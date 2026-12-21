@@ -9,6 +9,7 @@ import FormHeader from '../../components/shared/FormHeader';
 import LoadingView from '../../components/LoadingView';
 import ChoiceModal from '../../components/test/ChoiceModal';
 import { QURAN_FONT, verseColor } from '../../components/mutashabihat/palette';
+import { questionPrompt } from '../../components/mutashabihat/kinds';
 import useMutashabihat from '../../hooks/useMutashabihat';
 import useScope from '../../hooks/useScope';
 import useHardwareBack from '../../hooks/useHardwareBack';
@@ -145,7 +146,7 @@ const SimilarTestScreen = ({ navigation, route }) => {
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           <View style={styles.card}>
             <Text style={styles.cardTitle}>{`سورة ${sim.surahName(q.s)} · آية ${q.a}`}</Text>
-            <Text style={styles.cardSub}>{q.mode === 'next' ? 'أكمل الآية من حفظك' : 'كيف تبدأ هذه الآية؟'}</Text>
+            <Text style={styles.cardSub}>{questionPrompt(sim.index.byId[q.groupId]?.kind, q.mode, true)}</Text>
             <View style={styles.stemBox}>
               {q.mode === 'next' ? (
                 <Text style={styles.stem}>{q.stemCut ? '… ' : ''}{q.stem} {gap}</Text>

@@ -11,6 +11,8 @@ import BottomSheetSelect from '../../components/BottomSheetSelect';
 import selectStyles from '../../components/shared/selectStyles';
 import LoadingView from '../../components/LoadingView';
 import GroupCard from '../../components/mutashabihat/GroupCard';
+import { KINDS } from '../../components/mutashabihat/kinds';
+import { KIND_ORDER } from '../../utils/mutashabihat';
 import { RIWAYAT } from '../../data/riwayat';
 import useMutashabihat from '../../hooks/useMutashabihat';
 import useScope from '../../hooks/useScope';
@@ -66,6 +68,8 @@ const MutashabihatScreen = ({ navigation }) => {
   const [filterMode, setFilterMode] = useState('place');
   const [place, setPlace] = useState(ALL);
   const [surahs, setSurahs] = useState([]);
+  // Filtre par type (بداية مشتركة، خاتمة مختلفة…), commun aux trois onglets.
+  const [kind, setKind] = useState(ALL);
   const today = toDayKey();
 
   const lists = useMemo(() => {
@@ -99,7 +103,12 @@ const MutashabihatScreen = ({ navigation }) => {
     if (list.length > MAX_SURAHS) { showMessage('أربع سور على الأكثر'); return; }
     setSurahs([...list].sort((x, y) => x - y));
   };
-  const shown = tab === 'all' ? filterAll(lists.all) : lists[tab];
+  const tabList = tab === 'all' ? filterAll(lists.all) : lists[tab];
+  const kindCounts = {};
+  tabList.forEach(g => { kindCounts[g.kind] = (kindCounts[g.kind] || 0) + 1; });
+  const kindChips = [ALL, ...KIND_ORDER.filter(k => kindCounts[k])];
+  const activeKind = kindChips.includes(kind) ? kind : ALL;
+  const shown = activeKind === ALL ? tabList : tabList.filter(g => g.kind === activeKind);
 
   const tabs = [
     { value: 'mine', label: `متشابهاتي ${lists.mine.length}` },
@@ -119,6 +128,7 @@ const MutashabihatScreen = ({ navigation }) => {
       : shown.length !== lists.all.length
         ? `${shown.length} ${shown.length === 1 ? 'مجموعة' : 'مجموعات'} تطابق اختيارك`
         : 'كل المتشابهات المعروفة في هذه الرواية';
+  const kindHint = activeKind !== ALL ? KINDS[activeKind].hint : null;
 
   return (
     <SafeAreaView style={styles.container} edges={['left', 'right']}>
@@ -207,6 +217,26 @@ const MutashabihatScreen = ({ navigation }) => {
                 </View>
               ) : null}
 
+              {kindChips.length > 2 ? (
+                <View style={styles.kinds}>
+                  {kindChips.map(k => {
+                    const on = k === activeKind;
+                    const label = k === ALL ? `الكل ${tabList.length}` : `${KINDS[k].short} ${kindCounts[k]}`;
+                    return (
+                      <TouchableOpacity
+                        key={k}
+                        style={[styles.kindChip, on && styles.kindChipOn]}
+                        onPress={() => setKind(k)}
+                        activeOpacity={0.8}
+                      >
+                        <Text style={[styles.kindChipText, on && styles.kindChipTextOn]}>{label}</Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              ) : null}
+              {kindHint ? <Text style={styles.caption}>{kindHint}</Text> : null}
+
               {tab === 'scope' && lists.scope.length > 0 ? (
                 <TouchableOpacity style={styles.scopeTest} onPress={startScope} activeOpacity={0.85}>
                   <Icon name="list-checks" size={wp(19)} color={colors.goldButton} />
@@ -234,6 +264,8 @@ const MutashabihatScreen = ({ navigation }) => {
               <GroupCard
                 refs={groupRefs(group, sim.surahName)}
                 marked={sim.markedOf(group)}
+                kind={group.kind}
+                count={group.verses.length}
                 status={groupStatus(entry)}
                 entry={entry}
                 due={dueLabel(entry, today)}
@@ -254,6 +286,20 @@ const styles = StyleSheet.create({
   column: { flex: 1, width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center' },
   content: { padding: wp(16), paddingBottom: wp(32) },
   top: { gap: wp(10), marginBottom: wp(10) },
+  kinds: { flexDirection: 'row-reverse', flexWrap: 'wrap', gap: wp(6) },
+  kindChip: {
+    minHeight: wp(34),
+    paddingHorizontal: wp(11),
+    borderRadius: wp(17),
+    borderWidth: 1.5,
+    borderColor: '#E3D193',
+    backgroundColor: colors.bgWhite,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  kindChipOn: { backgroundColor: colors.primary, borderColor: colors.primary },
+  kindChipText: { fontFamily: fonts.uiMedium, fontSize: fp(13), color: colors.primary },
+  kindChipTextOn: { fontFamily: fonts.uiBold, color: colors.textLight },
 
   hero: {
     flexDirection: 'row-reverse',
