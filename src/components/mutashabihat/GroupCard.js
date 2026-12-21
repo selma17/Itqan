@@ -37,13 +37,14 @@ const GroupCard = ({ refs, marked, kind, count, status, entry, due, onPress }) =
       <View style={[styles.kind, { backgroundColor: k.bg }]}>
         <Text style={[styles.kindText, { color: k.fg }]}>{k.label}</Text>
       </View>
-      <Text style={styles.refs} numberOfLines={2}>{kind === 'r' ? `${count} مواضع` : refs}</Text>
       {status ? (
         <View style={[styles.pill, styles[`pill_${status.tone}`]]}>
           <Text style={[styles.pillText, styles[`pillText_${status.tone}`]]}>{status.label}</Text>
         </View>
       ) : null}
     </View>
+    {/* Références sur leur propre ligne : entre les deux pastilles, elles débordaient. */}
+    <Text style={styles.refs} numberOfLines={2}>{kind === 'r' ? `${count} مواضع` : refs}</Text>
     <Text style={styles.stem} numberOfLines={1}>{stemOf(marked, kind)}</Text>
     <View style={styles.keys}>
       {kind === 'r' ? null : marked.map((m, i) => {
@@ -78,10 +79,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: wp(12),
     gap: wp(6),
   },
-  header: { flexDirection: 'row-reverse', alignItems: 'center', gap: wp(8) },
+  header: { flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between', gap: wp(8) },
   kind: { borderRadius: wp(8), paddingVertical: wp(1), paddingHorizontal: wp(8) },
   kindText: { fontFamily: fonts.uiBold, fontSize: fp(11), lineHeight: fp(18), includeFontPadding: false },
-  refs: { flex: 1, textAlign: 'right', fontFamily: fonts.uiMedium, fontSize: fp(12), lineHeight: fp(19), color: colors.textSecondary },
+  refs: { textAlign: 'right', fontFamily: fonts.uiMedium, fontSize: fp(12), lineHeight: fp(19), color: colors.textSecondary },
   pill: { borderRadius: wp(8), paddingVertical: wp(1), paddingHorizontal: wp(8) },
   pill_red: { backgroundColor: '#FBE9E7' },
   pill_gold: { backgroundColor: '#F3EAC9' },

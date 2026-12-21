@@ -14,7 +14,7 @@ const FLAME = '#F0A04B';
 // et une barre en verre avec le bouton qui lance la première révision en attente.
 const TodayCard = ({ mistakesDue, similarDue, streak, onMistakes, onSimilar, onStart }) => {
   const total = mistakesDue + similarDue;
-  const streakText = streak === 0 ? 'ابدأ سلسلتك اليوم' : streak === 1 ? 'يوم واحد' : `${streak} أيام متتالية`;
+  const streakText = streak === 0 ? 'ابدأ سلسلتك' : streak === 1 ? 'يوم واحد' : `${streak} أيام متتالية`;
 
   // Rien à réviser : carte basse, à la taille de son contenu (titre + série, puis le message).
   if (total === 0) {
@@ -124,8 +124,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: wp(6),
   },
   buttonText: { fontFamily: fonts.uiBold, fontSize: fp(16), color: colors.textPrimary },
-  streak: { flexGrow: 1, flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'center', gap: wp(4) },
-  streakText: { fontFamily: fonts.ui, fontSize: fp(13), color: colors.textLight },
+  streak: { flexGrow: 1, flexShrink: 1, minWidth: 0, flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'center', gap: wp(4) },
+  streakText: { flexShrink: 1, fontFamily: fonts.ui, fontSize: fp(13), color: colors.textLight },
 });
 
 export default TodayCard;
