@@ -18,3 +18,5 @@ node_modules/.cache/
 .DS_Store
 .vscode/
 .idea/
+*.aab
+*.apk
