@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, TouchableOpacity, StyleSheet } from 'react-native';
+import { Text } from '../shared/AppText';
 import colors from '../../styles/homeColors';
 import fonts from '../../styles/typography';
 import { Icon } from '../../icones';
@@ -57,8 +58,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.borderLight,
     paddingHorizontal: wp(14),
-    paddingTop: wp(12),
-    paddingBottom: wp(10),
+    paddingTop: wp(10),
+    paddingBottom: wp(8),
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.05,
@@ -80,12 +81,15 @@ const styles = StyleSheet.create({
   title: { fontFamily: fonts.uiMedium, fontSize: fp(12), color: colors.secondary },
   nextButton: { flexDirection: 'row', alignItems: 'center', gap: wp(5) },
   nextText: { fontFamily: fonts.uiMedium, fontSize: fp(12), color: colors.textSecondary },
+  // Amiri a de hauts signes (شدّة، مدّ) : une hauteur de ligne de 2× évite de couper le haut
+  // de la première ligne ; marges réduites pour ne pas laisser de blanc.
   text: {
-    marginTop: wp(12),
-    marginBottom: wp(10),
+    marginTop: wp(4),
+    marginBottom: wp(2),
+    paddingHorizontal: wp(4),
     fontFamily: fonts.quran,
-    fontSize: fp(21),
-    lineHeight: fp(36),
+    fontSize: fp(20),
+    lineHeight: fp(40),
     color: colors.textPrimary,
     textAlign: 'center',
     writingDirection: 'rtl',

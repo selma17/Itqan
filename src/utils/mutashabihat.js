@@ -33,7 +33,10 @@ export const verseKey = (s, a) => `${s}:${a}`;
 // ── Index des groupes d'une riwaya ─────────────────────────────────────────────
 // file : contenu de src/data/mutashabihat/<riwaya>.json
 // hasVerse(s, a) : vrai si la آية existe dans les données chargées.
-// Les groupes de répétitions exactes (t: 'r') sont gardés à part : ils arrivent en version 2.
+// Chaque groupe a un type (kind) : voir KIND_ORDER. Les répétitions exactes ('r') sont dans
+// la liste mais pas dans byVerse (« مع أي آية خلطت؟ » ne propose pas une آية identique).
+export const KIND_ORDER = ['s', 'e', 'f', 'm', 'r'];
+
 export const buildIndex = (file, hasVerse = () => true) => {
   const groups = [];
   const byId = {};
@@ -41,10 +44,11 @@ export const buildIndex = (file, hasVerse = () => true) => {
   (file?.groups || []).forEach(g => {
     const verses = (g.v || []).filter(([s, a]) => hasVerse(s, a)).map(([s, a]) => ({ s, a, key: verseKey(s, a) }));
     if (verses.length < 2) return;
-    const group = { id: g.id, verses, repeat: g.t === 'r' };
-    if (group.repeat) return;
+    const kind = g.k || (g.t === 'r' ? 'r' : 'm');
+    const group = { id: g.id, verses, kind, repeat: kind === 'r' };
     groups.push(group);
     byId[group.id] = group;
+    if (group.repeat) return;
     verses.forEach(v => { (byVerse[v.key] = byVerse[v.key] || []).push(group.id); });
   });
   return { groups, byId, byVerse };
@@ -87,8 +91,55 @@ export const markDifferences = (verses) => {
       alignWords(norms[x], other).forEach(([i]) => { hits[i] += 1; });
     });
     const others = verses.length - 1;
-    return { key: v.key, words: toks[x].map((w, i) => ({ t: w.t, diff: !!w.n && hits[i] < others })) };
+    return { key: v.key, words: toks[x].map((w, i) => ({ t: w.t, n: w.n, diff: !!w.n && hits[i] < others })) };
   });
+};
+
+// ── Vue en branches (types 's', 'e' et 'f') ────────────────────────────────────
+// Le passage commun à toutes les آيات (début, ou fin pour 'f') est montré une fois,
+// puis chaque suite différente avec les آيات qui la partagent.
+// marked : sortie de markDifferences → { stem, cut, branches: [{ keys, text }] } ou null.
+const commonCount = (lists) => {
+  let n = 0;
+  while (lists.every(l => l.length > n) && new Set(lists.map(l => l[n].n)).size === 1) n++;
+  return n;
+};
+
+export const branchesOf = (marked, kind) => {
+  if (!['s', 'e', 'f'].includes(kind) || marked.length < 2) return null;
+  const fromEnd = kind === 'f';
+  const lists = marked.map(m => {
+    const ws = m.words.filter(w => w.n);
+    return fromEnd ? [...ws].reverse() : ws;
+  });
+  const n = commonCount(lists);
+  if (n < 2) return null;
+  const stemWords = lists[0].slice(0, n);
+  const byRest = new Map();
+  lists.forEach((ws, i) => {
+    const rest = ws.slice(n);
+    const ordered = fromEnd ? [...rest].reverse() : rest;
+    const k = ordered.map(w => w.n).join(' ');
+    if (!byRest.has(k)) byRest.set(k, { keys: [], text: ordered.map(w => w.t).join(' ') });
+    byRest.get(k).keys.push(marked[i].key);
+  });
+  const stem = (fromEnd ? [...stemWords].reverse() : stemWords).map(w => w.t).join(' ');
+  return { stem, fromEnd, branches: [...byRest.values()] };
+};
+
+// ── Nature de la différence (type 'm', deux آيات) ──────────────────────────────
+// 'swap' : un mot à la place d'un autre (إبدال) ; 'extra' : un mot en plus (زيادة ونقص) ;
+// 'order' : les mêmes mots dans un autre ordre (تقديم وتأخير) ; null sinon.
+export const diffKind = (marked) => {
+  if (marked.length !== 2) return null;
+  const [a, b] = marked.map(m => m.words.filter(w => w.n));
+  const extraA = a.filter(w => w.diff).length;
+  const extraB = b.filter(w => w.diff).length;
+  if (!extraA && !extraB) return null;
+  const sorted = (ws) => ws.map(w => w.n).sort().join(' ');
+  if (sorted(a) === sorted(b)) return 'order';
+  if (!extraA || !extraB) return 'extra';
+  return 'swap';
 };
 
 // Premier mot qui distingue la آية (étiquette de la carte), ou null.

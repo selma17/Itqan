@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
+import { Text } from '../shared/AppText';
 import Svg, { Circle } from 'react-native-svg';
 import { Icon } from '../../icones';
 import colors from '../../styles/homeColors';

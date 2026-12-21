@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, Switch, StyleSheet, StatusBar, ScrollView, Alert } from 'react-native';
+import { View, Switch, StyleSheet, StatusBar, ScrollView, Alert } from 'react-native';
+import { Text } from '../components/shared/AppText';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import homeColors from '../styles/homeColors';
 import { wp, fp, CONTENT_MAX_WIDTH } from '../utils/responsive';

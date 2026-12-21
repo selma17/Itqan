@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, Modal, Pressable, StyleSheet } from 'react-native';
+import { View, TouchableOpacity, Modal, Pressable, StyleSheet } from 'react-native';
+import { Text } from '../shared/AppText';
 import colors from '../../styles/homeColors';
 import fonts from '../../styles/typography';
 import { Icon } from '../../icones';

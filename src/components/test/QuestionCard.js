@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
+import { Text } from '../shared/AppText';
 import colors from '../../styles/homeColors';
 import fonts from '../../styles/typography';
 import { Icon } from '../../icones';
@@ -113,7 +114,7 @@ const styles = StyleSheet.create({
     paddingVertical: wp(8),
   },
   bismillah: {
-    fontFamily: fonts.quran,
+    fontFamily: fonts.quran, paddingHorizontal: wp(4),
     fontSize: fp(13),
     color: colors.slogan,
     textAlign: 'center',

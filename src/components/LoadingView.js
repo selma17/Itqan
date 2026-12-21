@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, ActivityIndicator, StatusBar, StyleSheet } from 'react-native';
+import { View, ActivityIndicator, StatusBar, StyleSheet } from 'react-native';
+import { Text } from './shared/AppText';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import colors from '../styles/colors';
 import { SPACING, FONT_SIZES } from '../utils/responsive';

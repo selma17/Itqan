@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, ScrollView, StatusBar, StyleSheet } from 'react-native';
+import { View, TouchableOpacity, ScrollView, StatusBar, StyleSheet } from 'react-native';
+import { Text } from '../../components/shared/AppText';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import colors from '../../styles/homeColors';
 import fonts from '../../styles/typography';
@@ -7,6 +8,7 @@ import { wp, fp, CONTENT_MAX_WIDTH } from '../../utils/responsive';
 import FormHeader from '../../components/shared/FormHeader';
 import LoadingView from '../../components/LoadingView';
 import { QURAN_FONT } from '../../components/mutashabihat/palette';
+import { questionPrompt } from '../../components/mutashabihat/kinds';
 import useSimilarQuiz from './useSimilarQuiz';
 import ChoiceModal from '../../components/test/ChoiceModal';
 import useHardwareBack from '../../hooks/useHardwareBack';
@@ -89,7 +91,7 @@ const SimilarQuizScreen = ({ navigation, route }) => {
               <View style={styles.cardTitles}>
                 <Text style={styles.cardTitle}>{`سورة ${sim.surahName(q.s)} · آية ${q.a}`}</Text>
                 <Text style={styles.cardSub}>
-                  {`الحزب ${sim.hizbOf(q.key) ?? '-'} · ${q.mode === 'next' ? 'ما التتمة في هذه السورة؟' : 'كيف تبدأ الآية في هذه السورة؟'}`}
+                  {`الحزب ${sim.hizbOf(q.key) ?? '-'} · ${questionPrompt(sim.index.byId[q.groupId]?.kind, q.mode)}`}
                 </Text>
               </View>
             </View>
@@ -180,9 +182,9 @@ const styles = StyleSheet.create({
   cardTitles: { flex: 1 },
   cardTitle: { textAlign: 'right', fontFamily: fonts.uiBold, fontSize: fp(14), color: colors.textPrimary },
   cardSub: { textAlign: 'right', fontFamily: fonts.ui, fontSize: fp(11), color: colors.textSecondary },
-  prev: { fontFamily: QURAN_FONT, fontSize: fp(17), lineHeight: fp(34), color: colors.textSecondary, textAlign: 'right', writingDirection: 'rtl' },
+  prev: { fontFamily: QURAN_FONT, paddingHorizontal: wp(4), fontSize: fp(17), lineHeight: fp(34), color: colors.textSecondary, textAlign: 'right', writingDirection: 'rtl' },
   stemBox: { backgroundColor: '#FFFDF6', borderRadius: wp(12), borderWidth: 1, borderColor: GOLD_BORDER, paddingVertical: wp(8), paddingHorizontal: wp(10) },
-  stem: { fontFamily: QURAN_FONT, fontSize: fp(22), lineHeight: fp(44), color: '#000', textAlign: 'center', writingDirection: 'rtl' },
+  stem: { fontFamily: QURAN_FONT, paddingHorizontal: wp(4), fontSize: fp(22), lineHeight: fp(44), color: '#000', textAlign: 'center', writingDirection: 'rtl' },
   blank: { color: colors.secondary, textDecorationLine: 'underline' },
   blankRight: { color: '#1E5E47', backgroundColor: '#DCEFE5', textDecorationLine: 'none' },
   blankWrong: { color: '#1E5E47', backgroundColor: '#DCEFE5', textDecorationLine: 'none' },
@@ -204,7 +206,7 @@ const styles = StyleSheet.create({
   choiceRight: { backgroundColor: '#DCEFE5', borderColor: '#1E5E47', borderWidth: 2 },
   choiceWrong: { backgroundColor: '#FBE9E7', borderColor: '#9C2F2F', borderWidth: 2 },
   choiceDim: { borderColor: '#EFE8D2', opacity: 0.75 },
-  choiceText: { flexShrink: 1, fontFamily: QURAN_FONT, fontSize: fp(20), lineHeight: fp(38), color: '#000', textAlign: 'right', writingDirection: 'rtl' },
+  choiceText: { flexShrink: 1, fontFamily: QURAN_FONT, paddingHorizontal: wp(4), fontSize: fp(20), lineHeight: fp(38), color: '#000', textAlign: 'right', writingDirection: 'rtl' },
   choiceTag: { fontFamily: fonts.uiMedium, fontSize: fp(12), lineHeight: fp(18), includeFontPadding: false, textAlignVertical: 'center', color: '#6B5418' },
   choiceTagRight: { color: '#1E5E47' },
 

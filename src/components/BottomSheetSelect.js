@@ -1,13 +1,13 @@
 import React from 'react';
 import {
   View,
-  Text,
   TouchableOpacity,
   StyleSheet,
   Modal,
   Pressable,
   FlatList,
 } from 'react-native';
+import { Text } from './shared/AppText';
 import Svg, { Defs, LinearGradient, Stop, Rect } from 'react-native-svg';
 import colors from '../styles/colors';
 import { CONTENT_MAX_WIDTH } from '../utils/responsive';

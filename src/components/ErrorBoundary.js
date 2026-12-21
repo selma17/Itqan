@@ -4,7 +4,8 @@
 // remontées par le gestionnaire global (voir utils/errorReporting.js).
 // Le bouton « إعادة المحاولة » remonte toute l'arborescence de l'app.
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, TouchableOpacity, StyleSheet } from 'react-native';
+import { Text } from './shared/AppText';
 import { onFatalError, recordError } from '../utils/errorReporting';
 
 class ErrorBoundary extends React.Component {

@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, Modal, StyleSheet } from 'react-native';
+import { View, TouchableOpacity, Modal, StyleSheet } from 'react-native';
+import { Text } from '../shared/AppText';
 import colors from '../../styles/homeColors';
 import fonts from '../../styles/typography';
 import { Icon } from '../../icones';
@@ -57,11 +58,11 @@ const styles = StyleSheet.create({
     elevation: 12,
   },
   innerFrame: { ...StyleSheet.absoluteFillObject, margin: wp(5), borderRadius: wp(21), borderWidth: 1, borderColor: '#E8D79B' },
-  bismillah: { fontFamily: fonts.quran, fontSize: fp(17), lineHeight: fp(28), color: colors.slogan, textAlign: 'center' },
+  bismillah: { fontFamily: fonts.quran, paddingHorizontal: wp(4), fontSize: fp(17), lineHeight: fp(28), color: colors.slogan, textAlign: 'center' },
   divider: { flexDirection: 'row', alignItems: 'center', gap: wp(8), marginVertical: wp(4) },
   dividerLine: { width: wp(36), height: 1, backgroundColor: GOLD_BORDER },
   dividerDiamond: { width: wp(6), height: wp(6), backgroundColor: colors.secondary, transform: [{ rotate: '45deg' }] },
-  duaa: { fontFamily: fonts.quran, fontSize: fp(21), lineHeight: fp(40), color: colors.primary, textAlign: 'center' },
+  duaa: { fontFamily: fonts.quran, paddingHorizontal: wp(4), fontSize: fp(21), lineHeight: fp(40), color: colors.primary, textAlign: 'center' },
   source: { marginTop: wp(6), fontFamily: fonts.uiMedium, fontSize: fp(10), color: colors.slogan, backgroundColor: '#F3EAC9', borderRadius: wp(10), paddingHorizontal: wp(12), paddingVertical: wp(2), overflow: 'hidden' },
   info: {
     alignSelf: 'stretch',

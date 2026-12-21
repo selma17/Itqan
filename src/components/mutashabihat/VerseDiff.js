@@ -1,7 +1,10 @@
 import React from 'react';
-import { Text, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { Text } from '../shared/AppText';
 import { QURAN_FONT } from './palette';
+import { wp } from '../../utils/responsive';
 
+// paddingHorizontal : Android coupe sinon le premier ou le dernier glyphe (و، ﴿…).
 // Texte d'une آية, mots qui la distinguent surlignés de sa couleur.
 // words : [{ t, diff }] ; color : { fg, bg }
 const VerseDiff = ({ words, color, fontSize, numberOfLines }) => (
@@ -18,7 +21,7 @@ const VerseDiff = ({ words, color, fontSize, numberOfLines }) => (
 );
 
 const styles = StyleSheet.create({
-  text: { fontFamily: QURAN_FONT, color: '#000', textAlign: 'right', writingDirection: 'rtl' },
+  text: { fontFamily: QURAN_FONT, paddingHorizontal: wp(4), color: '#000', textAlign: 'right', writingDirection: 'rtl' },
 });
 
 export default VerseDiff;

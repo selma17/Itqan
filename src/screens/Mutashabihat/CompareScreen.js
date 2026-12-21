@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
-import { View, Text, TouchableOpacity, ScrollView, TextInput, StatusBar, Linking, StyleSheet, KeyboardAvoidingView } from 'react-native';
+import { View, TouchableOpacity, ScrollView, StatusBar, Linking, StyleSheet, KeyboardAvoidingView } from 'react-native';
+import { Text, TextInput } from '../../components/shared/AppText';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as Clipboard from 'expo-clipboard';
 import colors from '../../styles/homeColors';
@@ -12,7 +13,8 @@ import VerseDiff from '../../components/mutashabihat/VerseDiff';
 import { verseColor, QURAN_FONT } from '../../components/mutashabihat/palette';
 import useMutashabihat from '../../hooks/useMutashabihat';
 import useVerseFontSize from '../../hooks/useVerseFontSize';
-import { keyWord, tailOf } from '../../utils/mutashabihat';
+import { keyWord, tailOf, branchesOf, diffKind } from '../../utils/mutashabihat';
+import { kindOf, DIFF_LABELS } from '../../components/mutashabihat/kinds';
 import { setNote, toggleStar } from '../../services/similarStore';
 import { showMessage } from '../../utils/notify';
 import { toDayKey } from '../../utils/dates';
@@ -28,6 +30,8 @@ const CompareScreen = ({ navigation, route }) => {
   const sim = useMutashabihat();
   const fontSize = useVerseFontSize();
   const [showPrev, setShowPrev] = useState(false);
+  // Types بداية / خاتمة : vue en branches par défaut, آيات complètes sur demande.
+  const [full, setFull] = useState(false);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState('');
   const scrollRef = useRef(null);
@@ -43,14 +47,22 @@ const CompareScreen = ({ navigation, route }) => {
   const note = sim.data.notes[id] || '';
   const marked = sim.markedOf(group);
   const due = dueLabel(entry, toDayKey());
+  const kind = kindOf(group.kind);
+  const repeat = group.kind === 'r';
+  const tree = repeat ? null : branchesOf(marked, group.kind);
+  const showTree = !!tree && !full;
+  const diff = group.kind === 'm' ? DIFF_LABELS[diffKind(marked)] : null;
+  const count = group.verses.length === 2 ? 'موضعان' : `${group.verses.length} مواضع`;
   const refOf = (key) => {
     const [s, a] = key.split(':').map(Number);
     return `${sim.surahName(s)} ${a}`;
   };
 
-  const subtitle = entry?.wrongCount
+  const status = entry?.wrongCount
     ? (entry.wrongCount === 1 ? 'خلطت فيها مرة' : `خلطت فيها ${entry.wrongCount} مرات`) + (due ? ` · المراجعة: ${due.text}` : '')
-    : entry?.starred ? `في متشابهاتي${due ? ` · المراجعة: ${due.text}` : ''}` : 'أضفها إلى متشابهاتي بالنجمة';
+    : entry?.starred ? `في متشابهاتي${due ? ` · المراجعة: ${due.text}` : ''}` : repeat ? '' : 'أضفها إلى متشابهاتي بالنجمة';
+  const subtitle = status ? `${count} · ${status}` : count;
+  const verseRef = (key) => `${refOf(key)} · الحزب ${sim.hizbOf(key) ?? '-'}`;
 
   // Confusions réelles enregistrées : « البقرة 48 ← الأعراف 141 ».
   const pairs = Object.entries(entry?.pairs || {})
@@ -88,10 +100,10 @@ const CompareScreen = ({ navigation, route }) => {
       <StatusBar barStyle="light-content" backgroundColor={colors.primaryDark} />
       <View style={styles.column}>
         <FormHeader
-          title={`${group.verses.length} آيات متشابهة`}
+          title={kind.label}
           subtitle={subtitle}
           onBack={() => navigation.goBack()}
-          rightSlot={star}
+          rightSlot={repeat ? null : star}
         />
 
         {/* edge-to-edge : la fenêtre ne se redimensionne pas, on laisse la place du clavier
@@ -104,42 +116,104 @@ const CompareScreen = ({ navigation, route }) => {
           keyboardShouldPersistTaps="handled"
           onContentSizeChange={() => { if (editing) scrollRef.current?.scrollToEnd({ animated: true }); }}
         >
-          <TouchableOpacity
-            style={[styles.prevToggle, showPrev && styles.prevToggleOn]}
-            onPress={() => setShowPrev(p => !p)}
-            activeOpacity={0.8}
-          >
-            <Icon name={showPrev ? 'eye-off' : 'eye'} size={wp(16)} color={showPrev ? colors.textLight : colors.primary} />
-            <Text style={[styles.prevToggleText, showPrev && styles.prevToggleTextOn]}>
-              {showPrev ? 'إخفاء الآية السابقة' : 'أظهر الآية السابقة (من أين تدخل)'}
-            </Text>
-          </TouchableOpacity>
+          {tree ? (
+            <TouchableOpacity style={styles.prevToggle} onPress={() => setFull(f => !f)} activeOpacity={0.8}>
+              <Icon name={full ? 'split' : 'book-open'} size={wp(16)} color={colors.primary} />
+              <Text style={styles.prevToggleText}>{full ? 'عرض التفرّع' : 'عرض الآيات كاملة'}</Text>
+            </TouchableOpacity>
+          ) : null}
 
-          {group.verses.map((v, i) => {
-            const c = verseColor(i);
-            const m = marked[i];
-            const word = m ? keyWord(m) : null;
-            const prevText = v.a > 1 ? sim.textOf(`${v.s}:${v.a - 1}`) : '';
-            const prev = prevText ? tailOf(prevText, 12) : null;
-            return (
-              <View key={v.key} style={[styles.verseCard, { borderColor: c.bg }]}>
-                <View style={styles.verseHeader}>
-                  <View style={[styles.dot, { backgroundColor: c.fg }]} />
-                  <Text style={styles.verseRef}>{`${sim.surahName(v.s)} · آية ${v.a}`}</Text>
-                  <Text style={styles.verseWhere}>{`الحزب ${sim.hizbOf(v.key) ?? '-'}`}</Text>
-                  {word ? (
-                    <View style={[styles.keyPill, { backgroundColor: c.bg }]}>
-                      <Text style={[styles.keyText, { color: c.fg }]} numberOfLines={1}>{word}</Text>
-                    </View>
-                  ) : null}
-                </View>
-                {showPrev && prev ? (
-                  <Text style={styles.prev}>{prev.cut ? '… ' : ''}{prev.text}</Text>
-                ) : null}
-                {m ? <VerseDiff words={m.words} color={c} fontSize={fontSize} /> : null}
+          {showTree ? (
+            <>
+              <View style={styles.stemCard}>
+                <Text style={styles.stemLabel}>{tree.fromEnd ? 'الخاتمة المشتركة' : 'البداية المشتركة'}</Text>
+                <Text style={[styles.stemText, { fontSize, lineHeight: Math.round(fontSize * 1.9) }]}>
+                  {tree.fromEnd ? `… ${tree.stem}` : `${tree.stem} …`}
+                </Text>
               </View>
-            );
-          })}
+              <View style={styles.link}>
+                <View style={styles.linkLine} />
+                <Text style={styles.linkText}>
+                  {tree.fromEnd ? 'وتبدأ الآية بـ' : group.kind === 'e' ? 'وتنتهي الآية بـ' : 'ثم تتفرّع إلى'}
+                </Text>
+              </View>
+              {tree.branches.map((b, i) => {
+                const c = verseColor(i);
+                return (
+                  <View key={b.keys.join('|')} style={[styles.branchCard, { borderColor: c.bg, borderRightColor: c.fg }]}>
+                    <Text style={[styles.branchRefs, { color: c.fg }]}>{b.keys.map(verseRef).join('، ')}</Text>
+                    <Text style={[styles.stemText, { fontSize, lineHeight: Math.round(fontSize * 1.9) }]}>
+                      {tree.fromEnd ? null : <Text style={styles.ellipsis}>… </Text>}
+                      <Text style={{ color: c.fg, backgroundColor: c.bg }}>{b.text || '—'}</Text>
+                      {tree.fromEnd ? <Text style={styles.ellipsis}> …</Text> : null}
+                    </Text>
+                  </View>
+                );
+              })}
+            </>
+          ) : repeat ? (
+            <>
+              <View style={styles.stemCard}>
+                <Text style={styles.stemLabel}>{`تتكرر هذه الآية ${group.verses.length} مرة`}</Text>
+                <Text style={[styles.stemText, { fontSize, lineHeight: Math.round(fontSize * 1.9) }]}>
+                  {sim.textOf(group.verses[0].key)}
+                </Text>
+              </View>
+              <View style={styles.refChips}>
+                {group.verses.map(v => (
+                  <View key={v.key} style={styles.refChip}>
+                    <Text style={styles.refChipText}>{refOf(v.key)}</Text>
+                  </View>
+                ))}
+              </View>
+            </>
+          ) : (
+            <>
+          <TouchableOpacity
+              style={[styles.prevToggle, showPrev && styles.prevToggleOn]}
+              onPress={() => setShowPrev(p => !p)}
+              activeOpacity={0.8}
+            >
+              <Icon name={showPrev ? 'eye-off' : 'eye'} size={wp(16)} color={showPrev ? colors.textLight : colors.primary} />
+              <Text style={[styles.prevToggleText, showPrev && styles.prevToggleTextOn]}>
+                {showPrev ? 'إخفاء الآية السابقة' : 'أظهر الآية السابقة (من أين تدخل)'}
+              </Text>
+            </TouchableOpacity>
+
+            {group.verses.map((v, i) => {
+              const c = verseColor(i);
+              const m = marked[i];
+              const word = m ? keyWord(m) : null;
+              const prevText = v.a > 1 ? sim.textOf(`${v.s}:${v.a - 1}`) : '';
+              const prev = prevText ? tailOf(prevText, 12) : null;
+              return (
+                <View key={v.key} style={[styles.verseCard, { borderColor: c.bg }]}>
+                  <View style={styles.verseHeader}>
+                    <View style={[styles.dot, { backgroundColor: c.fg }]} />
+                    <Text style={styles.verseRef}>{`${sim.surahName(v.s)} · آية ${v.a}`}</Text>
+                    <Text style={styles.verseWhere}>{`الحزب ${sim.hizbOf(v.key) ?? '-'}`}</Text>
+                    {word ? (
+                      <View style={[styles.keyPill, { backgroundColor: c.bg }]}>
+                        <Text style={[styles.keyText, { color: c.fg }]} numberOfLines={1}>{word}</Text>
+                      </View>
+                    ) : null}
+                  </View>
+                  {showPrev && prev ? (
+                    <Text style={styles.prev}>{prev.cut ? '… ' : ''}{prev.text}</Text>
+                  ) : null}
+                  {m ? <VerseDiff words={m.words} color={c} fontSize={fontSize} /> : null}
+                </View>
+              );
+            })}
+              {diff ? (
+                <View style={styles.diffCard}>
+                  <Text style={styles.diffText}>
+                    نوع الاختلاف: <Text style={[styles.diffValue, { color: kind.fg }]}>{diff}</Text>
+                  </Text>
+                </View>
+              ) : null}
+            </>
+          )}
 
           <View style={styles.noteCard}>
             <View style={styles.noteHeader}>
@@ -256,9 +330,9 @@ const styles = StyleSheet.create({
   verseRef: { fontFamily: fonts.uiBold, fontSize: fp(13), color: colors.textPrimary },
   verseWhere: { fontFamily: fonts.ui, fontSize: fp(11), color: colors.textSecondary },
   keyPill: { marginRight: 'auto', borderRadius: wp(8), paddingHorizontal: wp(8), maxWidth: '45%' },
-  keyText: { fontFamily: QURAN_FONT, fontSize: fp(14), lineHeight: fp(24) },
+  keyText: { fontFamily: QURAN_FONT, paddingHorizontal: wp(4), fontSize: fp(14), lineHeight: fp(24) },
   prev: {
-    fontFamily: QURAN_FONT,
+    fontFamily: QURAN_FONT, paddingHorizontal: wp(4),
     fontSize: fp(16),
     lineHeight: fp(32),
     color: colors.textSecondary,
@@ -269,6 +343,40 @@ const styles = StyleSheet.create({
     borderStyle: 'dashed',
     paddingBottom: wp(4),
   },
+
+  stemCard: {
+    backgroundColor: colors.bgWhite,
+    borderRadius: wp(14),
+    borderWidth: 1.5,
+    borderColor: '#D9D3C2',
+    paddingTop: wp(8),
+    paddingBottom: wp(10),
+    paddingHorizontal: wp(12),
+    gap: wp(2),
+  },
+  stemLabel: { textAlign: 'right', fontFamily: fonts.uiBold, fontSize: fp(12), color: colors.textSecondary },
+  stemText: { fontFamily: QURAN_FONT, paddingHorizontal: wp(4), color: '#000', textAlign: 'right', writingDirection: 'rtl' },
+  ellipsis: { color: colors.textSecondary },
+  link: { alignItems: 'center', gap: wp(2) },
+  linkLine: { width: 2, height: wp(14), backgroundColor: colors.goldButton },
+  linkText: { fontFamily: fonts.uiBold, fontSize: fp(12), color: colors.slogan },
+  branchCard: {
+    backgroundColor: colors.bgWhite,
+    borderRadius: wp(14),
+    borderWidth: 1.5,
+    borderRightWidth: wp(5),
+    paddingTop: wp(8),
+    paddingBottom: wp(10),
+    paddingHorizontal: wp(12),
+    gap: wp(2),
+  },
+  branchRefs: { textAlign: 'right', fontFamily: fonts.uiBold, fontSize: fp(13), lineHeight: fp(21) },
+  refChips: { flexDirection: 'row-reverse', flexWrap: 'wrap', gap: wp(6) },
+  refChip: { borderRadius: wp(10), borderWidth: 1, borderColor: GOLD_BORDER, backgroundColor: colors.bgWhite, paddingHorizontal: wp(10), paddingVertical: wp(4) },
+  refChipText: { fontFamily: fonts.uiMedium, fontSize: fp(13), color: colors.textPrimary },
+  diffCard: { borderRadius: wp(14), borderWidth: 1, borderStyle: 'dashed', borderColor: '#D9D3C2', backgroundColor: colors.bgWhite, padding: wp(10) },
+  diffText: { textAlign: 'right', fontFamily: fonts.uiMedium, fontSize: fp(13), color: colors.textSecondary },
+  diffValue: { fontFamily: fonts.uiBold },
 
   noteCard: { backgroundColor: '#FFF8E1', borderRadius: wp(14), borderWidth: 1, borderColor: GOLD_BORDER, padding: wp(10), gap: wp(4) },
   noteHeader: { flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between' },

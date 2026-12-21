@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
+import { Text } from './shared/AppText';
 import colors from '../styles/colors';
 
 // Carte récapitulative : titre + lignes label/valeur. rows : [{ label, value }]

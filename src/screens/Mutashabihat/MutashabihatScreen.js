@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { View, Text, TouchableOpacity, FlatList, StatusBar, StyleSheet } from 'react-native';
+import { View, TouchableOpacity, FlatList, StatusBar, StyleSheet } from 'react-native';
+import { Text } from '../../components/shared/AppText';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import colors from '../../styles/homeColors';
 import fonts from '../../styles/typography';
@@ -8,9 +9,10 @@ import { wp, fp, CONTENT_MAX_WIDTH } from '../../utils/responsive';
 import FormHeader from '../../components/shared/FormHeader';
 import SegmentedControl from '../../components/shared/SegmentedControl';
 import BottomSheetSelect from '../../components/BottomSheetSelect';
-import selectStyles from '../../components/shared/selectStyles';
 import LoadingView from '../../components/LoadingView';
 import GroupCard from '../../components/mutashabihat/GroupCard';
+import { KINDS } from '../../components/mutashabihat/kinds';
+import { KIND_ORDER } from '../../utils/mutashabihat';
 import { RIWAYAT } from '../../data/riwayat';
 import useMutashabihat from '../../hooks/useMutashabihat';
 import useScope from '../../hooks/useScope';
@@ -22,10 +24,7 @@ import WideBackdrop from '../../components/shared/WideBackdrop';
 // Groupes révisés au plus par jour, pour ne pas décourager.
 const DAILY_LIMIT = 10;
 const MAX_SURAHS = 4;
-const FILTER_MODES = [
-  { value: 'place', label: 'حسب الموضع' },
-  { value: 'surahs', label: 'بين السور' },
-];
+const BETWEEN = 'between';
 
 
 const scopeLabel = (hizbs) => {
@@ -66,6 +65,8 @@ const MutashabihatScreen = ({ navigation }) => {
   const [filterMode, setFilterMode] = useState('place');
   const [place, setPlace] = useState(ALL);
   const [surahs, setSurahs] = useState([]);
+  // Filtre par type (بداية مشتركة، خاتمة مختلفة…), commun aux trois onglets.
+  const [kind, setKind] = useState(ALL);
   const today = toDayKey();
 
   const lists = useMemo(() => {
@@ -93,13 +94,24 @@ const MutashabihatScreen = ({ navigation }) => {
     // Groupes qui relient au moins deux des سور choisies.
     return groups.filter(g => new Set(g.verses.filter(v => surahs.includes(v.s)).map(v => v.s)).size >= 2);
   };
-  const filtered = filterMode === 'place' ? place !== ALL : surahs.length > 0;
   const resetFilter = () => { setPlace(ALL); setSurahs([]); };
   const pickSurahs = (list) => {
     if (list.length > MAX_SURAHS) { showMessage('أربع سور على الأكثر'); return; }
     setSurahs([...list].sort((x, y) => x - y));
   };
-  const shown = tab === 'all' ? filterAll(lists.all) : lists[tab];
+  const tabList = tab === 'all' ? filterAll(lists.all) : lists[tab];
+  const kindCounts = {};
+  tabList.forEach(g => { kindCounts[g.kind] = (kindCounts[g.kind] || 0) + 1; });
+  const kindChips = [ALL, ...KIND_ORDER.filter(k => kindCounts[k])];
+  const activeKind = kindChips.includes(kind) ? kind : ALL;
+  const kindOptions = kindChips.map(k => (k === ALL
+    ? { value: ALL, label: 'كل الأنواع', meta: String(tabList.length) }
+    : { value: k, label: KINDS[k].label, sub: KINDS[k].hint, meta: String(kindCounts[k]) }));
+  const placeOptions = [PLACE_OPTIONS[0], { value: BETWEEN, label: 'بين السور…', sub: 'اختر من سورتين إلى أربع' }, ...PLACE_OPTIONS.slice(1)];
+  const pickPlace = (v) => {
+    if (v === BETWEEN) { setFilterMode('surahs'); resetFilter(); } else setPlace(v);
+  };
+  const shown = activeKind === ALL ? tabList : tabList.filter(g => g.kind === activeKind);
 
   const tabs = [
     { value: 'mine', label: `متشابهاتي ${lists.mine.length}` },
@@ -117,7 +129,7 @@ const MutashabihatScreen = ({ navigation }) => {
     : tab === 'scope'
       ? 'مجموعات فيها آيتان على الأقل من الأحزاب التي تحفظها'
       : shown.length !== lists.all.length
-        ? `${shown.length} ${shown.length === 1 ? 'مجموعة' : 'مجموعات'} تطابق اختيارك`
+        ? 'تطابق اختيارك'
         : 'كل المتشابهات المعروفة في هذه الرواية';
 
   return (
@@ -168,43 +180,67 @@ const MutashabihatScreen = ({ navigation }) => {
 
               <SegmentedControl options={tabs} value={tab} onChange={setTab} />
 
-              {tab === 'all' ? (
-                <View style={styles.filterBox}>
-                  <View style={styles.filterHead}>
-                    <View style={styles.filter}>
-                      <SegmentedControl options={FILTER_MODES} value={filterMode} onChange={(m) => { setFilterMode(m); resetFilter(); }} />
-                    </View>
-                    {filtered ? (
-                      <TouchableOpacity style={styles.reset} onPress={resetFilter} accessibilityLabel="إلغاء التصفية" hitSlop={6}>
-                        <Icon name="close" size={wp(18)} color={colors.primary} />
-                      </TouchableOpacity>
-                    ) : null}
-                  </View>
-                  {filterMode === 'place' ? (
-                    <BottomSheetSelect
-                      title="الموضع"
-                      options={PLACE_OPTIONS}
-                      value={place}
-                      onChange={setPlace}
-                      triggerStyle={selectStyles.trigger}
-                      textStyle={selectStyles.text}
-                    />
-                  ) : (
-                    <BottomSheetSelect
-                      title="اختر من سورتين إلى أربع"
-                      options={surahOptions}
-                      value={surahs}
-                      onChange={pickSurahs}
-                      multiple
-                      displayText={surahs.length ? surahs.map(sim.surahName).join('، ') : 'اختر من سورتين إلى أربع'}
-                      triggerStyle={selectStyles.addTrigger}
-                      textStyle={selectStyles.text}
-                    />
-                  )}
-                  {filterMode === 'surahs' && surahs.length === 1 ? (
-                    <Text style={styles.caption}>اختر سورة أخرى على الأقل لعرض المتشابهات بينهما</Text>
-                  ) : null}
+              {/* Deux menus côte à côte : النوع (tous les onglets) et الموضع (onglet الكل).
+                  « بين السور… » dans الموضع remplace le menu par le choix des سور. */}
+              <View style={styles.filters}>
+                <View style={styles.filterCell}>
+                  <BottomSheetSelect
+                    title="نوع المتشابهات"
+                    options={kindOptions}
+                    value={activeKind}
+                    onChange={setKind}
+                    displayText={`النوع: ${activeKind === ALL ? 'الكل' : KINDS[activeKind].short}`}
+                    triggerStyle={[styles.filterTrigger, activeKind !== ALL && styles.filterTriggerOn]}
+                    textStyle={styles.filterText}
+                  />
                 </View>
+                {tab === 'all' ? (
+                  <View style={[styles.filterCell, styles.filterRow]}>
+                    {filterMode === 'place' ? (
+                      <View style={styles.flex}>
+                        <BottomSheetSelect
+                          title="الموضع"
+                          options={placeOptions}
+                          value={place}
+                          onChange={pickPlace}
+                          displayText={`الموضع: ${PLACE_OPTIONS.find(o => o.value === place)?.label ?? 'كل القرآن'}`}
+                          triggerStyle={[styles.filterTrigger, place !== ALL && styles.filterTriggerOn]}
+                          textStyle={styles.filterText}
+                        />
+                      </View>
+                    ) : (
+                      <>
+                        <View style={styles.flex}>
+                          <BottomSheetSelect
+                            title="اختر من سورتين إلى أربع"
+                            options={surahOptions}
+                            value={surahs}
+                            onChange={pickSurahs}
+                            multiple
+                            displayText={surahs.length ? surahs.map(sim.surahName).join('، ') : 'اختر السور'}
+                            triggerStyle={[styles.filterTrigger, styles.filterTriggerOn]}
+                            textStyle={styles.filterText}
+                          />
+                        </View>
+                        <TouchableOpacity
+                          style={styles.reset}
+                          onPress={() => { setFilterMode('place'); resetFilter(); }}
+                          accessibilityLabel="إلغاء اختيار السور"
+                          hitSlop={6}
+                        >
+                          <Icon name="close" size={wp(18)} color={colors.primary} />
+                        </TouchableOpacity>
+                      </>
+                    )}
+                  </View>
+                ) : null}
+              </View>
+              <Text style={styles.summary}>
+                <Text style={styles.summaryCount}>{`${shown.length} ${shown.length === 1 ? 'مجموعة' : 'مجموعات'}`}</Text>
+                {activeKind !== ALL ? ` · ${KINDS[activeKind].hint}` : ` · ${caption}`}
+              </Text>
+              {tab === 'all' && filterMode === 'surahs' && surahs.length === 1 ? (
+                <Text style={styles.caption}>اختر سورة أخرى على الأقل لعرض المتشابهات بينهما</Text>
               ) : null}
 
               {tab === 'scope' && lists.scope.length > 0 ? (
@@ -225,7 +261,6 @@ const MutashabihatScreen = ({ navigation }) => {
                 </TouchableOpacity>
               ) : null}
 
-              {shown.length > 0 ? <Text style={styles.caption}>{caption}</Text> : null}
             </View>
           }
           renderItem={({ item: group }) => {
@@ -234,6 +269,8 @@ const MutashabihatScreen = ({ navigation }) => {
               <GroupCard
                 refs={groupRefs(group, sim.surahName)}
                 marked={sim.markedOf(group)}
+                kind={group.kind}
+                count={group.verses.length}
                 status={groupStatus(entry)}
                 entry={entry}
                 due={dueLabel(entry, today)}
@@ -254,6 +291,24 @@ const styles = StyleSheet.create({
   column: { flex: 1, width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center' },
   content: { padding: wp(16), paddingBottom: wp(32) },
   top: { gap: wp(10), marginBottom: wp(10) },
+  filters: { flexDirection: 'row-reverse', gap: wp(8) },
+  filterCell: { flex: 1, minWidth: 0 },
+  filterRow: { flexDirection: 'row-reverse', alignItems: 'center', gap: wp(6) },
+  flex: { flex: 1, minWidth: 0 },
+  filterTrigger: {
+    minHeight: wp(44),
+    borderRadius: wp(12),
+    borderWidth: 1.5,
+    borderColor: '#E3D193',
+    borderBottomWidth: 1.5,
+    borderBottomColor: '#E3D193',
+    backgroundColor: colors.bgWhite,
+    paddingHorizontal: wp(10),
+  },
+  filterTriggerOn: { borderColor: colors.primary, borderBottomColor: colors.primary },
+  filterText: { fontFamily: fonts.uiBold, fontSize: fp(13), color: colors.textPrimary },
+  summary: { textAlign: 'right', fontFamily: fonts.ui, fontSize: fp(12), lineHeight: fp(20), color: colors.textSecondary },
+  summaryCount: { fontFamily: fonts.uiBold, color: colors.textPrimary },
 
   hero: {
     flexDirection: 'row-reverse',
@@ -305,9 +360,6 @@ const styles = StyleSheet.create({
   },
   scopeTestText: { fontFamily: fonts.uiBold, fontSize: fp(14), color: colors.textLight },
 
-  filterBox: { gap: wp(6) },
-  filterHead: { flexDirection: 'row-reverse', alignItems: 'center', gap: wp(8) },
-  filter: { flex: 1 },
   reset: {
     width: wp(40),
     height: wp(40),

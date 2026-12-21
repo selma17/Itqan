@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '../../components/shared/AppText';
 import colors from '../../styles/homeColors';
 import { Icon } from '../../icones';
 import { wp } from '../../utils/responsive';

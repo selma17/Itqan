@@ -1,5 +1,6 @@
 import React from 'react';
-import { TextInput, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { TextInput } from './shared/AppText';
 import colors from '../styles/colors';
 import SectionCard from './SectionCard';
 
