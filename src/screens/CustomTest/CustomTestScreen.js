@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
+import { Text } from '../../components/shared/AppText';
 import colors from '../../styles/homeColors';
 import fonts from '../../styles/typography';
 import { wp, fp } from '../../utils/responsive';

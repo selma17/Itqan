@@ -1,9 +1,16 @@
 import React, { useState, useRef } from 'react';
 import {
-  View, Text, StyleSheet, StatusBar,
-  TouchableOpacity, ScrollView, Image, Dimensions,
-  FlatList, Animated,
+  View,
+  StyleSheet,
+  StatusBar,
+  TouchableOpacity,
+  ScrollView,
+  Image,
+  Dimensions,
+  FlatList,
+  Animated,
 } from 'react-native';
+import { Text } from '../components/shared/AppText';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import colors from '../styles/colors';
 import { CONTENT_MAX_WIDTH } from '../utils/responsive';

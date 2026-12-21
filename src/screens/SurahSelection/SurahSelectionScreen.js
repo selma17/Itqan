@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '../../components/shared/AppText';
 import BottomSheetSelect from '../../components/BottomSheetSelect';
 import FormScreenLayout from '../../components/shared/FormScreenLayout';
 import FormCard from '../../components/shared/FormCard';

@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, TextInput, TouchableOpacity } from 'react-native';
+import { View, TouchableOpacity } from 'react-native';
+import { Text, TextInput } from '../../components/shared/AppText';
 import colors from '../../styles/homeColors';
 import styles from './styles';
 

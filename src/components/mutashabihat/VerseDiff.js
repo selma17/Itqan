@@ -1,5 +1,6 @@
 import React from 'react';
-import { Text, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { Text } from '../shared/AppText';
 import { QURAN_FONT } from './palette';
 import { wp } from '../../utils/responsive';
 

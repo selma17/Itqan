@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, TouchableOpacity, StyleSheet } from 'react-native';
+import { Text, TextInput } from './AppText';
 import colors from '../../styles/homeColors';
 import fonts from '../../styles/typography';
 import { wp, fp } from '../../utils/responsive';

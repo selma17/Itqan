@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, TouchableOpacity, StyleSheet } from 'react-native';
+import { Text } from './shared/AppText';
 import colors from '../styles/colors';
 
 // accent : titre et flèche en doré au lieu de blanc.

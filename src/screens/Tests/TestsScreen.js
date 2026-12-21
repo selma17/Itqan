@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StatusBar, ScrollView } from 'react-native';
+import { View, TouchableOpacity, StatusBar, ScrollView } from 'react-native';
+import { Text } from '../../components/shared/AppText';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import colors from '../../styles/homeColors';
 import { Icon } from '../../icones';

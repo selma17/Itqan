@@ -1,5 +1,6 @@
 import React, { memo } from 'react';
-import { View, Text, StyleSheet, useWindowDimensions } from 'react-native';
+import { View, StyleSheet, useWindowDimensions } from 'react-native';
+import { Text } from './AppText';
 import fonts from '../../styles/typography';
 import { CONTENT_MAX_WIDTH } from '../../utils/responsive';
 

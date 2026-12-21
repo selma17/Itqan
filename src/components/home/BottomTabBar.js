@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, TouchableOpacity, StyleSheet } from 'react-native';
+import { Text } from '../shared/AppText';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import colors from '../../styles/homeColors';
 import fonts from '../../styles/typography';

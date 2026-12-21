@@ -1,10 +1,18 @@
 import React, { useState, useRef, useCallback, useMemo, useEffect } from 'react';
 import {
-  View, Text, StyleSheet, TouchableOpacity,
-  FlatList, Modal, TextInput, useWindowDimensions,
-  StatusBar, Animated, TouchableWithoutFeedback,
-  Image, ScrollView,
+  View,
+  StyleSheet,
+  TouchableOpacity,
+  FlatList,
+  Modal,
+  useWindowDimensions,
+  StatusBar,
+  Animated,
+  TouchableWithoutFeedback,
+  Image,
+  ScrollView,
 } from 'react-native';
+import { Text, TextInput } from '../components/shared/AppText';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import colors from '../styles/colors';
 import quranImages from '../data/quranImagesIndex';

@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
-import { View, Text, TouchableOpacity, ScrollView, TextInput, StatusBar, Linking, StyleSheet, KeyboardAvoidingView } from 'react-native';
+import { View, TouchableOpacity, ScrollView, StatusBar, Linking, StyleSheet, KeyboardAvoidingView } from 'react-native';
+import { Text, TextInput } from '../../components/shared/AppText';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as Clipboard from 'expo-clipboard';
 import colors from '../../styles/homeColors';

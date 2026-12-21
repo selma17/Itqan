@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { View, Text, TouchableOpacity, FlatList, StatusBar, StyleSheet } from 'react-native';
+import { View, TouchableOpacity, FlatList, StatusBar, StyleSheet } from 'react-native';
+import { Text } from '../../components/shared/AppText';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import colors from '../../styles/homeColors';
 import fonts from '../../styles/typography';

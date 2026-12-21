@@ -1,5 +1,6 @@
 import React from 'react';
-import { Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { TouchableOpacity, StyleSheet } from 'react-native';
+import { Text } from './shared/AppText';
 import colors from '../styles/colors';
 
 // variant : 'primary' (texte blanc) | 'accent' (texte doré) | 'outline'
