@@ -37,7 +37,8 @@
             "enableShrinkResourcesInReleaseBuilds": true
           }
         }
-      ]
+      ],
+      "./plugins/withR8Optimize"
     ]
   }
 }
