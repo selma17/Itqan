@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 // Chronomètre en secondes. Il démarre quand `running` devient vrai (par défaut au montage) ;
-// stop() fige le compteur.
+// stop() fige le compteur ;
+// `running` faux met en pause, puis le compteur reprend où il en était.
 const useElapsedTimer = (running = true) => {
   const [elapsed, setElapsed] = useState(0);
   const intervalRef = useRef(null);
+  const elapsedRef = useRef(0);
 
   const stop = useCallback(() => {
     if (intervalRef.current) {
@@ -15,9 +17,10 @@ const useElapsedTimer = (running = true) => {
 
   useEffect(() => {
     if (!running) return undefined;
-    const startTime = Date.now();
+    const startTime = Date.now() - elapsedRef.current * 1000;
     intervalRef.current = setInterval(() => {
-      setElapsed(Math.floor((Date.now() - startTime) / 1000));
+      elapsedRef.current = Math.floor((Date.now() - startTime) / 1000);
+      setElapsed(elapsedRef.current);
     }, 1000);
     return stop;
   }, [running, stop]);

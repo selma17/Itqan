@@ -25,6 +25,10 @@ import SettingsSection from '../components/settings/SettingsSection';
 import RiwayaRow from '../components/settings/RiwayaRow';
 import FontSizeCard from '../components/settings/FontSizeCard';
 import RiwayaSheet from '../components/settings/RiwayaSheet';
+import RtlSwitch from '../components/shared/RtlSwitch';
+import TimeSheet from '../components/tadabbur/TimeSheet';
+import useAmalReminder from '../hooks/useAmalReminder';
+import { Icon } from '../icones';
 import WideBackdrop from '../components/shared/WideBackdrop';
 
 const PREVIEW_VERSE = 'وَلَقَدْ يَسَّرْنَا اَ۬لْقُرْءَانَ لِلذِّكْرِ فَهَلْ مِن مُّدَّكِرٖۖ ١٧';
@@ -44,6 +48,7 @@ const SettingsScreen = ({ navigation }) => {
   const [askFaultType, setAskFaultType] = useAskFaultType();
   const [reviewPace, setReviewPace] = useReviewPace();
   const scope = useScope();
+  const reminder = useAmalReminder();
 
   // ── Riwaya state ──
   const [activeTestRiwaya,   setActiveTestRiwayaState]   = useState('qaloon');
@@ -271,6 +276,25 @@ const SettingsScreen = ({ navigation }) => {
           </FormCard>
         </SettingsSection>
 
+        {/* ══ التدبّر ══ */}
+        <SettingsSection title="التدبّر">
+          <FormCard style={styles.rowsCard}>
+            <View style={[styles.switchRow, styles.reminderRow]}>
+              <View style={styles.reminderIcon}><Icon name="bell" size={wp(18)} color={homeColors.primary} /></View>
+              <View style={styles.switchTexts}>
+                <Text style={styles.reminderLabel}>إشعار «عمل اليوم»</Text>
+                <Text style={styles.switchHint}>إشعار واحد كل يوم، بعمل من آية تحفظها</Text>
+              </View>
+              <RtlSwitch value={reminder.on} onValueChange={reminder.toggle} label="إشعار «عمل اليوم»" />
+            </View>
+            {reminder.on ? (
+              <RiwayaRow icon="clock" label="وقت الإشعار" value={reminder.time} onPress={reminder.openSheet} />
+            ) : null}
+            <Text style={styles.reminderNote}>لا تذكير إن فاتك العمل. ويتوقف الإشعار إن لم تفتح التطبيق أسبوعاً.</Text>
+          </FormCard>
+        </SettingsSection>
+        <TimeSheet {...reminder.sheetProps} />
+
         {/* ══ AFFICHAGE ══ */}
         <SettingsSection title="العرض">
           <FontSizeCard
@@ -302,6 +326,10 @@ const styles = StyleSheet.create({
   switchCard: { paddingVertical: wp(8) },
   paceCard: { paddingVertical: wp(10), gap: wp(8) },
   switchRow: { flexDirection: 'row-reverse', alignItems: 'center', gap: wp(10) },
+  reminderRow: { paddingVertical: wp(9), paddingHorizontal: wp(12), borderBottomWidth: 1, borderBottomColor: homeColors.borderLight },
+  reminderIcon: { width: wp(36), height: wp(36), borderRadius: wp(11), backgroundColor: '#EFE8D2', alignItems: 'center', justifyContent: 'center' },
+  reminderLabel: { textAlign: 'right', fontFamily: fonts.uiBold, fontSize: fp(13), lineHeight: fp(23), color: homeColors.textPrimary },
+  reminderNote: { textAlign: 'right', paddingVertical: wp(8), paddingHorizontal: wp(12), fontFamily: fonts.ui, fontSize: fp(12), lineHeight: fp(21), color: homeColors.textSecondary },
   switchTexts: { flex: 1 },
   switchRtl: { transform: [{ scaleX: -1 }] },
   switchLabel: { textAlign: 'right', fontFamily: fonts.uiMedium, fontSize: fp(13), color: homeColors.textPrimary },

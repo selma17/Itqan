@@ -59,6 +59,7 @@ const TestScreen = ({ navigation, route }) => {
       progress={session.progress}
       correct={session.score}
       wrong={session.errors}
+      previous={capture.previous}
       question={{
         badge: session.questionNumber,
         surahName: currentVerse.surahName,

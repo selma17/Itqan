@@ -13,9 +13,10 @@ import MistakeSheet from '../test/MistakeSheet';
 import { getMutashabihatIndex } from '../../hooks/useMutashabihat';
 import { confusionOptions } from '../../utils/mutashabihat';
 import { recordConfusion } from '../../services/similarStore';
+import { MeaningButton } from '../tadabbur/ui';
 import { recordError } from '../../utils/errorReporting';
 
-const MistakeRow = ({ mistake, surahName, text, onTag }) => {
+const MistakeRow = ({ mistake, surahName, text, onTag, onMeaning }) => {
   const moved = mistake.promptSurahNumber !== mistake.surahNumber || mistake.promptVerseNumber !== mistake.verseNumber;
   const ref = moved && mistake.promptSurahNumber === mistake.surahNumber
     ? `${surahName} ${mistake.promptVerseNumber} ← تعثّرت في ${mistake.verseNumber}`
@@ -35,6 +36,7 @@ const MistakeRow = ({ mistake, surahName, text, onTag }) => {
             {mistake.type ? FAULT_LABELS[mistake.type] : '+ نوع الخطأ'}
           </Text>
         </TouchableOpacity>
+        <MeaningButton onPress={onMeaning} />
       </View>
       {text ? <Text style={styles.verse} numberOfLines={2}>{text}</Text> : null}
     </View>
@@ -112,6 +114,7 @@ const SessionMistakes = ({ navigation }) => {
           surahName={quranData?.getSurahName(m.surahNumber) ?? ''}
           text={quranData?.getVerseText(m.surahNumber, m.verseNumber)}
           onTag={() => setEditing({ index: m.index, type: m.type, similarWith: null })}
+          onMeaning={() => navigation.navigate('Meaning', { key: m.key })}
         />
       ))}
 
