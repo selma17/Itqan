@@ -49,7 +49,8 @@ const TestScreenLayout = ({
 
         <View style={styles.content}>
           <ScoreBar correct={correct} wrong={wrong} />
-          <QuestionCard {...question} />
+          {/* key : nouvelle question = nouvelle carte, donc verset affiché sans flou et remonté en haut. */}
+          <QuestionCard key={question.badge} {...question} />
           {caption ? <Text style={styles.caption}>{caption}</Text> : null}
         </View>
 

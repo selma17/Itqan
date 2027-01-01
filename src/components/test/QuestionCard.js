@@ -22,7 +22,7 @@ const QuestionCard = ({
   footerItems,
   textAlign = 'center',
 }) => {
-  // L'œil rend le verset flou (le choix est conservé d'une question à l'autre).
+  // L'œil rend le verset flou (il redevient visible à la question suivante, voir TestScreenLayout).
   const [blurred, setBlurred] = useState(false);
   const verseStyle = { fontSize, lineHeight: fontSize * 1.8, textAlign };
 

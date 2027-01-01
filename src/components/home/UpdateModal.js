@@ -71,6 +71,7 @@ const UpdateModal = ({ visible, info, onUpdate, onLater }) => {
   );
 };
 
+// lineHeight d'au moins 1,7 x fontSize : plus bas, Android coupe la queue des lettres ح / ج / ع.
 const styles = StyleSheet.create({
   overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'flex-end' },
   sheet: {
@@ -87,17 +88,17 @@ const styles = StyleSheet.create({
   handle: { width: wp(44), height: wp(5), borderRadius: wp(3), backgroundColor: '#D5D2C6', alignSelf: 'center', marginBottom: wp(14) },
   header: { flexDirection: 'row-reverse', alignItems: 'center', gap: wp(14) },
   headerText: { flex: 1 },
-  title: { textAlign: 'right', fontFamily: fonts.uiBold, fontSize: fp(23), lineHeight: fp(34), color: colors.textPrimary },
-  version: { textAlign: 'right', writingDirection: 'rtl', fontFamily: fonts.uiMedium, fontSize: fp(16), color: '#7A5E12' },
+  title: { textAlign: 'right', fontFamily: fonts.uiBold, fontSize: fp(23), lineHeight: fp(42), color: colors.textPrimary },
+  version: { textAlign: 'right', writingDirection: 'rtl', fontFamily: fonts.uiMedium, fontSize: fp(16), lineHeight: fp(25), color: '#7A5E12' },
   news: { flexGrow: 0, flexShrink: 1, marginVertical: wp(14), backgroundColor: colors.bgLight, borderRadius: wp(18) },
   newsContent: { paddingHorizontal: wp(14), paddingVertical: wp(4) },
   row: { flexDirection: 'row-reverse', alignItems: 'flex-start', gap: wp(10), paddingVertical: wp(10) },
   rowBorder: { borderTopWidth: 1, borderTopColor: '#E3DDCB' },
   check: { width: wp(24), height: wp(24), borderRadius: wp(12), backgroundColor: '#DCE9E0', alignItems: 'center', justifyContent: 'center' },
   rowText: { flex: 1 },
-  itemTitle: { textAlign: 'right', writingDirection: 'rtl', fontFamily: fonts.uiBold, fontSize: fp(17), lineHeight: fp(25), color: colors.textPrimary },
-  itemDetail: { textAlign: 'right', writingDirection: 'rtl', fontFamily: fonts.ui, fontSize: fp(14), lineHeight: fp(22), color: '#4F5E53' },
-  itemText: { textAlign: 'right', writingDirection: 'rtl', fontFamily: fonts.uiMedium, fontSize: fp(15), lineHeight: fp(25), color: colors.textPrimary },
+  itemTitle: { textAlign: 'right', writingDirection: 'rtl', fontFamily: fonts.uiBold, fontSize: fp(17), lineHeight: fp(31), color: colors.textPrimary },
+  itemDetail: { textAlign: 'right', writingDirection: 'rtl', fontFamily: fonts.ui, fontSize: fp(14), lineHeight: fp(25), color: '#4F5E53' },
+  itemText: { textAlign: 'right', writingDirection: 'rtl', fontFamily: fonts.uiMedium, fontSize: fp(15), lineHeight: fp(27), color: colors.textPrimary },
   message: { textAlign: 'right', writingDirection: 'rtl', fontFamily: fonts.uiMedium, fontSize: fp(17), lineHeight: fp(30), color: colors.textPrimary, paddingVertical: wp(10) },
   buttons: { flexDirection: 'row-reverse', gap: wp(10) },
   updateBtn: {
@@ -110,7 +111,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
     borderRadius: wp(16),
   },
-  updateText: { fontFamily: fonts.uiBold, fontSize: fp(19), color: colors.textLight },
+  updateText: { fontFamily: fonts.uiBold, fontSize: fp(19), lineHeight: fp(32), color: colors.textLight },
   laterBtn: { width: wp(104), minHeight: wp(56), alignItems: 'center', justifyContent: 'center', backgroundColor: '#EEF3EF', borderRadius: wp(16) },
   laterText: { fontFamily: fonts.uiSemiBold, fontSize: fp(17), color: colors.primary },
 });
