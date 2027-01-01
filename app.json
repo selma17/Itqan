@@ -2,7 +2,7 @@
   "expo": {
     "name": "إتقان - Itqan",
     "slug": "itqan-quran-test",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "orientation": "portrait",
     "icon": "./assets/itqanIcon.png",
     "userInterfaceStyle": "light",
@@ -28,7 +28,18 @@
       }
     },
     "plugins": [
-      "expo-font"
+      "expo-font",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "enableMinifyInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true,
+            "extraProguardRules": "-keepnames class com.swmansion.rnscreens.Screen\n-keepnames class com.facebook.react.ReactRootView"
+          }
+        }
+      ],
+      "./plugins/withR8Optimize"
     ]
   }
 }

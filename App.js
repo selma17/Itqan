@@ -14,7 +14,8 @@ import AppNavigator from './src/navigation/AppNavigator';
 import { QuranProvider } from './src/context/QuranContext';
 import ErrorBoundary from './src/components/ErrorBoundary';
 
-export default function App() {
+// Contenu de l'app : rendu dans l'ErrorBoundary, qui couvre ainsi aussi le chargement des polices.
+function AppContent() {
   const [fontsLoaded, fontError] = useFonts({
     QaloonFont: require('./assets/fonts/qaloon.10.ttf'),
     HafsFont: require('./assets/fonts/hafs.ttf'),
@@ -39,12 +40,18 @@ export default function App() {
   }
 
   return (
+    <SafeAreaProvider>
+      <QuranProvider>
+        <AppNavigator />
+      </QuranProvider>
+    </SafeAreaProvider>
+  );
+}
+
+export default function App() {
+  return (
     <ErrorBoundary>
-      <SafeAreaProvider>
-        <QuranProvider>
-          <AppNavigator />
-        </QuranProvider>
-      </SafeAreaProvider>
+      <AppContent />
     </ErrorBoundary>
   );
 }
