@@ -165,7 +165,6 @@ ${STORE_URL}`, title: 'إتقان - Itqan' });
   };
 
   const openTests = () => navigation.navigate('Tests');
-  const notifySoon = () => showMessage('قريباً');
 
   return {
     duaa,
@@ -183,7 +182,6 @@ ${STORE_URL}`, title: 'إتقان - Itqan' });
     confirmUpdate,
     onTabPress,
     openTests,
-    notifySoon,
   };
 };
 

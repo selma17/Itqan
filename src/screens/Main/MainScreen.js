@@ -18,6 +18,9 @@ import { splitMistakes } from '../../utils/progressStats';
 import useStatistics from '../../hooks/useStatistics';
 import useMutashabihat from '../../hooks/useMutashabihat';
 import { isGroupDue } from '../../services/similarStore';
+import { useTadabburData } from '../../hooks/useTadabbur';
+import useToday from '../../hooks/useToday';
+import { isDayDone } from '../../services/tadabburStore';
 import WideBackdrop from '../../components/shared/WideBackdrop';
 
 const MainScreen = ({ navigation }) => {
@@ -39,6 +42,11 @@ const MainScreen = ({ navigation }) => {
     : [];
   const due = dueMistakes.length;
   const similarDue = similarDueIds.length;
+
+  // « اليوم » sur la tuile tant que آية اليوم n'a pas été vue.
+  const tadabbur = useTadabburData();
+  const today = useToday();
+  const tadabburTag = tadabbur && !isDayDone(tadabbur, today) ? 'اليوم' : null;
 
   // Un seul bouton : d'abord les fautes, puis les متشابهات au retour.
   const startToday = () => {
@@ -73,7 +81,7 @@ const MainScreen = ({ navigation }) => {
               tiles={[
                 { key: 'similar', icon: 'split', title: 'المتشابهات', count: similarDue, onPress: () => navigation.navigate('Mutashabihat') },
                 { key: 'mistakes', icon: 'history', title: 'أخطاؤك', count: due, onPress: () => navigation.navigate('Mistakes') },
-                { key: 'tadabbur', icon: 'book-open', title: 'تدبّر القرآن', soon: true, onPress: main.notifySoon },
+                { key: 'tadabbur', icon: 'book-open', title: 'تدبّر القرآن', tag: tadabburTag, onPress: () => navigation.navigate('Tadabbur') },
               ]}
             />
             <DuaaCard

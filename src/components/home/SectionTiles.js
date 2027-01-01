@@ -6,7 +6,7 @@ import fonts from '../../styles/typography';
 import { Icon } from '../../icones';
 import { wp, fp } from '../../utils/responsive';
 
-// Sections de l'accueil en tuiles. tiles : [{ key, icon, title, count?, soon?, onPress }].
+// Sections de l'accueil en tuiles. tiles : [{ key, icon, title, count?, tag?, onPress }].
 const SectionTiles = ({ tiles }) => (
   <View style={styles.row}>
     {tiles.map(t => (
@@ -18,8 +18,8 @@ const SectionTiles = ({ tiles }) => (
         {t.count > 0 ? (
           <View style={styles.badge}><Text style={styles.badgeText}>{t.count}</Text></View>
         ) : null}
-        {t.soon ? (
-          <View style={styles.soon}><Text style={styles.soonText}>قريباً</Text></View>
+        {t.tag ? (
+          <View style={styles.tag}><Text style={styles.tagText}>{t.tag}</Text></View>
         ) : null}
       </TouchableOpacity>
     ))}
@@ -55,8 +55,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   badgeText: { fontFamily: fonts.uiBold, fontSize: fp(12), color: colors.textLight },
-  soon: { position: 'absolute', top: wp(6), left: wp(6), borderRadius: wp(8), paddingHorizontal: wp(6), backgroundColor: '#F3EAC9' },
-  soonText: { fontFamily: fonts.uiMedium, fontSize: fp(10), color: '#6B5418' },
+  tag: { position: 'absolute', top: wp(6), left: wp(6), borderRadius: wp(8), paddingHorizontal: wp(6), backgroundColor: '#F3EAC9' },
+  tagText: { fontFamily: fonts.uiMedium, fontSize: fp(10), color: '#6B5418' },
 });
 
 export default SectionTiles;

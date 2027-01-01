@@ -39,7 +39,14 @@
           }
         }
       ],
-      "./plugins/withR8Optimize"
+      "./plugins/withR8Optimize",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notificationIcon.png",
+          "color": "#245A3A"
+        }
+      ]
     ]
   }
 }

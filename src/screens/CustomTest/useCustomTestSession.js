@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Alert } from 'react-native';
+import { useIsFocused } from '@react-navigation/native';
 import { useQuran } from '../../context/QuranContext';
 import useElapsedTimer from '../../hooks/useElapsedTimer';
 import useVerseFontSize from '../../hooks/useVerseFontSize';
@@ -16,7 +17,9 @@ const useCustomTestSession = (navigation, route, started = true) => {
     questionCount, mode, versesToRead, showSurahName = true,
   } = params;
 
-  const { elapsed, stop: stopTimer } = useElapsedTimer(started);
+  // En pause pendant la lecture d'une بطاقة المعنى.
+  const focused = useIsFocused();
+  const { elapsed, stop: stopTimer } = useElapsedTimer(started && focused);
   const verseFontSize = useVerseFontSize();
   const { notice, confirm, modalProps: noticeProps } = useNoticeModal();
 

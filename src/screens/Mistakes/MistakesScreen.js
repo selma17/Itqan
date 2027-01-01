@@ -23,9 +23,13 @@ import { diffDays, toDayKey } from '../../utils/dates';
 import { paceText } from '../../utils/spacedRepetition';
 import { getReviewPace } from '../../services/reviewPace';
 import { getMutashabihatIndex } from '../../hooks/useMutashabihat';
+import { MeaningButton } from '../../components/tadabbur/ui';
 import WideBackdrop from '../../components/shared/WideBackdrop';
 
 const ALL_SURAHS = 0;
+
+// Fautes que le sens aide à corriger : la fin de la آية, l'ordre des mots, les متشابهات.
+const MEANING_FAULTS = ['end', 'order', 'similar'];
 
 const TABS = [
   { value: 'due', label: 'للمراجعة' },
@@ -44,7 +48,8 @@ const dueLabel = (m, today) => {
 };
 
 // onSimilar : ouvre la comparaison quand la faute est « متشابه » et que la آية a un groupe.
-const MistakeItem = ({ item, text, today, onLongPress, first, onSimilar }) => {
+const MistakeItem = ({ item, text, today, onLongPress, first, onSimilar, onMeaning }) => {
+  const strong = MEANING_FAULTS.includes(item.type);
   const due = dueLabel(item, today);
   return (
     <TouchableOpacity
@@ -64,6 +69,7 @@ const MistakeItem = ({ item, text, today, onLongPress, first, onSimilar }) => {
           <View style={styles.typeChip}><Text style={styles.typeText}>{FAULT_LABELS[item.type]}</Text></View>
         ) : null}
         <Text style={[styles.due, due.late && styles.dueLate]}>{due.text}</Text>
+        {strong ? null : <MeaningButton onPress={onMeaning} />}
       </View>
       {text ? <Text style={styles.verse} numberOfLines={1}>{text}</Text> : null}
       <View style={styles.ladderRow}>
@@ -72,12 +78,13 @@ const MistakeItem = ({ item, text, today, onLongPress, first, onSimilar }) => {
           {item.wrongCount > 1 ? `أخطأت فيها ${item.wrongCount} مرات` : 'خطأ واحد'}
         </Text>
       </View>
+      {strong ? <MeaningButton wide label="افهم المعنى لتثبت الحفظ" onPress={onMeaning} /> : null}
     </TouchableOpacity>
   );
 };
 
 // Une carte par sourate : la première آية visible, les autres en dépliant la carte.
-const SurahCard = ({ group, expanded, onToggle, today, getText, onLongPress, similarOf }) => {
+const SurahCard = ({ group, expanded, onToggle, today, getText, onLongPress, similarOf, onMeaning }) => {
   const more = group.data.length - 1;
   const shown = expanded ? group.data : group.data.slice(0, 1);
   return (
@@ -105,6 +112,7 @@ const SurahCard = ({ group, expanded, onToggle, today, getText, onLongPress, sim
           text={getText(item)}
           onLongPress={() => onLongPress(item)}
           onSimilar={similarOf(item)}
+          onMeaning={() => onMeaning(item)}
         />
       ))}
     </View>
@@ -245,6 +253,7 @@ const MistakesScreen = ({ navigation }) => {
               today={today}
               getText={m => quranData?.getVerseText(m.s, m.a)}
               onLongPress={setRemoving}
+              onMeaning={m => navigation.navigate('Meaning', { key: m.key })}
               similarOf={(m) => {
                 if (m.type !== 'similar') return null;
                 const id = getMutashabihatIndex(riwaya, rawData)?.byVerse[m.key]?.[0];

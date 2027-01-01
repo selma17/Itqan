@@ -9,6 +9,7 @@ import FormHeader from '../shared/FormHeader';
 import ScoreBar from './ScoreBar';
 import QuestionCard from './QuestionCard';
 import TestActions from './TestActions';
+import PreviousStrip from './PreviousStrip';
 import useHardwareBack from '../../hooks/useHardwareBack';
 import WideBackdrop from '../shared/WideBackdrop';
 
@@ -24,6 +25,7 @@ const HeaderProgress = ({ current, total }) => (
 
 // Squelette commun des écrans de test : header + progression, scores, carte de la question, actions.
 // question : props de QuestionCard ; actions : props de TestActions ; caption : pastille sous la carte.
+// previous : question précédente (useMistakeCapture), pour lire son sens.
 // onBack sert aussi au retour d'Android : on ne quitte jamais un test sans confirmation.
 const TestScreenLayout = ({
   title = 'اختبار القرآن الكريم',
@@ -32,6 +34,7 @@ const TestScreenLayout = ({
   progress,
   correct,
   wrong,
+  previous,
   question,
   caption,
   actions,
@@ -49,6 +52,7 @@ const TestScreenLayout = ({
 
         <View style={styles.content}>
           <ScoreBar correct={correct} wrong={wrong} />
+          {previous ? <PreviousStrip previous={previous} /> : null}
           {/* key : nouvelle question = nouvelle carte, donc verset affiché sans flou et remonté en haut. */}
           <QuestionCard key={question.badge} {...question} />
           {caption ? <Text style={styles.caption}>{caption}</Text> : null}

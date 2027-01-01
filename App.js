@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, ActivityIndicator } from 'react-native';
 import { useFonts } from 'expo-font';
 import { Amiri_400Regular, Amiri_700Bold } from '@expo-google-fonts/amiri';
@@ -11,11 +11,13 @@ import {
 import { ScheherazadeNew_400Regular } from '@expo-google-fonts/scheherazade-new';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import AppNavigator from './src/navigation/AppNavigator';
+import AmalReminder from './src/components/tadabbur/AmalReminder';
 import { QuranProvider } from './src/context/QuranContext';
 import ErrorBoundary from './src/components/ErrorBoundary';
 
 // Contenu de l'app : rendu dans l'ErrorBoundary, qui couvre ainsi aussi le chargement des polices.
 function AppContent() {
+  const [navReady, setNavReady] = useState(false);
   const [fontsLoaded, fontError] = useFonts({
     QaloonFont: require('./assets/fonts/qaloon.10.ttf'),
     HafsFont: require('./assets/fonts/hafs.ttf'),
@@ -42,7 +44,8 @@ function AppContent() {
   return (
     <SafeAreaProvider>
       <QuranProvider>
-        <AppNavigator />
+        <AppNavigator onReady={() => setNavReady(true)} />
+        <AmalReminder navReady={navReady} />
       </QuranProvider>
     </SafeAreaProvider>
   );

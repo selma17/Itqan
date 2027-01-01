@@ -52,6 +52,9 @@ const useMistakeCapture = ({ questionKey, currentVerse, review = false }) => {
   // Confirmation simple quand le panneau est désactivé et que l'écran en demande une.
   const [confirmProceed, setConfirmProceed] = useState(null);
 
+  // Dernière آية à laquelle on a répondu : { key, refText, correct } (bande « السؤال السابق »).
+  const [previous, setPrevious] = useState(null);
+
   const record = (correct, { type = null, stumble = null } = {}) => {
     const prompt = promptRef.current.verse || currentVerse;
     if (!prompt) return;
@@ -63,6 +66,12 @@ const useMistakeCapture = ({ questionKey, currentVerse, review = false }) => {
         hizb: getVerseHizb(rawData, prompt.surahNumber, prompt.verseNumber),
       };
       const target = correct ? null : (stumble || promptInfo);
+      const answered = target || promptInfo;
+      setPrevious({
+        key: mistakeKey(answered.surahNumber, answered.verseNumber),
+        refText: `${quranData?.getSurahName(answered.surahNumber) ?? ''} ${answered.verseNumber}`,
+        correct,
+      });
       // Bonne réponse : la آية posée et celles révélées ensuite ont été récitées
       // sans faute ; celles qui sont dans أخطاؤك et dues avancent d'une marche.
       const covered = correct ? [promptInfo, ...promptRef.current.seen.values()] : [];
@@ -221,7 +230,7 @@ const useMistakeCapture = ({ questionKey, currentVerse, review = false }) => {
     ],
   };
 
-  return { correct, wrong, answerOnQuit, sheetProps, confirmProps };
+  return { correct, wrong, answerOnQuit, previous, sheetProps, confirmProps };
 };
 
 export default useMistakeCapture;

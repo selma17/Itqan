@@ -19,6 +19,8 @@ import { setNote, toggleStar } from '../../services/similarStore';
 import { showMessage } from '../../utils/notify';
 import { toDayKey } from '../../utils/dates';
 import { groupRefs, dueLabel } from './helpers';
+import useTadabbur from '../../hooks/useTadabbur';
+import { SOURCES } from '../../components/tadabbur/ui';
 import WideBackdrop from '../../components/shared/WideBackdrop';
 
 // Formulaire de signalement d'erreur (le même que « الإبلاغ عن خطأ » de l'accueil).
@@ -30,6 +32,9 @@ const CompareScreen = ({ navigation, route }) => {
   const sim = useMutashabihat();
   const fontSize = useVerseFontSize();
   const [showPrev, setShowPrev] = useState(false);
+  // « المعنى » : extrait du تفسير sous chaque آية ; les textes ne sont chargés qu'à la demande.
+  const [showMeaning, setShowMeaning] = useState(false);
+  const tad = useTadabbur(showMeaning);
   // Types بداية / خاتمة : vue en branches par défaut, آيات complètes sur demande.
   const [full, setFull] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -71,6 +76,32 @@ const CompareScreen = ({ navigation, route }) => {
       return { text: `${refOf(from)} ← ${refOf(to)}`, n };
     })
     .sort((a, b) => b.n - a.n);
+
+  const meaningToggle = (
+    <TouchableOpacity
+      style={[styles.prevToggle, styles.half, showMeaning && styles.prevToggleOn]}
+      onPress={() => setShowMeaning(m => !m)}
+      activeOpacity={0.8}
+      accessibilityState={{ expanded: showMeaning }}
+    >
+      <Icon name="book-open" size={wp(16)} color={showMeaning ? colors.goldButton : colors.primary} />
+      <Text style={[styles.prevToggleText, showMeaning && styles.prevToggleTextOn]}>المعنى</Text>
+    </TouchableOpacity>
+  );
+  // withRef : plusieurs آيات dans la même carte (vue en branches).
+  const meaningOf = (key, withRef = false) => (showMeaning && tad.texts ? (
+    <TouchableOpacity
+      key={`m${key}`}
+      style={styles.meaning}
+      onPress={() => navigation.navigate('Meaning', { key })}
+      activeOpacity={0.8}
+    >
+      <Text style={styles.meaningText} numberOfLines={4}>
+        {withRef ? <Text style={styles.meaningRef}>{`${refOf(key)}: `}</Text> : null}
+        {tad.texts.tafsirOf(key)}
+      </Text>
+    </TouchableOpacity>
+  ) : null);
 
   const startEdit = () => { setDraft(note); setEditing(true); };
   const saveNote = () => { setNote(sim.riwaya, id, draft); setEditing(false); };
@@ -116,12 +147,25 @@ const CompareScreen = ({ navigation, route }) => {
           keyboardShouldPersistTaps="handled"
           onContentSizeChange={() => { if (editing) scrollRef.current?.scrollToEnd({ animated: true }); }}
         >
-          {tree ? (
-            <TouchableOpacity style={styles.prevToggle} onPress={() => setFull(f => !f)} activeOpacity={0.8}>
-              <Icon name={full ? 'split' : 'book-open'} size={wp(16)} color={colors.primary} />
-              <Text style={styles.prevToggleText}>{full ? 'عرض التفرّع' : 'عرض الآيات كاملة'}</Text>
-            </TouchableOpacity>
-          ) : null}
+          <View style={styles.toggles}>
+            {tree ? (
+              <TouchableOpacity style={[styles.prevToggle, styles.half]} onPress={() => setFull(f => !f)} activeOpacity={0.8}>
+                <Icon name={full ? 'split' : 'book-open'} size={wp(16)} color={colors.primary} />
+                <Text style={styles.prevToggleText}>{full ? 'عرض التفرّع' : 'الآيات كاملة'}</Text>
+              </TouchableOpacity>
+            ) : null}
+            {!showTree && !repeat ? (
+              <TouchableOpacity
+                style={[styles.prevToggle, styles.half, showPrev && styles.prevToggleOn]}
+                onPress={() => setShowPrev(p => !p)}
+                activeOpacity={0.8}
+              >
+                <Icon name={showPrev ? 'eye-off' : 'eye'} size={wp(16)} color={showPrev ? colors.textLight : colors.primary} />
+                <Text style={[styles.prevToggleText, showPrev && styles.prevToggleTextOn]}>الآية السابقة</Text>
+              </TouchableOpacity>
+            ) : null}
+            {meaningToggle}
+          </View>
 
           {showTree ? (
             <>
@@ -147,6 +191,7 @@ const CompareScreen = ({ navigation, route }) => {
                       <Text style={{ color: c.fg, backgroundColor: c.bg }}>{b.text || '—'}</Text>
                       {tree.fromEnd ? <Text style={styles.ellipsis}> …</Text> : null}
                     </Text>
+                    {b.keys.map(k => meaningOf(k, b.keys.length > 1))}
                   </View>
                 );
               })}
@@ -158,6 +203,7 @@ const CompareScreen = ({ navigation, route }) => {
                 <Text style={[styles.stemText, { fontSize, lineHeight: Math.round(fontSize * 1.9) }]}>
                   {sim.textOf(group.verses[0].key)}
                 </Text>
+                {meaningOf(group.verses[0].key)}
               </View>
               <View style={styles.refChips}>
                 {group.verses.map(v => (
@@ -169,17 +215,6 @@ const CompareScreen = ({ navigation, route }) => {
             </>
           ) : (
             <>
-          <TouchableOpacity
-              style={[styles.prevToggle, showPrev && styles.prevToggleOn]}
-              onPress={() => setShowPrev(p => !p)}
-              activeOpacity={0.8}
-            >
-              <Icon name={showPrev ? 'eye-off' : 'eye'} size={wp(16)} color={showPrev ? colors.textLight : colors.primary} />
-              <Text style={[styles.prevToggleText, showPrev && styles.prevToggleTextOn]}>
-                {showPrev ? 'إخفاء الآية السابقة' : 'أظهر الآية السابقة (من أين تدخل)'}
-              </Text>
-            </TouchableOpacity>
-
             {group.verses.map((v, i) => {
               const c = verseColor(i);
               const m = marked[i];
@@ -202,6 +237,7 @@ const CompareScreen = ({ navigation, route }) => {
                     <Text style={styles.prev}>{prev.cut ? '… ' : ''}{prev.text}</Text>
                   ) : null}
                   {m ? <VerseDiff words={m.words} color={c} fontSize={fontSize} /> : null}
+                  {meaningOf(v.key)}
                 </View>
               );
             })}
@@ -214,6 +250,10 @@ const CompareScreen = ({ navigation, route }) => {
               ) : null}
             </>
           )}
+
+          {showMeaning && tad.texts ? (
+            <Text style={styles.meaningSource}>{`${SOURCES.tafsirShort} · اضغط النص لتقرأه كاملاً`}</Text>
+          ) : null}
 
           <View style={styles.noteCard}>
             <View style={styles.noteHeader}>
@@ -301,6 +341,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
 
+  toggles: { flexDirection: 'row-reverse', gap: wp(8) },
+  half: { flex: 1 },
   prevToggle: {
     flexDirection: 'row-reverse',
     alignItems: 'center',
@@ -377,6 +419,11 @@ const styles = StyleSheet.create({
   diffCard: { borderRadius: wp(14), borderWidth: 1, borderStyle: 'dashed', borderColor: '#D9D3C2', backgroundColor: colors.bgWhite, padding: wp(10) },
   diffText: { textAlign: 'right', fontFamily: fonts.uiMedium, fontSize: fp(13), color: colors.textSecondary },
   diffValue: { fontFamily: fonts.uiBold },
+
+  meaning: { backgroundColor: '#FFF8E1', borderRadius: wp(10), paddingVertical: wp(6), paddingHorizontal: wp(10), marginTop: wp(3) },
+  meaningText: { textAlign: 'right', writingDirection: 'rtl', fontFamily: fonts.ui, fontSize: fp(14), lineHeight: fp(25), color: colors.textPrimary },
+  meaningRef: { fontFamily: fonts.uiBold },
+  meaningSource: { textAlign: 'right', fontFamily: fonts.ui, fontSize: fp(12), lineHeight: fp(21), color: colors.textSecondary },
 
   noteCard: { backgroundColor: '#FFF8E1', borderRadius: wp(14), borderWidth: 1, borderColor: GOLD_BORDER, padding: wp(10), gap: wp(4) },
   noteHeader: { flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between' },

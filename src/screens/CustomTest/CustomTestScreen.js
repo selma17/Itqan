@@ -43,6 +43,7 @@ const CustomTestScreen = ({ navigation, route }) => {
       progress={session.progress}
       correct={session.score}
       wrong={session.errors}
+      previous={capture.previous}
       caption={`الآيات المقروءة ${readCount}/${session.versesToRead}`}
       question={{
         badge: session.progress.current,

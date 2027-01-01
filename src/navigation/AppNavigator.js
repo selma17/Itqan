@@ -24,11 +24,16 @@ import CompareScreen from '../screens/Mutashabihat/CompareScreen';
 import SimilarQuizScreen from '../screens/Mutashabihat/SimilarQuizScreen';
 import { SimilarTestSetupScreen, SimilarTestScreen } from '../screens/SimilarTest';
 import MemorizationScopeScreen from '../screens/MemorizationScope';
+import TadabburScreen from '../screens/Tadabbur';
+import MeaningScreen from '../screens/Tadabbur/MeaningScreen';
+import AmalScreen from '../screens/Tadabbur/AmalScreen';
+import JournalScreen from '../screens/Tadabbur/JournalScreen';
+import { navigationRef } from './navigationRef';
 const Stack = createNativeStackNavigator();
 
-const AppNavigator = () => {
+const AppNavigator = ({ onReady }) => {
   return (
-    <NavigationContainer>
+    <NavigationContainer ref={navigationRef} onReady={onReady}>
       <Stack.Navigator
         initialRouteName="Main"
         screenOptions={{
@@ -126,6 +131,15 @@ const AppNavigator = () => {
       <Stack.Screen name="SimilarTestSetup" component={SimilarTestSetupScreen} options={{ title: 'اختبار المتشابهات' }} />
       <Stack.Screen name="SimilarTest" component={SimilarTestScreen} options={{ title: 'اختبار المتشابهات' }} />
       <Stack.Screen name="MemorizationScope" component={MemorizationScopeScreen} options={{ title: 'نطاق حفظي' }} />
+      <Stack.Screen name="Tadabbur" component={TadabburScreen} options={{ title: 'تدبّر القرآن' }} />
+      {/* بطاقة المعنى : feuille par-dessus l'écran d'où on l'ouvre (test, résultats, أخطاؤك…). */}
+      <Stack.Screen
+        name="Meaning"
+        component={MeaningScreen}
+        options={{ title: 'المعنى', presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } }}
+      />
+      <Stack.Screen name="Amal" component={AmalScreen} options={{ title: 'عمل اليوم' }} />
+      <Stack.Screen name="TadabburJournal" component={JournalScreen} options={{ title: 'تدبّراتي' }} />
         
       </Stack.Navigator>
     </NavigationContainer>
